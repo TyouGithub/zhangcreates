@@ -1,3 +1,4 @@
 preview-*.png
 preview-*_slice*.png
 .DS_Store
+samples.json
