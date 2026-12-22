@@ -1,0 +1,82 @@
+name: analytics-snapshot
+
+# 作用：每 15 分钟从统计中转（Cloudflare Worker）抓一份完整汇总，写成同源静态文件
+# workbench/analytics/stats.json，让工作台在 /workbench/ 这个域名下、国内网络也能秒开面板。
+#
+# 两条铁律（改这个文件前先看）：
+# 1) 必须原样保存上游的全部字段，不要挑 key。之前那版只留 18 个旧字段，
+#    把 jpRecent / jpByVideo / totalPlay / dedupe 全丢了，面板明细就成空的了。
+# 2) 数字没变化就不提交，避免每 15 分钟一次无意义的 Pages 重建。
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analytics-snapshot
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch full stats from upstream
+        run: |
+          mkdir -p workbench/analytics
+          curl -sS --max-time 60 -H 'accept: application/json' \
+            "https://aivista-analytics.aivista.workers.dev/?src=gha&t=$(date +%s)" \
+            -o /tmp/raw.json || true
+          python3 - <<'PY'
+          import json, os, datetime
+
+          raw = b''
+          if os.path.exists('/tmp/raw.json'):
+              raw = open('/tmp/raw.json', 'rb').read()
+
+          try:
+              a = json.loads(raw.decode('utf-8'))
+          except Exception:
+              print('upstream unreachable / not json, skip this run')
+              raise SystemExit(0)
+          if not isinstance(a, dict) or 'totalPv' not in a:
+              print('unexpected payload, skip: %r' % (raw[:120],))
+              raise SystemExit(0)
+
+          path = 'workbench/analytics/stats.json'
+          try:
+              old = json.load(open(path))
+          except Exception:
+              old = {}
+
+          # 全字段保存，只刷新 updated（用 UTC，前端按本地时区显示）
+          out = dict(a)
+          out['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+          if old == out:
+              print('no change, skip commit')
+              raise SystemExit(0)
+
+          os.makedirs('workbench/analytics', exist_ok=True)
+          json.dump(out, open(path, 'w'), ensure_ascii=False, indent=1)
+          print('snapshot ok: keys=%d jp=%s play=%s total=%s' % (
+              len(out), (out.get('jp') or {}).get('pv'),
+              out.get('totalPlay'), out.get('totalPv')))
+          PY
+
+      - name: Commit when changed
+        run: |
+          if [ -n "$(git status --porcelain workbench/analytics/stats.json)" ]; then
+            git config user.name "aivista-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add workbench/analytics/stats.json
+            git commit -m "chore(analytics): 工作台统计快照 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          else
+            echo "no change"
+          fi

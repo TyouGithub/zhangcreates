@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-070';
+var VER = '20261223-071';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -255,6 +255,31 @@ a{color:inherit;text-decoration:none}
 .anly-foot{font-size:10.5px;color:var(--hint);line-height:1.7;margin-top:10px;border-top:1px solid var(--border2);padding-top:8px}
 .anly-more{width:100%;margin-top:6px;padding:9px;border-radius:9px;border:1px dashed var(--border);background:var(--gray-100);color:var(--text-2);font-size:12px;font-weight:600}
 .anly-more:hover{background:var(--gray-200)}
+/* ── 获客漏斗 ───────────────────────────────────────── */
+.anly-fun{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2px}
+@media(max-width:880px){.anly-fun{grid-template-columns:1fr}}
+.anly-card{border:1px solid var(--border);border-radius:var(--r);padding:10px 11px;background:var(--card)}
+.anly-card-hd{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;color:var(--text-3);letter-spacing:.3px;margin-bottom:9px}
+.anly-card-hd em{font-style:normal;font-weight:550;font-size:10.5px;color:var(--hint)}
+.anly-chips{display:flex;align-items:stretch;gap:5px}
+.anly-chip{flex:1;min-width:0;background:var(--gray-50);border:1px solid var(--border2);border-radius:8px;padding:6px 6px 7px;text-align:center;overflow:hidden}
+.anly-chip .n{font-size:16px;font-weight:750;line-height:1.15;letter-spacing:-.3px}
+.anly-chip .k{font-size:10.5px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anly-chip .r{font-size:9.5px;color:var(--blue);font-weight:650;margin-top:1px;white-space:nowrap}
+.anly-chip.hot{background:var(--blue-50);border-color:var(--blue-100)}
+.anly-chip.hot .n{color:var(--blue)}
+.anly-arw{display:flex;align-items:center;justify-content:center;color:var(--border);font-size:11px;padding-top:8px;flex-shrink:0}
+.anly-entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:880px){.anly-entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.anly-entry .anly-row{margin-bottom:5px}
+.anly-entry .anly-lbl{width:auto;flex:1;font-size:11px}
+.anly-entry .anly-track{height:14px;flex:0 0 40%}
+.anly-entry .anly-num{width:22px;font-size:11px}
+.anly-latest{display:flex;align-items:center;gap:7px;margin:0 2px 11px;padding:6px 9px;border:1px solid var(--border2);border-left:2px solid var(--blue);border-radius:6px;background:var(--gray-50);font-size:11.5px;color:var(--text-2);line-height:1.5;overflow:hidden}
+.anly-latest b{font-weight:700;color:var(--text)}
+.anly-latest .t{color:var(--hint);font-size:10.5px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.anly-latest .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anly-badge{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--gold-50,#fff8e6);color:var(--gold,#a16207);border:1px solid var(--border2);vertical-align:1px}
 
 /* data table */
 .dtable{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -910,15 +935,25 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
     </div>
     <div class="stat-grid" id="homeKpi"></div>
     <div class="panel" id="analyticsPanel" style="margin:0 0 18px">
-      <div class="panel-hd"><div class="panel-title">客户到访</div><div class="panel-action" id="analyticsUpdated"></div></div>
+      <div class="panel-hd">
+        <div class="panel-title">获客漏斗</div>
+        <div class="panel-hd-r" style="display:flex;align-items:center;gap:10px">
+          <button class="mini-btn" type="button" onclick="anlyGo('showcase')" title="打开对外作品页，检查链接是否正常">看对外页</button>
+          <button class="mini-btn" type="button" onclick="loadAnalytics(true)" title="立即重新拉取一次统计">刷新</button>
+          <div class="panel-action" id="analyticsUpdated"></div>
+        </div>
+      </div>
       <div class="panel-body" style="padding:14px 18px">
         <div id="anlyTotal" class="anly-total" style="display:none"></div>
-        <div class="stat-grid" id="analyticsKpi" style="margin-bottom:10px;gap:8px"></div>
+        <div id="anlyLatest" style="display:none"></div>
+        <div id="anlyFunnel"></div>
+        <div class="stat-grid" id="analyticsKpi" style="margin:10px 0 10px;gap:8px"></div>
         <div id="anlyNote" style="font-size:11.5px;color:var(--text-3);margin:0 2px 8px;line-height:1.6"></div>
         <div id="anlySelf" style="display:none"></div>
         <div id="analyticsBody">
+          <div id="anlyEntryWrap" style="display:none;margin-bottom:14px"></div>
           <div style="margin-bottom:14px"><div class="anly-sub">最近 7 天 · 客户到访</div><div id="anlyTrend"></div></div>
-          <div id="anlyDevWrap"><div class="anly-sub">日本客户用什么设备</div><div id="anlyDev"></div></div>
+          <div id="anlyDevWrap"><div class="anly-sub">设备分布（全部地区）</div><div id="anlyDev"></div></div>
         </div>
         <div id="analyticsEmpty" style="display:none"></div>
       </div>
@@ -2432,7 +2467,7 @@ function _anlyRows(arr,color){
    背景：worker 域（*.workers.dev）在国内常被阻断，直接请求要等 20 秒以上才超时。
    现在先画缓存，再后台刷新；快照由 GitHub Actions 每 15 分钟从 worker 抓一次写到本站同源，国内秒开。 */
 const ANLY_CACHE_KEY='av_anly_cache_v3';
-const ANLY_SNAPSHOT='https://tyougithub.github.io/startuplog/analytics/stats.json';
+const ANLY_SNAPSHOT='./analytics/stats.json';
 let _anlyBusy=false,_anlyLastTry=0,_anlyRetryTimer=null,_anlyTimerOn=false;
 function anlyCacheGet(){try{const o=JSON.parse(localStorage.getItem(ANLY_CACHE_KEY)||'null');return (o&&o.d)?o:null;}catch(e){return null;}}
 function anlyCacheSet(a){try{localStorage.setItem(ANLY_CACHE_KEY,JSON.stringify({d:a,at:Date.now()}));}catch(e){}}
@@ -2449,6 +2484,44 @@ function anaTime(a){const up=a&&a.updated?new Date(a.updated):null;return up&&!i
 const ANLY_DEV={'iOS':'iPhone / iPad','Android':'Android 手机','Mac':'Mac 电脑','Windows':'Windows 电脑','Linux':'Linux 电脑','未知':'未知设备'};
 const ANLY_CC={JP:'日本',CN:'中国',HK:'中国香港',MO:'中国澳门',TW:'中国台湾',US:'美国',KR:'韩国',SG:'新加坡',GB:'英国',DE:'德国',FR:'法国',AU:'澳大利亚',CA:'加拿大',TH:'泰国',VN:'越南',MY:'马来西亚',ID:'印尼',PH:'菲律宾',IN:'印度',RU:'俄罗斯',BR:'巴西',NL:'荷兰',IT:'意大利',ES:'西班牙',AE:'阿联酋',SA:'沙特',TR:'土耳其',MX:'墨西哥',PL:'波兰',SE:'瑞典',CH:'瑞士',NZ:'新西兰',IE:'爱尔兰',IL:'以色列',ZA:'南非',UA:'乌克兰',PT:'葡萄牙',BE:'比利时',AT:'奥地利',DK:'丹麦',NO:'挪威',FI:'芬兰',CZ:'捷克',GR:'希腊',AR:'阿根廷',CL:'智利',CO:'哥伦比亚',PK:'巴基斯坦',BD:'孟加拉',LK:'斯里兰卡',NP:'尼泊尔',KH:'柬埔寨',MM:'缅甸',MN:'蒙古',KZ:'哈萨克斯坦',HU:'匈牙利',RO:'罗马尼亚'};
 function anlyCC(c){const k=String(c||'').toUpperCase();return ANLY_CC[k]||k||'未知';}
+/* ─────── 上报上下文解析：source 里塞的 page/home;pg/ja;cur/JPY;ref/… ─────── */
+function anlyParseSrc(src){
+  const o={page:'',pg:'',cur:'',ref:'',utm:'',ad:''};
+  String(src||'').split(';').forEach(function(p){
+    if(!p)return;
+    const i=p.indexOf('=');if(i<0)return;
+    const k=p.slice(0,i).trim().toLowerCase(),v=p.slice(i+1).trim();
+    if(Object.prototype.hasOwnProperty.call(o,k))o[k]=v;
+  });
+  return o;
+}
+const ANLY_PAGE_LBL={home:'首页',showcase:'作品页',workbench:'工作台',other:'其它'};
+function anlyPageLbl(p){return ANLY_PAGE_LBL[p]||p||'未标注';}
+function anlyPgLbl(l){return l==='ja'?'日语页':l==='en'?'英语页':(l||'未标注');}
+function anlyTitle(t){
+  const s=String(t||'').trim();
+  if(!s)return '未命名样片';
+  const m=/^sample\s*0?(\d+)$/i.exec(s);
+  return m?('样片 '+m[1]+' · 旧记录无标题'):s;
+}
+/* 把各分区的 recent 合起来，按时间倒序；用于「进入方式」聚合，口径=最近这些条 */
+function anlyAllRecent(a,customerOnly){
+  const out=[];
+  const regs=customerOnly?[['jp','日本'],['gat','港澳台'],['other','其他地区']]
+    :[['jp','日本'],['gat','港澳台'],['other','其他地区'],['cn','中国大陆'],['mismatch','对不上'],['unknown','无国家']];
+  regs.forEach(function(x){
+    const list=a&&a[x[0]+'Recent'];
+    if(!Array.isArray(list))return;
+    list.forEach(function(r){if(r&&typeof r==='object')out.push(Object.assign({_reg:x[1]},r));});
+  });
+  out.sort(function(p,q){return new Date(q.t)-new Date(p.t);});
+  return out;
+}
+function anlyAgg(list,fn){
+  const m={};
+  (list||[]).forEach(function(r){const k=fn(r);if(!k)return;m[k]=(m[k]||0)+1;});
+  return Object.keys(m).map(function(k){return {k:k,n:m[k]};}).sort(function(x,y){return y.n-x.n;});
+}
 function anlyRowsHTML(rows,color){
   if(!rows||!rows.length)return '';
   const max=Math.max(1,...rows.map(function(r){return r.n;}));
@@ -2474,14 +2547,76 @@ function anlyRecentHTML(list,emptyText){
   list=list||[];
   if(!list.length)return '<div class="anly-empty">'+emptyText+'</div>';
   return list.map(function(r){
-    const act=(r.ev==='sample_play')?('播放样片「'+esc(r.title||'未命名')+'」'):'打开展示页';
+    const act=(r.ev==='sample_play')?('看样片「'+esc(anlyTitle(r.title))+'」'):'打开页面';
+    const c=anlyParseSrc(r.source);
+    const where=c.page?anlyPageLbl(c.page):'';
+    const ctx=[where?('在'+where):'',c.pg?anlyPgLbl(c.pg):'',c.cur||''].filter(Boolean).join(' · ');
     return '<div class="anly-rc"><div class="anly-rc-top"><span class="anly-rc-t">'+esc(anlyTs(r.t))+' JST</span><span class="anly-rc-act">'+esc(act)+'</span></div>'+
       '<div class="anly-rc-meta"><span>'+esc(ANLY_DEV[r.os]||r.os||'未知设备')+' · '+esc(r.browser||'—')+'</span>'+
       (r.country?'<span>'+esc(anlyCC(r.country))+'</span>':'')+
-      '<span class="anly-rc-ip'+(r.ip?'':' na')+'" title="'+(r.ip?'到访 IP':'v3 之前的旧记录没有 IP')+'">'+(r.ip?esc(r.ip):'IP 未记录')+'</span>'+
-      (r.source?'<span>来自 '+esc(anlyHost(r.source))+'</span>':'')+
+      '<span class="anly-rc-ip'+(r.ip?'':' na')+'" title="'+(r.ip?'到访 IP':'早期记录没有 IP')+'">'+(r.ip?esc(r.ip):'IP 未记录')+'</span>'+
+      (ctx?'<span>'+esc(ctx)+'</span>':'')+
+      (c.ref&&c.ref!=='direct'&&c.ref!=='internal'?'<span>来自 '+esc(anlyHost(c.ref))+'</span>':(c.ref==='direct'?'<span>直接打开</span>':''))+
       '</div></div>';
   }).join('');
+}
+/* ─────── 事业侧漏斗（本机数据，与网站访客是两批人，不做跨段比率） ─────── */
+function anlyBiz(){
+  let s={};try{s=getLocal()||{};}catch(e){}
+  const cs=Array.isArray(s.clients)?s.clients:[];
+  const orders=cs.reduce(function(t,c){return t+((c.orders||[]).length);},0);
+  const replied=cs.filter(function(c){return ['已回复','报价中','试单','付费','复购'].includes(c.status);}).length;
+  /* 「进过报价」：在报价、试单、已成交，或名下有报价单 —— 保证漏斗从「有回复」到「成交」单调递减 */
+  const quoted=cs.filter(function(c){return ['报价中','试单','付费','复购'].includes(c.status)||((c.quotes||[]).length>0)||((c.orders||[]).length>0);}).length;
+  const won=cs.filter(function(c){return ['付费','复购'].includes(c.status)||(c.orders||[]).length>0;}).length;
+  const leads=cs.filter(function(c){return ['待筛选','待首触','触达','搁置','流失'].includes(c.status)&&!((c.orders||[]).length);}).length;
+  return {total:cs.length,leads:leads,replied:replied,quoted:quoted,won:won,orders:orders,quotes:(s.quotes||[]).length};
+}
+function anlyPct(a,b){
+  if(!b)return '';
+  const v=Math.round(a/b*100);
+  return v+'%';
+}
+function anlyChip(n,k,r,hot,klass){
+  return '<div class="anly-chip'+(hot?' hot':'')+(klass?' '+klass:'')+'"><div class="n">'+(n===null||n===undefined?'—':n)+'</div><div class="k">'+k+'</div>'+(r?'<div class="r">'+r+'</div>':'')+'</div>';
+}
+function anlyFunnelHTML(a){
+  const jp=a.jp||{},gat=a.gat||{},ot=a.other||{},cn=a.cn||{};
+  const cust=(Number(jp.pv)||0)+(Number(gat.pv)||0)+(Number(ot.pv)||0);
+  const plays=Number(a.totalPlay)||0;
+  const jpPlays=Number(a.jpPlays)||0;
+  const b=anlyBiz();
+  const web='<div class="anly-card"><div class="anly-card-hd"><span>网站 · 点进来之后</span><em>按 IP+语言判定的客户</em></div><div class="anly-chips">'+
+      anlyChip(cust,'客户到访',jpPlays?('日本看片 '+jpPlays):'',true)+'<div class="anly-arw">→</div>'+
+      anlyChip(plays,'点开样片',(jpPlays?('全站含自测 · 日本 '+jpPlays):'全站 · 含自测'))+'<div class="anly-arw">→</div>'+
+      anlyChip(null,'留线索','官网暂无表单，靠邮件接')+
+    '</div></div>';
+  const biz='<div class="anly-card"><div class="anly-card-hd"><span>业务 · 手上这批客户</span><em>这是另一批人，不和上面的到访做比率</em></div><div class="anly-chips">'+
+      anlyChip(b.total,'客户总表','待开发 '+b.leads,true)+'<div class="anly-arw">→</div>'+
+      anlyChip(b.replied,'已回复',anlyPct(b.replied,b.total)||'—')+'<div class="anly-arw">→</div>'+
+      anlyChip(b.quoted,'进过报价',b.quotes?('报价单 '+b.quotes):'')+'<div class="anly-arw">→</div>'+
+      anlyChip(b.won,'成交',b.orders?('订单 '+b.orders):'',false)+'</div></div>';
+  return '<div class="anly-fun">'+web+biz+'</div>';
+}
+function anlyEntryHTML(a){
+  const list=anlyAllRecent(a);
+  if(!list.length)return '';
+  const c=function(r){return anlyParseSrc(r.source);};
+  const cols=[
+    ['页面',anlyAgg(list,function(r){const p=c(r).page;return p?anlyPageLbl(p):'';}),'var(--blue)'],
+    ['语言版本',anlyAgg(list,function(r){const p=c(r).pg;return p?anlyPgLbl(p):'';}),'var(--violet)'],
+    ['报价币种',anlyAgg(list,function(r){const p=c(r).cur;return p||'';}),'var(--gold)'],
+    ['来源',anlyAgg(list,function(r){const p=c(r).ref;if(!p)return '';if(p==='direct')return '直接打开/私信';if(p==='internal')return '站内跳转';return anlyHost(p);}),'var(--cyan)']
+  ];
+  const html=cols.map(function(x){
+    const rows=x[1].slice(0,4);
+    return '<div><div class="anly-sub" style="margin-bottom:6px">'+x[0]+'</div>'+
+      (rows.length?rows.map(function(r){const max=Math.max(1,...rows.map(function(y){return y.n;}));
+        return '<div class="anly-row"><span class="anly-lbl" title="'+esc(r.k)+'">'+esc(r.k)+'</span><div class="anly-track"><div class="anly-fill" style="width:'+Math.max(6,r.n/max*100)+'%;background:'+x[2]+'"></div></div><span class="anly-num">'+r.n+'</span></div>';}).join('')
+        :'<div class="anly-empty" style="padding:8px 0;font-size:11px">暂无</div>')+'</div>';
+  }).join('');
+  return '<div class="anly-sub">进入方式 · 按最近 '+list.length+' 条到访</div><div class="anly-entry">'+html+'</div>'+
+    '<div class="anly-foot" style="margin-top:8px">「页面 / 语言版本 / 币种 / 来源」由官网埋点随每次访问上报；日本客户用英语浏览器打开时，会被判为「对不上」不计入客户数——这一点在下面的自查里能看到。</div>';
 }
 function anlyDetail(kind){
   const a=_anlyLast;if(!a)return;
@@ -2492,19 +2627,22 @@ function anlyDetail(kind){
   };
   if(kind==='jp'){
     const rows=(a.jpByOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
-    const vRows=(a.jpByVideo||[]).map(function(x){return {k:x.k||x.video_title||'未命名样片',n:x.n};});
+    const vRows=(a.jpByVideo||[]).map(function(x){return {k:anlyTitle(x.video_title||x.k),n:x.n};});
     const plays=Number(a.jpPlays)||0;
     const hasRecent=Array.isArray(a.jpRecent);
+    const jpList=(a.jpRecent||[]).map(function(r){return {r:r,c:anlyParseSrc(r.source)};});
+    const pgRows=anlyAgg(jpList.map(function(x){return x.r;}),function(r){const p=anlyParseSrc(r.source).page;return p?anlyPageLbl(p):'';});
     openSheet('日本客户 · 到访明细',
-      '<div class="anly-sub">一共 '+(Number(jp.pv)||0)+' 次到访，今天 '+(Number(jp.todayPv)||0)+' 次。日本 IP 且日语浏览器，才算一位日本客户。</div>'+
-      '<div class="anly-sub" style="margin-top:4px">看过的样片 · 日本</div>'+
+      '<div class="anly-sub">一共 '+(Number(jp.pv)||0)+' 次到访，今天 '+(Number(jp.todayPv)||0)+' 次。判定口径＝日本 IP ＋ 日语浏览器；日本 IP 配英文浏览器会落到「对不上」，不计在这里。</div>'+
+      (pgRows.length?'<div class="anly-sub" style="margin-top:8px">落到哪个页面</div>'+anlyRowsHTML(pgRows,'var(--blue)'):'')+
+      '<div class="anly-sub" style="margin-top:8px">看过的样片 · 日本</div>'+
       (vRows.length?anlyRowsHTML(vRows,'var(--gold)')
         :'<div class="anly-empty">'+(Number(jp.pv)?'到访 '+(Number(jp.pv)||0)+' 次，样片播放 '+plays+' 次，还没点开任何样片。<br/>对方只打开了展示页。':'还没有日本客户点开样片。')+'</div>')+
       '<div class="anly-sub" style="margin-top:12px">用什么设备</div>'+
       (rows.length?anlyRowsHTML(rows,'var(--blue)'):'<div class="anly-empty">还没有日本客户来过。<br/>等第一位日本客户点进链接，这里会马上有数字。</div>')+
       '<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+
       anlyRecentHTML(hasRecent?a.jpRecent:[],'还没有到访记录。')+
-      '<div class="anly-foot">IP 用于判断是哪家公司 / 哪个网络在看；v3 之前的老记录没有 IP，显示「IP 未记录」。样片只有对方真正点播放才记一次。</div>');
+      '<div class="anly-foot">IP 用于判断是哪家公司 / 哪个网络在看；早期记录没有 IP，显示「IP 未记录」。样片只有对方真正点播放才记一次。</div>');
   }else if(kind==='gat'){
     const gat=a.gat||{};
     const cRows=(a.gatByCountry||[]).map(function(x){return {k:anlyCC(x.k),n:x.n};});
@@ -2521,13 +2659,15 @@ function anlyDetail(kind){
       '<div class="anly-sub">中国大陆的访问单独记着，好知道有多少是国内在看，但不算客户数。</div>'+
       (Number(cn.pv)?anlyRowsHTML(rows,'var(--text-3)'):'<div class="anly-empty">还没有国内访问记录。</div>'));
   }else if(kind==='self'){
+    const mp=Number((a.mismatch||{}).pv)||0;
+    const mm=(a.mismatch||{}).uv||0;
     openSheet('自查 · 哪些不是客户',
-      '<div class="anly-sub">「对不上」＝ IP 国家和浏览器语言矛盾（例如中国/代理 IP 配日语、或日本 IP 配中文），面板里不计入任何客户数。你自己点开链接测试，通常就落在这里。</div>'+
+      '<div class="anly-sub">「对不上」＝ IP 国家和浏览器语言矛盾（例如中国/代理 IP 配日语、或日本 IP 配中文）。这批访问被排除在客户数之外，但数量本身就是一条情报：<b>对不上 '+mp+' 次（'+mm+' 人）</b>，远大于日本客户的 '+(Number((a.jp||{}).pv)||0)+' 次时，说明有大量真实访问因为浏览器语言不是日语而被漏判。</div>'+
       '<div class="anly-sub" style="margin-top:12px">对不上 · 最近记录</div>'+
       anlyRecentHTML(a.mismatchRecent||[],'没有对不上的记录（旧数据没有明细）。')+
       (Number(cn.pv)?'<div class="anly-sub" style="margin-top:12px">中国大陆 · 最近记录</div>'+anlyRecentHTML(a.cnRecent||[],'没有中国大陆的记录。'):'')+
       ((a.unknownRecent||[]).length?'<div class="anly-sub" style="margin-top:12px">无国家信息 · 最近记录</div>'+anlyRecentHTML(a.unknownRecent, '') : '')+
-      '<div class="anly-foot">判断是不是自己：对比 IP。日本客户＝日本运营商（NTT / KDDI / ケーブル TV 等）＋ 日语浏览器；本机测试＝你自己的出口 IP ＋ zh-CN。同一个 IP 反复出现，基本就是自测。</div>'+dedupeNote());
+      '<div class="anly-foot">判断是不是自己：对比 IP。日本客户＝日本运营商（NTT / KDDI / ケーブルTV 等）＋ 日语浏览器；本机测试＝你自己的出口 IP ＋ zh-CN。同一个 IP 反复出现，基本就是自测。</div>'+dedupeNote());
   }else{
     const rows=(a.otherByCountry||[]).map(function(x){return {k:anlyCC(x.k),n:x.n};});
     openSheet('其他国家',
@@ -2535,6 +2675,10 @@ function anlyDetail(kind){
       (rows.length?anlyRowsHTML(rows,'var(--violet)'):'<div class="anly-empty">还没有其他国家的客户来过。</div>')+
       (rows.length?'<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+anlyRecentHTML(a.otherRecent||[],'还没有到访记录。'):'')+dedupeNote());
   }
+}
+function anlyGo(where){
+  if(where==='showcase'){try{openShowcase();}catch(e){window.open(showcaseUrl(),'_blank');}return;}
+  try{goPage(where);}catch(e){}
 }
 function paintAnalytics(a,note){
   if(!a)return;
@@ -2545,31 +2689,58 @@ function paintAnalytics(a,note){
   const gat=a.gat||{pv:0,uv:0,todayPv:0,todayUv:0};
   const cn=a.cn||{pv:0,uv:0,todayPv:0,todayUv:0};
   const ot=a.other||{pv:0,uv:0,todayPv:0,todayUv:0};
+  /* 漏斗 */
+  if($('anlyFunnel'))$('anlyFunnel').innerHTML=anlyFunnelHTML(a);
+  /* 地区卡片 */
   const card=function(k,lb,v,sub,color){return '<div class="anly-kpi" role="button" tabindex="0" aria-label="'+lb+' 明细" onclick="anlyDetail(\''+k+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\''+k+'\')}" style="padding:11px 9px"><div class="l" style="font-size:11px">'+lb+'</div><div class="v" style="color:'+color+';font-size:20px;margin:3px 0">'+(Number(v)||0)+'</div><div class="l" style="font-size:10.5px">'+sub+' ›</div></div>';};
   $('analyticsKpi').innerHTML=card('jp','日本客户',jp.pv,'次到访 · 含样片/IP','var(--blue)')+card('gat','港澳台',gat.pv,'次到访','var(--cyan)')+card('other','其他地区',ot.pv,'次到访','var(--violet)')+card('cn','中国大陆',cn.pv,'仅参考 · 不计入','var(--text-3)');
   const cust=(Number(jp.pv)||0)+(Number(gat.pv)||0)+(Number(ot.pv)||0);
   const ct=$('anlyTotal');
   if(ct){ct.style.display='';ct.innerHTML='<span>累计</span><b>'+cust+'</b><span class="u">次客户到访</span>'+
-    '<span class="sep">|</span><span class="muted">中国大陆 '+(Number(cn.pv)||0)+' 次，不计入</span>';}
+    '<span class="sep">|</span><span class="muted">其中日本 '+(Number(jp.uv)||0)+' 人 · 港澳台 '+(Number(gat.uv)||0)+' 人</span>';}
+  /* 自查条 */
   const selfEl=$('anlySelf');
   if(selfEl){
     const mp=Number((a.mismatch||{}).pv)||0, mu=Number((a.mismatch||{}).uv)||0;
-    const known=Array.isArray(a.mismatchRecent);
     if(mp||Number(cn.pv)){
       selfEl.style.display='';
       selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
-        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次　—　你自己点开时会落在这里，不算客户</span>'+
-        '<span>'+(known?'看最近记录 ›':'›')+'</span></div>';
+        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次　—　自己点开时会落在这里，不算客户</span>'+
+        '<span>看最近记录 ›</span></div>';
     }else selfEl.style.display='none';
   }
   $('anlyNote').innerHTML='今天新增：日本 '+(Number(jp.todayPv)||0)+' · 港澳台 '+(Number(gat.todayPv)||0)+' · 其他地区 '+(Number(ot.todayPv)||0)+' · 中国大陆 '+(Number(cn.todayPv)||0)+'（不计入）';
+  /* 最新一条到访：打开面板就能看到刚刚是谁点进来 */
+  const lt=$('anlyLatest');
+  if(lt){
+    /* 先看真实客户（日本/港澳台/其他），没有再退回全部，别把自测记录当成最新客户 */
+    let all=anlyAllRecent(a,true);
+    if(!all.length)all=anlyAllRecent(a);
+    if(all.length){
+      const r=all[0],c=anlyParseSrc(r.source);
+      const what=(r.ev==='sample_play')?('看样片「'+esc(anlyTitle(r.title))+'」'):('打开 '+anlyPageLbl(c.page||'home'));
+      const meta=[ANLY_DEV[r.os]||r.os||'',r.country?anlyCC(r.country):'',c.pg?anlyPgLbl(c.pg):'',c.cur||'',r.ip||''].filter(Boolean).join(' · ');
+      lt.style.display='';
+      lt.innerHTML='<span class="t">'+esc(anlyTs(r.t))+' JST</span><span class="x">最新一条：<b>'+what+'</b> · '+esc(meta)+'</span>';
+    }else lt.style.display='none';
+  }
+  /* 进入方式 */
+  const ew=$('anlyEntryWrap');
+  if(ew){const h=anlyEntryHTML(a);ew.innerHTML=h;ew.style.display=h?'':'none';}
+  /* 7 日趋势 */
   const last7=a.last7||[];
   const dayVal=function(x){return (Number(x.jp||0))+(Number(x.gat||0))+(Number(x.other||0));};
   const mx=Math.max(1,...last7.map(dayVal));
   const sum7=last7.reduce(function(t,x){return t+dayVal(x);},0);
   $('anlyTrend').innerHTML=(last7.length&&sum7)?last7.map(function(x){var v=dayVal(x);
     return '<div class="anly-row"><span class="anly-lbl" style="width:44px">'+esc(String(x.date||'').slice(5))+'</span><div class="anly-track"><div class="anly-fill" style="width:'+(v?Math.max(4,v/mx*100):0)+'%;background:'+(v?'var(--blue)':'transparent')+'"></div></div><span class="anly-num" style="color:'+(v?'var(--text)':'var(--hint)')+'">'+(v||'—')+'</span></div>';}).join(''):'<div class="anly-empty">最近 7 天还没有客户来访。<br/>把链接发给日本、港澳台的客户，或让广告跑起来，这里会一天天长出来。</div>';
-  const dw=$('anlyDevWrap');if(dw)dw.style.display='none';
+  /* 设备分布：原来被硬藏了，这里恢复 */
+  const dw=$('anlyDevWrap'),dd=$('anlyDev');
+  if(dw&&dd){
+    const osRows=(a.byOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
+    if(osRows.length){dw.style.display='';dd.innerHTML=anlyRowsHTML(osRows,'var(--text-2)');}
+    else dw.style.display='none';
+  }
   $('analyticsUpdated').textContent=anaTime(a)+(note?' · '+note:'');
 }
 function loadAnalytics(force){
@@ -2588,14 +2759,14 @@ function loadAnalytics(force){
     else{
       const body=$('analyticsBody'),empty=$('analyticsEmpty');
       if(body&&empty){body.style.display='none';empty.style.display='block';
-        empty.innerHTML='<div class="empty">统计服务暂时连不上（海外中转在国内不稳定），会在后台自动重试。</div>';}
+        empty.innerHTML='<div class="empty">统计服务暂时连不上（中转在境外，国内网络时好时坏）。<br/>工作台会在后台每 60 秒自动重试；也可以点右上角「刷新」。</div>';}
     }
     if(!_anlyRetryTimer)_anlyRetryTimer=setTimeout(function(){_anlyRetryTimer=null;loadAnalytics(true);},90000);
   };
   // 先要实时数（worker），要不到才退到同源快照
   anlyFetch(ANALYTICS_URL+'?t='+now,8000).then(function(a){
     if(!a||typeof a.jp!=='object')throw new Error('bad payload');
-    ok(a,'');
+    ok(a,'实时');
   }).catch(function(){
     return anlyFetch(ANLY_SNAPSHOT,6000).then(function(a){
       if(!a||typeof a.jp!=='object')throw new Error('bad snapshot');

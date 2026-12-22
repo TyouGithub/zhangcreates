@@ -544,6 +544,7 @@
     vidTitle.textContent = w.title[LANG];
     vidDesc.textContent = w.cat[LANG] + ' · ' + w.catch[LANG];
     modal.classList.add('show'); document.body.style.overflow = 'hidden';
+    if (window.ZCTrack) window.ZCTrack.play(w.id, w.title.ja || w.title.en || '');
   }
   function closeVideo() {
     modal.classList.remove('show'); vidBox.innerHTML = ''; document.body.style.overflow = '';
@@ -582,6 +583,7 @@
     $('#mailGmailBtn').href = 'https://mail.google.com/mail/?view=cm&fs=1&' + q('to', to) + '&' + q('su', subject) + '&' + q('body', body);
     $('#mailOutlookBtn').href = 'https://outlook.live.com/mail/0/deeplink/compose?' + q('to', to) + '&' + q('subject', subject) + '&' + q('body', body);
     mailModal.classList.add('show'); mailModal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    if (window.ZCTrack) window.ZCTrack.event('mail_open', { to: to, page: (document.body.getAttribute('data-page') || '') });
   }
   function closeMailModal() {
     mailModal.classList.remove('show'); mailModal.setAttribute('aria-hidden', 'true');
@@ -634,11 +636,11 @@
       var langBtn = e.target.closest('.lang-sw button');
       if (langBtn) {
         var l = langBtn.getAttribute('data-lang');
-        if (l !== LANG) { LANG = l; CUR = LANG === 'en' ? 'USD' : 'JPY'; saveState(); renderAll(); }
+        if (l !== LANG) { LANG = l; CUR = LANG === 'en' ? 'USD' : 'JPY'; saveState(); renderAll(); if (window.ZCTrack) window.ZCTrack.event('lang_switch', { to: l }); }
         return;
       }
       var curBtn = e.target.closest('#curSwitch button');
-      if (curBtn) { CUR = curBtn.getAttribute('data-cur'); saveState(); renderPricing(); syncMailLinks(); return; }
+      if (curBtn) { CUR = curBtn.getAttribute('data-cur'); saveState(); renderPricing(); syncMailLinks(); if (window.ZCTrack) window.ZCTrack.event('cur_switch', { to: CUR }); return; }
 
       var faqQ = e.target.closest('.faq-q');
       if (faqQ) {
