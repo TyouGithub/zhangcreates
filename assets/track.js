@@ -68,6 +68,19 @@
     return location.pathname.replace(/\/+$/, '').split('/').pop() || 'home';
   }
 
+  /* 站点语言/币种：优先用站点自己存下的，还没存时按站点同一套规则推
+     （site.js：浏览器语言以 ja 开头为日语，其余英语；英语默认 USD） */
+  function siteLang() {
+    var l = ls('zc-lang');
+    if (l === 'ja' || l === 'en') return l;
+    return String(navigator.language || '').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en';
+  }
+  function siteCur() {
+    var c = ls('zc-cur');
+    if (c === 'JPY' || c === 'USD') return c;
+    return siteLang() === 'en' ? 'USD' : 'JPY';
+  }
+
   function refHost() {
     var r = document.referrer || '';
     if (!r) return 'direct';
@@ -83,8 +96,8 @@
   function sourceTag() {
     var parts = [
       'page=' + pageName(),
-      'pg=' + (ls('zc-lang') || (document.documentElement.lang || '').slice(0, 2) || 'ja'),
-      'cur=' + (ls('zc-cur') || ''),
+      'pg=' + siteLang(),
+      'cur=' + siteCur(),
       'ref=' + refHost()
     ];
     var utm = [q('utm_source'), q('utm_medium'), q('utm_campaign')].filter(Boolean).join('/');
