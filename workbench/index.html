@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-072';
+var VER = '20261223-073';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2661,13 +2661,16 @@ function anlyDetail(kind){
   }else if(kind==='self'){
     const mp=Number((a.mismatch||{}).pv)||0;
     const mm=(a.mismatch||{}).uv||0;
+    const mmRows=anlyAgg((a.mismatchRecent||[]).map(function(r){return {r:r};}),function(x){const c=x.r.country;return c?anlyCC(c):'';});
     openSheet('自查 · 哪些不是客户',
-      '<div class="anly-sub">「对不上」＝ IP 国家和浏览器语言矛盾（例如中国/代理 IP 配日语、或日本 IP 配中文）。这批访问被排除在客户数之外，但数量本身就是一条情报：<b>对不上 '+mp+' 次（'+mm+' 人）</b>，远大于日本客户的 '+(Number((a.jp||{}).pv)||0)+' 次时，说明有大量真实访问因为浏览器语言不是日语而被漏判。</div>'+
+      '<div class="anly-sub">「对不上」＝ IP 国家和浏览器语言矛盾（中国/代理 IP 配日语，或日本 IP 配中文浏览器）。<b>共 '+mp+' 次（'+mm+' 人）</b>，这些不计入客户数。</div>'+
+      (mmRows.length?'<div class="anly-sub" style="margin-top:8px">对不上 · 按 IP 国家（最近记录）</div>'+anlyRowsHTML(mmRows,'var(--text-3)'):'')+
+      '<div class="anly-foot" style="border:none;padding-top:2px;margin-top:4px">判断经验：如果这里大量是「韩国/日本 IP ＋ zh-CN ＋ Mac Chrome」，基本就是爬虫和你自己在测；真正的日本客户通常是「日本运营商 IP ＋ ja-JP」。所以这里大不代表漏了客户，但同一 IP 反复出现就值得警惕。</div>'+
       '<div class="anly-sub" style="margin-top:12px">对不上 · 最近记录</div>'+
       anlyRecentHTML(a.mismatchRecent||[],'没有对不上的记录（旧数据没有明细）。')+
       (Number(cn.pv)?'<div class="anly-sub" style="margin-top:12px">中国大陆 · 最近记录</div>'+anlyRecentHTML(a.cnRecent||[],'没有中国大陆的记录。'):'')+
       ((a.unknownRecent||[]).length?'<div class="anly-sub" style="margin-top:12px">无国家信息 · 最近记录</div>'+anlyRecentHTML(a.unknownRecent, '') : '')+
-      '<div class="anly-foot">判断是不是自己：对比 IP。日本客户＝日本运营商（NTT / KDDI / ケーブルTV 等）＋ 日语浏览器；本机测试＝你自己的出口 IP ＋ zh-CN。同一个 IP 反复出现，基本就是自测。</div>'+dedupeNote());
+      dedupeNote());
   }else{
     const rows=(a.otherByCountry||[]).map(function(x){return {k:anlyCC(x.k),n:x.n};});
     openSheet('其他国家',
@@ -2705,7 +2708,7 @@ function paintAnalytics(a,note){
     if(mp||Number(cn.pv)){
       selfEl.style.display='';
       selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
-        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次　—　自己点开时会落在这里，不算客户</span>'+
+        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次　—　自测和爬虫都落这里，不计入客户</span>'+
         '<span>看最近记录 ›</span></div>';
     }else selfEl.style.display='none';
   }
