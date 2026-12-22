@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-071';
+var VER = '20261223-072';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1081,7 +1081,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
     <div class="panel" style="margin-bottom:16px;background:linear-gradient(135deg,var(--blue-50),transparent);border-color:var(--blue-100)">
       <div class="panel-body" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="font-size:12px;color:var(--text-2);line-height:1.6;flex:1;min-width:240px"><b style="color:var(--blue)">Vimeo 作品集</b>：把样片标记为「对外展示」后点发布，即可生成一个公开链接发给日本客户，客户无需登录就能看全部样片。</div>
-        <div style="display:flex;gap:8px"><button class="mini-btn" onclick="openShowcase()">预览展示页 ↗</button><button class="btn btn-p" style="width:auto;margin:0;padding:9px 18px" onclick="publishShowcase()">发布作品集</button></div>
+        <div style="display:flex;gap:8px"><button class="mini-btn" onclick="openShowcase()">预览展示页 ↗</button><button class="btn btn-p" style="width:auto;margin:0;padding:9px 18px" onclick="checkShowcaseLive()" title="核对标记了「对外展示」的样片，是否真的出现在 zhangcreates.com/showcase 上">核对对外页</button></div>
       </div>
     </div>
     <div class="team-sec">样片作品集</div><div id="sampleList"></div>
@@ -1409,7 +1409,7 @@ function openTokenDialog(){
    '<div style="font-size:11.5px;color:var(--text-3);line-height:1.8;background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0 14px">'+
    '<b>成员拿到令牌后</b>：粘贴到上面 → 点「保存并同步」→ 系统按令牌自动认出是谁，直接进工作台，<b>不用再输密码</b>。<br>'+
    '<b>CEO 发令牌</b>：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token<br>'+
-   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b>（要发布作品集再勾 <b>startuplog</b>）<br>'+
+   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b>（云端同步客户/订单要用它；作品集只做核对，不用勾别的仓库）<br>'+
    '3. Permissions → Repository permissions → <b>Contents: Read and write</b><br>'+
    '4. Expiration 选 <b>No expiration</b>（长期有效），生成后复制<br>'+
    '5. 回到「个人资料 → 令牌管理」登记归属，之后可随时作废。</div>'+
@@ -4446,34 +4446,62 @@ function parseVimeoId(url){
 }
 function showcaseUrl(){return 'https://zhangcreates.com/showcase/';}
 function openShowcase(){window.open(showcaseUrl(),'_blank');}
-async function publishShowcase(){
-  if(!tokenReady()){toast('请先配置访问令牌（需含 startuplog 仓库写权限）');openTokenDialog();return;}
+/* 对外作品页核对
+   历史遗留：这里原来是「发布作品集」，把清单写到 TyouGithub/startuplog 的 showcase-data.json，
+   但对外展示页早在 2026-12-23 已迁到 zhangcreates.com/showcase（内容来自站点 assets/site.js），
+   这个仓库对外页根本不读 —— 点了会提示「已发布」，页面却毫无变化，属于假成功。
+   现在改成真核对：拿标记「对外展示」的样片 Vimeo ID，去对外站的 site.js 里逐个找，
+   找得到就是已上线，找不到就是还没上，并把对外页标题一起列出来方便对照。 */
+async function checkShowcaseLive(){
   const s=getLocal();
-  const marks=s.samples.filter(x=>x.showcase);
-  if(!marks.length){toast('请先标记至少一个样片为「对外展示」');return;}
-  const bad=marks.filter(x=>!parseVimeoId(x.url));
-  if(bad.length){toast('有 '+bad.length+' 个样片的 Vimeo 链接无效，请检查');return;}
-  const payload={brand:'AIVISTA',tagline:'AI Video Production & Creative Solutions',updated:nowStr(),
-    samples:marks.map(x=>({title:x.title,scene:x.scene||'',type:x.type||'',tool:x.tool||'',vimeoId:parseVimeoId(x.url),note:x.note||''}))};
-  toast('正在发布...');
-  const api='https://api.github.com/repos/TyouGithub/startuplog/contents/showcase-data.json';
+  const marks=(s.samples||[]).filter(x=>x.showcase);
+  if(!marks.length){toast('还没有样片被标记为「对外展示」');return;}
+  toast('正在核对对外页...');
+  const LIVE='https://zhangcreates.com/assets/site.js';
+  let code='';
   try{
-    let sha=null;
-    const g=await fetch(api,{headers:ghHdr()});
-    if(g.ok){const j=await g.json();sha=j.sha;}
-    const body={message:'publish showcase '+nowStr(),content:btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))))};
-    if(sha)body.sha=sha;
-    const r=await fetch(api,{method:'PUT',headers:ghHdr(),body:JSON.stringify(body)});
-    if(r.ok||r.status===201){
-      s.showcasePublished=nowStr();setLocal(s);
-      toast('作品集已发布，共 '+marks.length+' 条样片');
-      setTimeout(()=>openShowcase(),600);
-    }else{
-      const j=await r.json().catch(()=>({}));
-      toast('发布失败：'+(j.message||r.status));
-    }
-  }catch(e){toast('发布失败：'+e.message);}
+    const r=await fetch(LIVE,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    code=await r.text();
+  }catch(e){
+    openSheet('对外作品页核对',
+      '<div class="anly-empty">读不到对外页内容（'+esc(e.message)+'）。<br/>可能是网络问题，点下面直接打开页面自己看一眼。</div>'+
+      '<div style="margin-top:12px"><button class="btn btn-p" onclick="openShowcase()">打开对外作品页 ↗</button></div>');
+    return;
+  }
+  /* 顺带把对外页里的标题抓出来：site.js 里每条作品是 {id:'xxx', title:{ja:'…',en:'…'}} 的结构 */
+  const titleOf=function(id){
+    const i=code.indexOf(id);
+    if(i<0)return '';
+    /* 取这条作品自己的 title.ja（注意别抓到前面的 cat.ja 分类名） */
+    const seg=code.slice(i,i+900);
+    const m=/title:\s*\{\s*ja:\s*['"]([^'"]{2,90})['"]/.exec(seg);
+    return m?m[1]:'';
+  };
+  const rows=marks.map(function(x){
+    const id=parseVimeoId(x.url)||'';
+    const live=!!(id&&code.indexOf(id)>=0);
+    const liveTitle=live?titleOf(id):'';
+    return {name:x.title||'未命名',id:id,live:live,liveTitle:liveTitle,local:x.title||''};
+  });
+  const on=rows.filter(r=>r.live).length;
+  const list=rows.map(function(r){
+    return '<div class="anly-rc"><div class="anly-rc-top">'+
+      '<span class="anly-rc-act">'+esc(r.name)+'</span>'+
+      '<span style="font-size:11px;font-weight:700;color:'+(r.live?'var(--green)':'var(--text-3)')+'">'+(r.live?'已上线':'未上线')+'</span></div>'+
+      '<div class="anly-rc-meta"><span class="anly-rc-ip">'+esc(r.id||'无 Vimeo ID')+'</span>'+
+      (r.liveTitle?'<span>对外页标题：'+esc(r.liveTitle)+'</span>':'')+
+      (r.live&&r.liveTitle&&r.liveTitle!==r.local?'<span style="color:var(--gold)">与工作台标题不一致</span>':'')+
+      '</div></div>';
+  }).join('');
+  openSheet('对外作品页核对 · '+on+'/'+rows.length+' 已上线',
+    '<div class="anly-sub">对外页地址：zhangcreates.com/showcase。样片要不要露脸、叫什么名字，改的是站点里的作品数据，不是这里。</div>'+
+    list+
+    '<div class="anly-foot">标记了「对外展示」却没上线的，要么站点还没加这条，要么 Vimeo 链接填错了。这一步只做核对，不会改动对外页。</div>'+
+    '<div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-p" style="width:auto" onclick="openShowcase()">打开对外作品页 ↗</button></div>');
 }
+/* 兼容旧的按钮/调用点 */
+function publishShowcase(){return checkShowcaseLive();}
 
 /* ═══ BOOT（放在最后：确保所有 const/let 已完成初始化，避免 TDZ 报错）═══ */
 function boot(){
