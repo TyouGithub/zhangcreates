@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-073';
+var VER = '20261223-074';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2589,7 +2589,7 @@ function anlyFunnelHTML(a){
   const web='<div class="anly-card"><div class="anly-card-hd"><span>网站 · 点进来之后</span><em>按 IP+语言判定的客户</em></div><div class="anly-chips">'+
       anlyChip(cust,'客户到访',jpPlays?('日本看片 '+jpPlays):'',true)+'<div class="anly-arw">→</div>'+
       anlyChip(plays,'点开样片',(jpPlays?('全站含自测 · 日本 '+jpPlays):'全站 · 含自测'))+'<div class="anly-arw">→</div>'+
-      anlyChip(null,'留线索','官网暂无表单，靠邮件接')+
+      anlyChip(null,'留线索','暂无表单 · 靠邮件')+
     '</div></div>';
   const biz='<div class="anly-card"><div class="anly-card-hd"><span>业务 · 手上这批客户</span><em>这是另一批人，不和上面的到访做比率</em></div><div class="anly-chips">'+
       anlyChip(b.total,'客户总表','待开发 '+b.leads,true)+'<div class="anly-arw">→</div>'+
@@ -2601,6 +2601,11 @@ function anlyFunnelHTML(a){
 function anlyEntryHTML(a){
   const list=anlyAllRecent(a);
   if(!list.length)return '';
+  /* 新埋点上线前的记录没有来源信息，别摆四个「暂无」空柱子，直接说清楚 */
+  const withInfo=list.filter(function(r){const c=anlyParseSrc(r.source);return c.page||c.pg||c.ref;});
+  if(!withInfo.length){
+    return '<div class="anly-sub">进入方式</div><div class="anly-empty" style="padding:14px 10px;line-height:1.9">现有 '+list.length+' 条到访都是旧记录，没有带来源信息。<br/>新埋点已经上线，从下一次真实访问开始，这里会分出<b>页面 / 语言版本 / 报价币种 / 来源</b>。</div>';
+  }
   const c=function(r){return anlyParseSrc(r.source);};
   const cols=[
     ['页面',anlyAgg(list,function(r){const p=c(r).page;return p?anlyPageLbl(p):'';}),'var(--blue)'],
