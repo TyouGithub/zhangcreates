@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-076';
+var VER = '20261223-077';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1816,6 +1816,12 @@ function getLocal(){try{
   ['clients','leads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
   /* 代理渠道种子：首次升级补入已核实的 6 家入口，之后以用户删改后的为准 */
   if(!d._agentSeed){if(!Array.isArray(d.agents)||!d.agents.length)d.agents=seedAgents();d._agentSeed=true;dirty=true;}
+  /* 代理渠道口径迁移（077）：状态「洽谈中/面谈中」统一成「面談中」，与下拉选项一致 */
+  if(!d._agentNorm1){
+    (d.agents||[]).forEach(function(a){if(!a)return;
+      if(a.status==='洽谈中'||a.status==='面谈中'||a.status==='商談中')a.status='面談中';});
+    d._agentNorm1=true;dirty=true;
+  }
   /* 国家维度迁移：老客户没有 country 的统一按日本，符合当时口径 */
   if(!d._countryV1){(d.clients||[]).forEach(function(c){if(c&&!c.country)c.country='JP';});d._countryV1=true;dirty=true;}
   // 一次性迁移：补入团队默认公用账号（仅当从未初始化过）
