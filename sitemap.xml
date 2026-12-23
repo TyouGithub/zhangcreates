@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://zhangcreates.com/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://zhangcreates.com/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhangcreates.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhangcreates.com/"/>
+  </url>
+  <url>
+    <loc>https://zhangcreates.com/showcase/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://zhangcreates.com/showcase/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhangcreates.com/showcase/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://zhangcreates.com/showcase/"/>
+  </url>
+</urlset>

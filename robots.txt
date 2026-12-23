@@ -1,0 +1,9 @@
+# AIVISTA / Zhang Creates — robots.txt
+User-agent: *
+Allow: /
+
+# 内部工作台与统计快照不对搜索引擎开放
+Disallow: /workbench/
+Disallow: /analytics/
+
+Sitemap: https://zhangcreates.com/sitemap.xml
