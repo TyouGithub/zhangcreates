@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-080';
+var VER = '20261223-081';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2756,9 +2756,10 @@ function openLeadBox(keepScroll){
   const rows=ls.length?ls.map(function(L){
     const st=L.st||'new';
     const tag=st==='client'?'<span class="lead-tag ok">已转客户</span>':(st==='skip'?'<span class="lead-tag mute">已忽略</span>':'<span class="lead-tag new">新</span>');
-    const acts=st==='new'
+    const acts=(st==='new'
       ? '<button class="mini-btn" type="button" onclick="wlToClient(\''+esc(L.email)+'\')">转成客户</button><button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\')">忽略</button>'
-      : (st==='skip'?'<button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\',1)">恢复</button>':'');
+      : (st==='skip'?'<button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\',1)">恢复</button>':''))
+      +'<button class="mini-btn" type="button" onclick="wlDel(\''+esc(L.email)+'\')">删除</button>';
     return '<div class="lead-row"><div class="lead-top"><b>'+esc(L.company||'（未填公司）')+'</b>'+tag+
       '<span class="lead-time">'+esc(wlWhen(L.ts))+'</span></div>'+
       '<div class="lead-meta"><a href="mailto:'+esc(L.email)+'" class="lead-mail">'+esc(L.email)+'</a>'+
@@ -2785,6 +2786,21 @@ function wlToClient(email){
 function wlSkip(email,undo){
   wlSave(function(s){const L=s.webLeads.filter(function(x){return x.email===email;})[0];if(L)L.st=undo?'new':'skip';});
   openLeadBox();toast(undo?'已恢复':'已忽略');renderHome();
+}
+/* 真删：中转那边也一起清掉，否则下次刷新又被补回来 */
+function wlDel(email){
+  const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
+  if(!tokenReady()){toast('先连接云端，才能删干净');return;}
+  if(!window.confirm('删除「'+(L.company||L.email)+'」这条线索？中转那边也会一起清掉，刷新不会回来。'))return;
+  fetch(LEADS_API+'/delete?gh='+encodeURIComponent(getToken()),
+    {method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:L.email})})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
+      wlSave(function(s){s.webLeads=s.webLeads.filter(function(x){return String(x.email||'').toLowerCase()!==String(email).toLowerCase();});});
+      openLeadBox();toast('已删除');renderHome();
+    })
+    .catch(function(){toast('云端没删掉，这条先留着');});
 }
 function anlyFunnelHTML(a){
   const jp=a.jp||{},gat=a.gat||{},cn=a.cn||{},ot=a.other||{};
