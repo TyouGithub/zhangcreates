@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-082';
+var VER = '20261223-083';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2805,14 +2805,22 @@ function wlDel(email){
 function anlyFunnelHTML(a){
   const jp=a.jp||{},gat=a.gat||{},cn=a.cn||{},ot=a.other||{};
   /* 主指标按「人」算：同一个访客多次到访、点开多个样片都只算 1 人 */
+  /* 只算真人：机房 / 云厂商 IP（AWS、Google、微软等爬虫和预览抓取）直接剔掉 */
+  const hasReal=(typeof a.realUv==='number');
   const hasUv=(typeof a.countedUv==='number');
-  const people=hasUv?(Number(a.countedUv)||0):((Number(jp.uv)||0)+(Number(gat.uv)||0)+(Number(ot.uv)||0));
-  const peopleToday=hasUv?(Number(a.countedTodayUv)||0):((Number(jp.todayUv)||0)+(Number(gat.todayUv)||0)+(Number(ot.todayUv)||0));
+  const people=hasReal?(Number(a.realUv)||0):hasUv?(Number(a.countedUv)||0):((Number(jp.uv)||0)+(Number(gat.uv)||0)+(Number(ot.uv)||0));
+  const peopleToday=hasReal?(Number(a.realTodayUv)||0):hasUv?(Number(a.countedTodayUv)||0):((Number(jp.todayUv)||0)+(Number(gat.todayUv)||0)+(Number(ot.todayUv)||0));
+  const dcUv=Number(a.dcUv)||0;
+  const rbr=a.realByRegion||null;
+  const uvJp=rbr?(Number(rbr.jp)||0):(Number(jp.uv)||0);
+  const uvGat=rbr?(Number(rbr.gat)||0):(Number(gat.uv)||0);
+  const uvOt=rbr?(Number(rbr.other)||0):(Number(ot.uv)||0);
+  const uvCn=rbr?(Number(rbr.cn)||0):(Number(cn.uv)||0);
   const playsAll=Number(a.totalPlay)||0, jpPlays=Number(a.jpPlays)||0, pbr=a.playByRegion||null;
   const plays=pbr?((Number(pbr.jp)||0)+(Number(pbr.gat)||0)+(Number(pbr.other)||0)):playsAll;
   /* 看了样片的人数（去重），日本分项 */
   const pu=a.playUvByRegion||null;
-  const playPeople=(typeof a.playUvCounted==='number')?Number(a.playUvCounted)||0:plays;
+  const playPeople=(typeof a.realPlayUv==='number')?(Number(a.realPlayUv)||0):((typeof a.playUvCounted==='number')?Number(a.playUvCounted)||0:plays);
   const playPeopleJp=pu?(Number(pu.jp)||0):jpPlays;
   const playsOut=pbr?((Number(pbr.mismatch)||0)+(Number(pbr.cn)||0)+(Number(pbr.unknown)||0)):(playsAll-plays>0?playsAll-plays:0);
   const b=anlyBiz();
@@ -2826,14 +2834,14 @@ function anlyFunnelHTML(a){
     '<div class="anly-pipe">'+
       '<div class="anly-pipe-hd"><span>官网访客</span><em>点链接进来的人</em></div>'+
       '<div class="anly-pipe-body">'+
-        '<span class="anly-big">'+people+'<em>人点到主页</em></span>'+
+        '<span class="anly-big" title="'+(dcUv?('已剔除 '+dcUv+' 个机房 IP（AWS / Google / 微软等），不算人'):'只算真人')+'">'+people+'<em>人点到主页</em></span>'+
         (peopleToday?'<span class="anly-up">今日 +'+peopleToday+' 人</span>':'')+
         ar()+step(playPeople,'人看了样片'+(playPeopleJp?'（日本 '+playPeopleJp+'）':''),'按人算：同一个访客点开几个样片都只算 1 人；共 '+plays+' 次播放。只统计计入客户的访问（日本 / 港澳台 / 其他地区）')+ar()+
         '<button type="button" class="anly-step anly-step-btn" onclick="openLeadBox()" title="官网留言表单收到的邮箱"><b>'+wl.length+'</b><em>留邮箱'+(wlNew?'<i class="anly-new">待处理 '+wlNew+'</i>':'')+'</em></button>'+
       '</div>'+
       '<div class="anly-pills">'+
-        pill('jp','日本',jp.uv,'var(--blue)')+pill('gat','港澳台',gat.uv,'var(--cyan)')+pill('other','其他地区',ot.uv,'var(--violet)')+
-        '<span class="anly-pill ghost">中国大陆 '+(Number(cn.uv)||0)+' · 不计入</span>'+
+        pill('jp','日本',uvJp,'var(--blue)')+pill('gat','港澳台',uvGat,'var(--cyan)')+pill('other','其他地区',uvOt,'var(--violet)')+
+        '<span class="anly-pill ghost">中国大陆 '+uvCn+' · 不计入</span>'+
       '</div>'+
     '</div>'+
     '<div class="anly-pipe">'+
@@ -2978,11 +2986,12 @@ function paintAnalytics(a,note){
   /* 被排除掉的播放（对不上 / 大陆 / 无国家）：只在自查里提一句 */
   const pbrS=a.playByRegion||null;
   const playsOut=pbrS?((Number(pbrS.mismatch)||0)+(Number(pbrS.cn)||0)+(Number(pbrS.unknown)||0)):0;
+  const dcN=Number(a.dcUv)||0;
   if(selfEl){
     if(mp||Number(cn.pv)){
       selfEl.style.display='';
       selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
-        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次'+(playsOut?' · 另有 '+playsOut+' 次播放来自这里':'')+'　—　自测和爬虫落这里，不算客户</span>'+
+        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次'+(playsOut?' · 另有 '+playsOut+' 次播放来自这里':'')+(dcN?'　· 已剔机房 '+dcN+' 个':'')+'　—　自测和爬虫落这里，不算客户</span>'+
         '<span>看记录 ›</span></div>';
     }else selfEl.style.display='none';
   }
