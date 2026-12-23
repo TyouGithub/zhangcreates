@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-077';
+var VER = '20261223-078';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2574,8 +2574,11 @@ function _anlyRows(arr,color){
    背景：worker 域（*.workers.dev）在国内常被阻断，直接请求要等 20 秒以上才超时。
    现在先画缓存，再后台刷新；快照由 GitHub Actions 每 15 分钟从 worker 抓一次写到本站同源，国内秒开。 */
 const ANLY_CACHE_KEY='av_anly_cache_v3';
-const ANLY_SNAPSHOT='./analytics/stats.json';
+/* 快照源：优先线上每 10 分钟更新的那份；站内那份只是兜底（曾被误当成主源，导致面板一直停在旧时间）*/
+const ANLY_SNAP_MAIN='https://tyougithub.github.io/startuplog/analytics/stats.json';
+const ANLY_SNAP_LOCAL='./analytics/stats.json';
 let _anlyBusy=false,_anlyLastTry=0,_anlyRetryTimer=null,_anlyTimerOn=false;
+let _anlyBusyAt=0,_anlyErr='',_anlySlowUntil=0,_anlyDataAt=0,_anlyNote='';
 function anlyCacheGet(){try{const o=JSON.parse(localStorage.getItem(ANLY_CACHE_KEY)||'null');return (o&&o.d)?o:null;}catch(e){return null;}}
 function anlyCacheSet(a){try{localStorage.setItem(ANLY_CACHE_KEY,JSON.stringify({d:a,at:Date.now()}));}catch(e){}}
 function anlyFetch(url,ms){
@@ -2871,38 +2874,77 @@ function paintAnalytics(a,note){
   }
   const ft=$('anlyFoldTxt');
   if(ft)ft.innerHTML='明细、来源与自查'+(mp?'<span class="n">· '+mp+' 次对不上</span>':'');
-  $('analyticsUpdated').textContent=anaTime(a)+(note?' · '+note:'');
+  /* 更新时间：超过 20 分钟没动就标黄并写清楚停在哪、为什么 */
+  _anlyDataAt=a&&a.updated?(new Date(a.updated).getTime()||0):0;
+  _anlyNote=note||'';
+  const up=$('analyticsUpdated');
+  if(up){
+    const ageMs=_anlyDataAt?Date.now()-_anlyDataAt:-1;
+    const stale=ageMs>20*60*1000;
+    let txt=anaTime(a)+(note?' · '+note:'');
+    if(stale)txt+=' · 已停 '+(ageMs>3600000?Math.round(ageMs/3600000)+' 小时':Math.round(ageMs/60000)+' 分钟')+(_anlyErr?'（'+_anlyErr+'）':'');
+    up.textContent=txt;
+    up.style.color=stale?'#b45309':'';
+    up.style.cursor='pointer';
+    up.title=stale?'数据不是最新的，点这里立刻重试':'点这里立刻重试';
+    up.onclick=function(){loadAnalytics(true);};
+  }
 }
 function loadAnalytics(force){
-  if(_anlyBusy)return;
+  if(_anlyBusy){
+    /* 卡死自愈：一次请求超过 25 秒还没回来，放行重试，别让面板一直停在旧数 */
+    if(_anlyBusyAt&&Date.now()-_anlyBusyAt>25000){_anlyBusy=false;_anlyErr='上次请求超时';}else return;
+  }
   const now=Date.now();
   if(!force&&now-_anlyLastTry<45000)return;
-  _anlyBusy=true;_anlyLastTry=now;
+  _anlyBusy=true;_anlyLastTry=now;_anlyBusyAt=now;
   const ok=function(a,note){
-    _anlyBusy=false;anlyCacheSet(a);paintAnalytics(a,note||'');
+    _anlyBusy=false;_anlyErr='';anlyCacheSet(a);paintAnalytics(a,note||'');
     if(_anlyRetryTimer){clearTimeout(_anlyRetryTimer);_anlyRetryTimer=null;}
   };
-  const fail=function(){
-    _anlyBusy=false;
+  const okSnap=function(a){ok(a,'快照 · 10 分钟自动更新');};
+  const fail=function(e){
+    _anlyBusy=false;_anlyErr='两个数据源都没连上';
     const c=anlyCacheGet();
-    if(c){paintAnalytics(c.d,'数据为缓存，后台重试中');}
+    if(c){paintAnalytics(c.d,'连不上，显示本机缓存');}
     else{
       const fun=$('anlyFunnel'),empty=$('analyticsEmpty');
       if(fun&&empty){fun.innerHTML='';empty.style.display='block';
         empty.innerHTML='<div class="empty">统计服务暂时连不上（中转在境外，国内网络时好时坏）。<br/>工作台会在后台每 60 秒自动重试；也可以点右上角「刷新」。</div>';}
     }
-    if(!_anlyRetryTimer)_anlyRetryTimer=setTimeout(function(){_anlyRetryTimer=null;loadAnalytics(true);},90000);
+    if(!_anlyRetryTimer)_anlyRetryTimer=setTimeout(function(){_anlyRetryTimer=null;loadAnalytics(true);},75000);
   };
-  // 先要实时数（worker），要不到才退到同源快照
+  /* 两个快照都取，挑 updated 最新的那份（站内副本可能是几天前的冷冻数据） */
+  const fromSnap=function(){
+    const fresh=function(u){
+      return anlyFetch(u+(u.indexOf('?')<0?'?':'&')+'s='+now,6000).then(function(a){
+        if(!a||typeof a.jp!=='object'||!a.updated)throw new Error('bad snapshot');
+        return a;
+      });
+    };
+    return Promise.all([
+      fresh(ANLY_SNAP_MAIN).catch(function(){return null;}),
+      fresh(ANLY_SNAP_LOCAL).catch(function(){return null;})
+    ]).then(function(r){
+      const a=r[0],b=r[1];
+      const pick=(!a)?b:(!b)?a:((new Date(a.updated)>=new Date(b.updated))?a:b);
+      if(!pick)throw new Error('no snapshot');
+      okSnap(pick);
+    });
+  };
+  /* 实测：这台机器到 *.workers.dev 常被代理劫持，8 秒白等；失败一次后 10 分钟内直接读快照 */
+  if(now<_anlySlowUntil){
+    fromSnap().catch(function(){_anlySlowUntil=0;});
+    return;
+  }
   anlyFetch(ANALYTICS_URL+'?t='+now,8000).then(function(a){
     if(!a||typeof a.jp!=='object')throw new Error('bad payload');
     ok(a,'实时');
-  }).catch(function(){
-    return anlyFetch(ANLY_SNAPSHOT,6000).then(function(a){
-      if(!a||typeof a.jp!=='object')throw new Error('bad snapshot');
-      ok(a,'快照 · 10 分钟自动更新');
-    });
-  }).catch(fail);
+  }).catch(function(e){
+    _anlySlowUntil=Date.now()+10*60*1000;
+    _anlyErr=(e&&e.name==='AbortError')?'实时接口超时':'实时接口连不上';
+    return fromSnap().catch(fail);
+  });
 }
 function renderAnalytics(){
   const fun=$('anlyFunnel'),empty=$('analyticsEmpty');if(!fun||!empty)return;
@@ -2918,7 +2960,15 @@ function renderAnalytics(){
     document.addEventListener('visibilitychange',function(){
       if(document.visibilityState==='visible'){loadAnalytics(true);}
     });
-    setInterval(function(){if(document.visibilityState==='visible')loadAnalytics(false);},60000);
+    window.addEventListener('focus',function(){loadAnalytics(false);});
+    window.addEventListener('online',function(){_anlySlowUntil=0;loadAnalytics(true);});
+    window.addEventListener('pageshow',function(){loadAnalytics(false);});
+    setInterval(function(){loadAnalytics(false);},60000);
+    /* 看门狗：请求卡住就放行；数据超过 20 分钟没动就主动重试一次 */
+    setInterval(function(){
+      if(_anlyBusy&&_anlyBusyAt&&Date.now()-_anlyBusyAt>25000){_anlyBusy=false;_anlyErr='上次请求卡住';loadAnalytics(true);return;}
+      if(!_anlyBusy&&_anlyDataAt&&Date.now()-_anlyDataAt>20*60*1000)loadAnalytics(true);
+    },20000);
   }
   loadAnalytics(false);
 }
