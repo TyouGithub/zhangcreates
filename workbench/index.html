@@ -2806,12 +2806,16 @@ function anlyFunnelHTML(a){
   const jp=a.jp||{},gat=a.gat||{},cn=a.cn||{},ot=a.other||{};
   const cust=(Number(jp.pv)||0)+(Number(gat.pv)||0)+(Number(ot.pv)||0);
   const today=(Number(jp.todayPv)||0)+(Number(gat.todayPv)||0)+(Number(ot.todayPv)||0);
-  const plays=Number(a.totalPlay)||0, jpPlays=Number(a.jpPlays)||0;
+  /* 播放要和上面的到访同一个池子：只算计入客户的（日本 / 港澳台 / 其他地区），
+     对不上与大陆的播放另算，否则会出现「66 次到访 → 58 次看样片」这种假转化 */
+  const playsAll=Number(a.totalPlay)||0, jpPlays=Number(a.jpPlays)||0, pbr=a.playByRegion||null;
+  const plays=pbr?((Number(pbr.jp)||0)+(Number(pbr.gat)||0)+(Number(pbr.other)||0)):playsAll;
+  const playsOut=pbr?((Number(pbr.mismatch)||0)+(Number(pbr.cn)||0)+(Number(pbr.unknown)||0)):(playsAll-plays>0?playsAll-plays:0);
   const b=anlyBiz();
   const wl=wlList(), wlNew=wl.filter(function(x){return x.st==='new';}).length;
   const pill=function(k,lb,n,color){
     return '<button type="button" class="anly-pill" onclick="anlyDetail(\''+k+'\')"><i class="anly-dot" style="background:'+color+'"></i>'+lb+'<b>'+(Number(n)||0)+'</b></button>';};
-  const step=function(v,l){return '<span class="anly-step"><b>'+(Number(v)||0)+'</b><em>'+l+'</em></span>';};
+  const step=function(v,l,t){return '<span class="anly-step"'+(t?' title="'+esc(t)+'"':'')+'><b>'+(Number(v)||0)+'</b><em>'+l+'</em></span>';};
   const ar=function(){return '<span class="anly-ar"></span>';};
   const rate=function(x,y){return '<span class="anly-rate">'+(y?Math.round(x/y*100):0)+'%</span>';};
   return ''+
@@ -2820,7 +2824,7 @@ function anlyFunnelHTML(a){
       '<div class="anly-pipe-body">'+
         '<span class="anly-big">'+cust+'<em>次到访</em></span>'+
         (today?'<span class="anly-up">今日 +'+today+'</span>':'')+
-        ar()+step(plays,'次看样片'+(jpPlays?'（日本 '+jpPlays+'）':''))+ar()+
+        ar()+step(plays,'次看样片'+(jpPlays?'（日本 '+jpPlays+'）':''),'只有点了播放才算；一个访客点开 3 个样片算 3 次。只统计计入客户的访问（日本 / 港澳台 / 其他地区）')+ar()+
         '<button type="button" class="anly-step anly-step-btn" onclick="openLeadBox()" title="官网留言表单收到的邮箱"><b>'+wl.length+'</b><em>留邮箱'+(wlNew?'<i class="anly-new">待处理 '+wlNew+'</i>':'')+'</em></button>'+
       '</div>'+
       '<div class="anly-pills">'+
@@ -2967,11 +2971,14 @@ function paintAnalytics(a,note){
   /* 自查（对不上 / 中国大陆）收进明细里，不占首屏 */
   const selfEl=$('anlySelf');
   const mp=Number((a.mismatch||{}).pv)||0, mu=Number((a.mismatch||{}).uv)||0;
+  /* 被排除掉的播放（对不上 / 大陆 / 无国家）：只在自查里提一句 */
+  const pbrS=a.playByRegion||null;
+  const playsOut=pbrS?((Number(pbrS.mismatch)||0)+(Number(pbrS.cn)||0)+(Number(pbrS.unknown)||0)):0;
   if(selfEl){
     if(mp||Number(cn.pv)){
       selfEl.style.display='';
       selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
-        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次　—　自测和爬虫落这里，不算客户</span>'+
+        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次'+(playsOut?' · 另有 '+playsOut+' 次播放来自这里':'')+'　—　自测和爬虫落这里，不算客户</span>'+
         '<span>看记录 ›</span></div>';
     }else selfEl.style.display='none';
   }
