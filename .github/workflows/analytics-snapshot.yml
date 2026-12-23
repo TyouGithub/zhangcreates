@@ -10,7 +10,9 @@ name: analytics-snapshot
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # 错峰到非整点/刻点，降低 GitHub Actions 高峰丢弃 schedule 的概率
+    # （2026-12-23 曾出现约 6 小时 schedule 未触发、同源快照 404）
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
