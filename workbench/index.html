@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-075';
+var VER = '20261223-076';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -857,6 +857,63 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .anly-fold.open i{transform:rotate(180deg) translateY(-2px)}
 #anlyFold{padding:4px 0 2px}
 @media(max-width:560px){.anly-big{font-size:23px}.anly-pipe-body{gap:7px}.anly-step b{font-size:15px}}
+/* ── 代理渠道 · 分级 + 分页（076）── */
+.ag-lvbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-lvchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-family:inherit;font-size:12px;color:var(--text-2);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.ag-lvchip b{font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}
+.ag-lvchip i{width:6px;height:6px;border-radius:50%;background:var(--gray-400);display:inline-block}
+.ag-lvchip:hover{border-color:var(--blue);color:var(--blue)}
+.ag-lvchip.on{border-color:var(--blue);background:var(--blue-50);color:var(--blue)}
+.ag-lvchip.on b{color:var(--blue)}
+.ag-lvchip.lv1 i{background:#94a3b8}.ag-lvchip.lv2 i{background:#2563eb}.ag-lvchip.lv3 i{background:#7c3aed}
+.ag-lvchip.lv4 i{background:#d97706}.ag-lvchip.lv5 i{background:#16a34a}.ag-lvchip.lv0 i{background:var(--gray-300)}
+.ag-lvchip.lv0{color:var(--text-3)}
+.ag-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--border2);font-size:11.5px;color:var(--text-3)}
+.ag-meta b{color:var(--text);font-weight:700;margin-left:3px;font-variant-numeric:tabular-nums}
+.ag-rule{margin-left:auto;font-size:10.5px;color:var(--hint)}
+.ag-listhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border2)}
+.ag-listhd-t{font-size:12.5px;font-weight:700;color:var(--text)}
+.ag-listhd-n{font-size:11px;color:var(--hint);font-variant-numeric:tabular-nums}
+.ag-sel{padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:11.5px;background:var(--card);color:var(--text-2);font-family:inherit;outline:none}
+.ag-row{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border2);transition:background .12s}
+.ag-row:last-child{border-bottom:none}
+.ag-row:hover{background:var(--gray-50)}
+.ag-lv{flex:none;width:34px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:750;letter-spacing:.02em;margin-top:1px;background:var(--gray-100);color:var(--text-3)}
+.ag-lv1{background:#f1f5f9;color:#64748b}
+.ag-lv2{background:#eff6ff;color:#1d4ed8}
+.ag-lv3{background:#f5f3ff;color:#6d28d9}
+.ag-lv4{background:#fffbeb;color:#b45309}
+.ag-lv5{background:#f0fdf4;color:#15803d}
+.ag-main{flex:1;min-width:0}
+.ag-name{font-size:13px;font-weight:650;color:var(--text);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.ag-note{font-size:11px;color:var(--hint);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-side{flex:none;width:214px;text-align:left}
+.ag-link{font-size:11.5px;color:var(--blue);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.ag-link.m{color:var(--text-3)}
+.ag-time{font-size:10.5px;color:var(--hint);margin-top:3px;font-variant-numeric:tabular-nums}
+.ag-act{flex:none;display:flex;align-items:center;gap:6px;opacity:.55;transition:opacity .12s}
+.ag-row:hover .ag-act{opacity:1}
+.ag-pager{display:flex;align-items:center;justify-content:center;gap:5px;padding:12px 16px;border-top:1px solid var(--border2);flex-wrap:wrap}
+.ag-pg{min-width:28px;height:28px;padding:0 9px;border-radius:7px;border:1px solid var(--border);background:var(--card);font-family:inherit;font-size:12px;color:var(--text-2);cursor:pointer;font-variant-numeric:tabular-nums}
+.ag-pg:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.ag-pg.on{background:var(--blue-50);border-color:var(--blue);color:var(--blue);font-weight:700}
+.ag-pg.nav{padding:0 11px}
+.ag-pg:disabled{opacity:.4;cursor:default}
+.ag-dot{color:var(--hint);padding:0 2px}
+.ag-empty{padding:38px 16px;text-align:center;font-size:12.5px;color:var(--text-3);line-height:2}
+.ag-empty span{font-size:11px;color:var(--hint)}
+@media(max-width:820px){
+  .ag-lvbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+  .ag-lvbar::-webkit-scrollbar{display:none}
+  .ag-lvchip{flex:none}
+  .ag-row{flex-wrap:wrap;gap:8px}
+  .ag-side{order:2;width:100%;display:flex;align-items:center;gap:10px}
+  .ag-side .ag-time{margin-top:0}
+  .ag-act{order:3;width:100%;justify-content:flex-end;opacity:1;margin-top:2px}
+  .ag-rule{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1075,13 +1132,25 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 
   <!-- AGENTS 代理渠道 -->
   <div class="pg" id="pg-agents">
-    <div class="page-hdr"><div><div class="page-hdr-title">代理渠道</div><div class="page-hdr-sub">代理店・SNS運用代行・制作会社 · 应募制：填「パートナー募集」表单进供应商库，不发冷邮件</div></div>
+    <div class="page-hdr"><div><div class="page-hdr-title">代理渠道</div><div class="page-hdr-sub">应募制：填「パートナー募集」表单进供应商库，不发冷邮件 · 有回复升 L3，有订单自动升 L5</div></div>
       <div class="btn-row"><button class="mini-btn" onclick="exportAgentsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="page-hdr-action" onclick="openAgentForm()">＋ 新增代理店</button></div>
     </div>
-    <div class="quick-stats" id="agentKpi" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px"></div>
-    <div class="fbar" id="agentCountryBar" style="margin-bottom:12px"></div>
-    <div id="agentPlan" style="margin-bottom:14px"></div>
-    <div id="agentList"></div>
+    <div class="panel" style="margin-bottom:14px"><div class="panel-body" style="padding:12px 16px 4px">
+      <div class="ag-lvbar" id="agentLevelBar"></div>
+      <div class="ag-meta" id="agentMeta"></div>
+    </div></div>
+    <div class="panel">
+      <div class="ag-listhd">
+        <div class="ag-listhd-t" id="agentListTitle">全部渠道</div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="ag-listhd-n" id="agentCount"></span><select class="ag-sel" id="agentCountrySel" onchange="filterAgentCountry(this.value)"></select></div>
+      </div>
+      <div id="agentList"></div>
+      <div id="agentPager" class="ag-pager"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <button type="button" class="anly-fold" id="agentMemoBtn" onclick="toggleAgentMemo()" style="margin:0;padding:12px 18px"><span>策略备忘 · 进展 / 打算 / 多国扩展</span><i></i></button>
+      <div id="agentPlan" style="display:none;padding:0 18px 14px"></div>
+    </div>
   </div>
 
   <!-- LEADS 获客线索 -->
@@ -2912,54 +2981,143 @@ function gotoPage(kind,p){
 const AGENT_TYPES=['広告代理店','SNS運用代行','動画制作会社','EC支援・制作','クリエイターコミュニティ','案件平台','その他'];
 const AGENT_STATUS=['待応募','已応募','書類提出','面談中','提携中','暂缓','不要'];
 let agentFilterCountry='all';
-function renderAgents(){
-  const s=getLocal(),list=agentsOf(s);
-  const n=k=>list.filter(a=>a.status===k).length;
-  if($('agentKpi'))$('agentKpi').innerHTML=[
-    ['代理店总数',list.length,'全部国家'],
-    ['待応募',n('待応募'),'可直接填表'],
-    ['已応募／書類',n('已応募')+n('書類提出'),'等回复'],
-    ['面談中',n('面談中'),'谈条件'],
-    ['提携中',n('提携中'),'已在下请']
-  ].map(x=>'<div class="qstat"><div><div class="qstat-val" style="font-size:20px">'+x[1]+'</div><div class="qstat-lbl">'+x[0]+'</div><div style="font-size:10px;color:var(--text-3);margin-top:2px">'+x[2]+'</div></div></div>').join('');
-  const byC={};list.forEach(a=>{const k=countryCode(a.country);byC[k]=(byC[k]||0)+1;});
-  if($('agentCountryBar'))$('agentCountryBar').innerHTML=[['all','全部 '+list.length]].concat(Object.keys(byC).map(k=>[k,countryLabel(k)+' '+byC[k]]))
-    .map(x=>'<button class="fbtn'+(agentFilterCountry===x[0]?' on':'')+'" onclick="filterAgentCountry(\''+x[0]+'\')">'+x[1]+'</button>').join('');
-  if($('agentPlan'))$('agentPlan').innerHTML='<div class="panel"><div class="panel-body" style="padding:14px 18px">'+
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:16px">'+
-      '<div><div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:6px">进展（截至 2026-12-20）</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
-        '1. 已核实：日本代理店／制作公司不靠冷邮件，靠作品集、平台匹配、元請→下請<br>'+
-        '2. 已核实：中国团队进场的主流形态＝日本法人签约＋中国生产（Mikata／Betop Japan）<br>'+
-        '3. 本页已录入 '+list.length+' 个公开「パートナー募集」入口，可直接填表入库<br>'+
-        '4. 已确认瓶颈：日本侧签约主体＋日元收款（决定能不能接品牌直客）</div></div>'+
-      '<div><div style="font-size:12.5px;font-weight:700;color:#b8860b;margin-bottom:6px">打算</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
-        '本周：应募 3 家（ヒューマンセントリックス／hive／千代田ラフト），附作品集与价格档<br>'+
-        '2 周内：按 4 个行业清单扩到 40 家，逐家填表<br>'+
-        '1 个月内：谈成 1 家元請（抽成 20–30%），跑通日元收款与合同<br>'+
-        '并行：每个新国家先做 10 家小样本，再决定加不加码</div></div>'+
-      '<div><div style="font-size:12.5px;font-weight:700;color:#16a34a;margin-bottom:6px">多国扩展（日本不再是唯一）</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
-        '日本：主战场，维持 20–30 封/天，重心转代理店线<br>'+
-        '台湾／香港：繁体中文可直接沿用，只换字幕<br>'+
-        '新加坡：英语，单价高、竞争也高<br>'+
-        '韩国：需韩语，先找韩语合作者再进<br>'+
-        '<b>建议顺序：台湾 → 新加坡 → 韩国</b></div></div>'+
-    '</div></div></div>';
-  let rows=list.slice().sort((a,b)=>String(b.capturedAt||'').localeCompare(String(a.capturedAt||'')));
-  if(agentFilterCountry!=='all')rows=rows.filter(a=>countryCode(a.country)===agentFilterCountry);
-  if(!rows.length){$('agentList').innerHTML='<div class="panel"><div class="empty" style="padding:30px"><span class="empty-ico">◌</span>这个国家还没有代理店<br/><span style="font-size:11px">点右下角 ＋ 新增，或先填上面的公开应募表</span></div></div>';return;}
-  let html='<div class="panel"><table class="dtable"><thead><tr><th>代理店 / 类型</th><th style="width:70px">国家</th><th style="width:104px">状态</th><th>应募入口</th><th>联系方式</th><th style="width:170px">来源 · 抓取日</th><th style="text-align:right;width:130px">操作</th></tr></thead><tbody>';
-  rows.forEach(a=>{
-    html+='<tr><td><div class="cell-strong">'+esc(a.name)+'</div><div class="cell-sub">'+esc(a.type||'—')+'</div><div class="cell-sub" style="color:var(--text-3)">'+esc(a.note||'')+'</div></td>'+
-      '<td style="font-size:11.5px">'+esc(countryLabel(a.country))+'</td>'+
-      '<td><select class="q-sel" onchange="setAgentStatus(\''+a.id+'\',this.value)" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:11px">'+AGENT_STATUS.map(x=>'<option '+(a.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></td>'+
-      '<td>'+(a.entry?'<a href="'+safeUrl(a.entry)+'" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-size:11.5px">'+esc(String(a.entry).replace(/^https?:\/\//,'').slice(0,40))+' ↗</a>':'<span style="color:var(--text-3)">—</span>')+'</td>'+
-      '<td style="font-size:11.5px">'+esc(a.email||a.contact||'—')+'</td>'+
-      '<td><div style="font-size:11px">'+esc(a.source||'—')+'</div><div class="cell-sub">'+(a.sourceUrl?'<a href="'+safeUrl(a.sourceUrl)+'" target="_blank" rel="noopener noreferrer" style="color:var(--text-3)">来源页 ↗</a>':'')+' '+esc(a.capturedAt||'')+'</div></td>'+
-      '<td style="text-align:right"><button class="mini-btn p" onclick="openAgentForm(\''+a.id+'\')">编辑</button> <button class="mini-btn d" onclick="delAgent(\''+a.id+'\')">删除</button></td></tr>';
-  });
-  $('agentList').innerHTML=html+'</tbody></table></div>';
+let agentLevelFilter='all';
+let agentPage=1;
+let _agentPrintAll=false;
+const AGENT_PAGE=10;
+const AGENT_LV=[{k:1,t:'待応募'},{k:2,t:'已応募'},{k:3,t:'在谈'},{k:4,t:'提携'},{k:5,t:'出单'}];
+/* 级别由状态自动判定：有订单直接 L5；回复/面谈 → L3；提携 → L4；暂缓/不要 → 搁置(0) */
+function agentLevel(a){
+  const st=String((a&&a.status)||'待応募');
+  if(st==='不要'||st==='暂缓')return 0;
+  if((a.orders||[]).length)return 5;
+  if(st==='提携中')return 4;
+  if(st==='面談中'||st==='洽谈中'||st==='面谈中')return 3;
+  if(st==='已応募'||st==='書類提出')return 2;
+  return 1;
 }
-function filterAgentCountry(k){agentFilterCountry=k;renderAgents();}
+function agentLvName(lv){const x=AGENT_LV.filter(z=>z.k===lv)[0];return x?('L'+lv+' '+x.t):'搁置';}
+function agentAdvanceTarget(lv){
+  if(lv===0)return {st:'待応募',lb:'待応募'};
+  if(lv===1)return {st:'已応募',lb:'已応募'};
+  if(lv===2)return {st:'面談中',lb:'面談中'};
+  if(lv===3)return {st:'提携中',lb:'提携中'};
+  return null;
+}
+function agentAdvance(id){
+  const s=getLocal(),a=agentsOf(s).filter(x=>x.id===id)[0];if(!a)return;
+  const to=agentAdvanceTarget(agentLevel(a));if(!to)return;
+  a.status=to.st;a.updatedAt=nowStr();setLocal(s);pushLater();renderAgents();toast('已升级到 '+to.lb);
+}
+function setAgentLevel(lv){agentLevelFilter=String(lv);agentPage=1;renderAgents();}
+function agentGoPage(n){agentPage=n;renderAgents();const el=$('agentList');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});}
+function filterAgentCountry(k){agentFilterCountry=k;agentPage=1;renderAgents();}
+function toggleAgentMemo(){
+  const box=$('agentPlan'),btn=$('agentMemoBtn');if(!box||!btn)return;
+  const open=box.style.display==='none';
+  box.style.display=open?'block':'none';
+  btn.className='anly-fold'+(open?' open':'');
+}
+function agentRowHTML(a){
+  const lv=a.__lv;
+  const meta=[a.type,countryLabel(a.country)].filter(Boolean).join(' · ');
+  /* entry 里有历史脏数据（相对路径／「partner→送信」这类备注），能用的绝对地址优先，其次来源页 */
+  const absUrl=(function(){const e=String(a.entry||''),su=String(a.sourceUrl||'');if(/^https?:\/\//i.test(e))return e;if(/^https?:\/\//i.test(su))return su;return '';})();
+  const entry=absUrl?('<a class="ag-link" href="'+safeUrl(absUrl)+'" target="_blank" rel="noopener noreferrer" title="'+esc(absUrl)+'">'+esc(anlyHost(absUrl))+' ↗</a>'):'<span class="ag-link m">'+esc(a.entry||a.email||a.contact||'无入口')+'</span>';
+  const when=String(a.updatedAt||a.capturedAt||'').slice(0,10);
+  const note=String(a.note||'').replace(/\s+/g,' ').trim();
+  const to=agentAdvanceTarget(lv);
+  return '<div class="ag-row">'+
+    '<div class="ag-lv ag-lv'+lv+'">'+(lv?'L'+lv:'—')+'</div>'+
+    '<div class="ag-main">'+
+      '<div class="ag-name">'+esc(a.name)+'</div>'+
+      '<div class="ag-sub">'+esc(meta)+(a.status?' · '+esc(a.status):'')+'</div>'+
+      (note?'<div class="ag-note" title="'+esc(note)+'">'+esc(note)+'</div>':'')+
+    '</div>'+
+    '<div class="ag-side">'+entry+'<div class="ag-time">'+(when?when+' 更新':'—')+'</div></div>'+
+    '<div class="ag-act">'+
+      (to?'<button class="mini-btn" onclick="agentAdvance(\''+a.id+'\')">'+(lv===0?'恢复 ':'升级 ')+to.lb+'</button>':'')+
+      '<button class="mini-btn" onclick="openAgentForm(\''+a.id+'\')">编辑</button>'+
+      '<button class="mini-btn d" onclick="delAgent(\''+a.id+'\')">删除</button>'+
+    '</div>'+
+  '</div>';
+}
+function renderAgentMemo(){
+  const el=$('agentPlan');if(!el)return;
+  const list=agentsOf(getLocal());
+  el.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:16px">'+
+    '<div><div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:6px">进展</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
+      '1. 日本代理店／制作公司不靠冷邮件，靠作品集、平台匹配、元請→下請<br>'+
+      '2. 中国团队进场的主流形态＝日本法人签约＋中国生产<br>'+
+      '3. 已录入 '+list.length+' 个公开「パートナー募集」入口，可直接填表入库<br>'+
+      '4. 瓶颈：日本侧签约主体＋日元收款</div></div>'+
+    '<div><div style="font-size:12.5px;font-weight:700;color:#b8860b;margin-bottom:6px">打算</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
+      '本周：应募 3 家，附作品集与价格档<br>'+
+      '2 周内：按 4 个行业清单扩到 40 家，逐家填表<br>'+
+      '1 个月内：谈成 1 家元請（抽成 20–30%），跑通日元收款与合同</div></div>'+
+    '<div><div style="font-size:12.5px;font-weight:700;color:#16a34a;margin-bottom:6px">多国扩展</div><div style="font-size:11.5px;line-height:1.9;color:var(--text-2)">'+
+      '日本：主战场，重心转代理店线<br>台湾／香港：繁体中文可直接沿用<br>新加坡：英语，单价高、竞争也高<br>韩国：需韩语合作者<br><b>建议顺序：台湾 → 新加坡 → 韩国</b></div></div>'+
+  '</div>';
+}
+function renderAgents(){
+  renderAgentMemo();
+  const s=getLocal();
+  const list=agentsOf(s).slice();
+  list.forEach(a=>{a.__lv=agentLevel(a);});
+  const all=list.length;
+  const cnt=lv=>(String(lv)==='all')?all:list.filter(a=>String(a.__lv)===String(lv)).length;
+  /* 级别条 */
+  if($('agentLevelBar'))$('agentLevelBar').innerHTML=
+    '<button type="button" class="ag-lvchip all'+(agentLevelFilter==='all'?' on':'')+'" onclick="setAgentLevel(\'all\')">全部<b>'+all+'</b></button>'+
+    AGENT_LV.map(x=>'<button type="button" class="ag-lvchip lv'+x.k+(agentLevelFilter===String(x.k)?' on':'')+'" onclick="setAgentLevel('+x.k+')"><i></i>L'+x.k+' '+x.t+'<b>'+cnt(x.k)+'</b></button>').join('')+
+    '<button type="button" class="ag-lvchip lv0'+(agentLevelFilter==='0'?' on':'')+'" onclick="setAgentLevel(0)">搁置<b>'+cnt(0)+'</b></button>';
+  const alive=list.filter(a=>a.__lv>0).length;
+  if($('agentMeta'))$('agentMeta').innerHTML=
+    '<span>进行中 <b>'+alive+'</b></span><span>在谈 <b>'+cnt(3)+'</b></span><span>提携 <b>'+cnt(4)+'</b></span><span>出单 <b>'+cnt(5)+'</b></span>'+
+    '<span class="ag-rule">L1 待応募 · L2 已応募 · L3 有回复 · L4 提携中 · L5 有订单（订单自动升）</span>';
+  /* 国家筛选 */
+  const byC={};list.forEach(a=>{const k=countryCode(a.country);byC[k]=(byC[k]||0)+1;});
+  const ck=Object.keys(byC);
+  const sel=$('agentCountrySel');
+  if(sel){
+    const cur=ck.indexOf(agentFilterCountry)>=0?agentFilterCountry:'all';
+    agentFilterCountry=cur;
+    sel.innerHTML='<option value="all"'+(cur==='all'?' selected':'')+'>全部国家</option>'+
+      ck.map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+countryLabel(k)+' '+byC[k]+'</option>').join('');
+  }
+  /* 过滤 + 排序（最新在前） */
+  let rows=list;
+  if(agentLevelFilter!=='all')rows=rows.filter(a=>String(a.__lv)===agentLevelFilter);
+  if(agentFilterCountry!=='all')rows=rows.filter(a=>countryCode(a.country)===agentFilterCountry);
+  const tstamp=function(a){return String(a.updatedAt||a.capturedAt||a.createdAt||'');};
+  rows.sort(function(a,b){return tstamp(b).localeCompare(tstamp(a));});
+  /* 分页 */
+  const total=rows.length;
+  const pages=Math.max(1,Math.ceil(total/(_agentPrintAll?total||1:AGENT_PAGE)));
+  if(agentPage>pages)agentPage=pages;
+  if(agentPage<1)agentPage=1;
+  const show=_agentPrintAll?rows:rows.slice((agentPage-1)*AGENT_PAGE,agentPage*AGENT_PAGE);
+  const lvName=agentLevelFilter==='all'?'全部渠道':(agentLevelFilter==='0'?'搁置':'L'+agentLevelFilter+' '+((AGENT_LV.filter(z=>String(z.k)===agentLevelFilter)[0]||{}).t||''));
+  if($('agentListTitle'))$('agentListTitle').textContent=lvName+(agentFilterCountry!=='all'?' · '+countryLabel(agentFilterCountry):'');
+  if($('agentCount'))$('agentCount').textContent=_agentPrintAll?('共 '+total+' 条'):(total?((agentPage-1)*AGENT_PAGE+1)+'–'+Math.min(agentPage*AGENT_PAGE,total)+' / '+total+' 条':'0 条');
+  if(!show.length){
+    $('agentList').innerHTML='<div class="ag-empty">这一档还没有渠道<br/><span>换个级别看看，或点右上「＋ 新增代理店」</span></div>';
+    if($('agentPager'))$('agentPager').innerHTML='';
+    return;
+  }
+  $('agentList').innerHTML=show.map(agentRowHTML).join('');
+  /* 分页条 */
+  const pager=$('agentPager');
+  if(pager){
+    if(_agentPrintAll||pages<=1){pager.innerHTML='';}
+    else{
+      let nums='';
+      const win=[];for(let i=1;i<=pages;i++){if(i===1||i===pages||Math.abs(i-agentPage)<=2)win.push(i);}
+      let prev=0;win.forEach(function(n){if(prev&&n-prev>1)nums+='<span class="ag-dot">…</span>';nums+='<button type="button" class="ag-pg'+(n===agentPage?' on':'')+'" onclick="agentGoPage('+n+')">'+n+'</button>';prev=n;});
+      pager.innerHTML='<button type="button" class="ag-pg nav"'+(agentPage<=1?' disabled':' onclick="agentGoPage('+(agentPage-1)+')"')+'>‹ 上一页</button>'+nums+'<button type="button" class="ag-pg nav"'+(agentPage>=pages?' disabled':' onclick="agentGoPage('+(agentPage+1)+')"')+'>下一页 ›</button>';
+    }
+  }
+}
 function openAgentForm(id){const a=id?agentsOf(getLocal()).filter(x=>x.id===id)[0]:null;
   openSheet(a?'编辑代理店 · '+a.name:'新增代理店／渠道',
    '<div class="frow"><label>名称 *</label><input id="a-name" value="'+esc(a&&a.name||'')+'" placeholder="例：株式会社◯◯"/></div>'+
@@ -2983,8 +3141,8 @@ function setAgentStatus(id,v){const s=getLocal(),a=agentsOf(s).filter(x=>x.id===
 function delAgent(id){showConfirm('删除代理店','删除后该记录无法恢复。').then(ok=>{if(!ok)return;const s=getLocal();s.agents=agentsOf(s).filter(x=>x.id!==id);setLocal(s);pushLater();renderAgents();toast('已删除');});}
 function exportAgentsExcel(){const s=getLocal();if(!agentsOf(s).length){toast('还没有代理店数据');return;}loadXLSX(()=>doExportAgents());}
 function doExportAgents(){const s=getLocal();
-  const head=['代理店','类型','国家','状态','应募入口','邮箱','联系人','来源','来源链接','抓取日','备注'];
-  const rows=agentsOf(s).map(a=>[a.name,a.type||'',countryLabel(a.country),a.status||'',a.entry||'',a.email||'',a.contact||'',a.source||'',a.sourceUrl||'',a.capturedAt||'',a.note||'']);
+  const head=['级别','代理店','类型','国家','状态','应募入口','邮箱','联系人','来源','来源链接','抓取日','备注'];
+  const rows=agentsOf(s).map(a=>{const lv=agentLevel(a);return [lv?('L'+lv):'搁置',a.name,a.type||'',countryLabel(a.country),a.status||'',a.entry||'',a.email||'',a.contact||'',a.source||'',a.sourceUrl||'',a.capturedAt||'',a.note||''];});
   const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'代理渠道');
   XLSX.writeFile(wb,'AIVISTA_代理渠道_'+todayStr()+'.xlsx');toast('已导出 Excel');}
 
@@ -4272,11 +4430,11 @@ function doExportLeads(){const s=getLocal();
   const ws=XLSX.utils.aoa_to_sheet([head,...rows]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'获客线索');
   XLSX.writeFile(wb,'AIVISTA_获客线索_'+todayStr()+'.xlsx');toast('已导出 Excel');
 }
-function printView(){const w=window.open('','_blank');if(!w){toast('请允许弹窗后重试');return;}
+function printView(){const pgOn=document.querySelector('.pg.on');const wasAgents=!!(pgOn&&pgOn.id==='pg-agents');if(wasAgents){_agentPrintAll=true;renderAgents();}const w=window.open('','_blank');if(!w){if(wasAgents){_agentPrintAll=false;renderAgents();}toast('请允许弹窗后重试');return;}
   const css=Array.from(document.querySelectorAll('style')).map(s=>s.textContent).join('\n');
   const clone=document.querySelector('.pg.on');
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>AIVISTA 导出</title><style>'+css+'@media print{@page{size:A4 landscape;margin:10mm}.sidebar,.topbar,.fab,.row-actions,.mini-btn,.q-sel{display:none!important}.main{margin:0}.content{padding:0;max-width:none}.badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+(clone?clone.innerHTML:'')+'</body></html>');
-  w.document.close();setTimeout(()=>{w.focus();w.print();},400);
+  w.document.close();setTimeout(()=>{w.focus();w.print();if(wasAgents){_agentPrintAll=false;renderAgents();}},400);
 }
 
 /* 初始化增强模块 */
