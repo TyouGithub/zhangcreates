@@ -1,9 +1,9 @@
 {
  "jp": {
-  "pv": 11,
-  "uv": 8,
-  "todayPv": 2,
-  "todayUv": 2
+  "pv": 16,
+  "uv": 13,
+  "todayPv": 7,
+  "todayUv": 7
  },
  "gat": {
   "pv": 2,
@@ -18,10 +18,10 @@
   "todayUv": 0
  },
  "other": {
-  "pv": 15,
-  "uv": 15,
-  "todayPv": 12,
-  "todayUv": 12
+  "pv": 18,
+  "uv": 18,
+  "todayPv": 15,
+  "todayUv": 15
  },
  "unknown": {
   "pv": 0,
@@ -32,15 +32,23 @@
  "jpByOs": [
   {
    "k": "iOS",
-   "n": 6
+   "n": 8
   },
   {
    "k": "Windows",
-   "n": 3
+   "n": 4
   },
   {
    "k": "Mac",
    "n": 2
+  },
+  {
+   "k": "macOS",
+   "n": 1
+  },
+  {
+   "k": "Android",
+   "n": 1
   }
  ],
  "gatByOs": [
@@ -59,7 +67,7 @@
  "otherByCountry": [
   {
    "k": "US",
-   "n": 9
+   "n": 12
   },
   {
    "k": "KR",
@@ -79,23 +87,23 @@
   }
  ],
  "mismatch": {
-  "pv": 85,
+  "pv": 87,
   "uv": 43,
-  "todayPv": 7,
+  "todayPv": 9,
   "todayUv": 4
  },
  "jpByBrowser": [
   {
    "k": "Chrome",
-   "n": 5
+   "n": 8
+  },
+  {
+   "k": "Safari",
+   "n": 4
   },
   {
    "k": "其他",
    "n": 4
-  },
-  {
-   "k": "Safari",
-   "n": 2
   }
  ],
  "jpBySource": [
@@ -104,28 +112,36 @@
    "n": 9
   },
   {
-   "k": "page=home;pg=ja;cur=JPY;ref=direct",
-   "n": 1
+   "k": "page=showcase;pg=ja;cur=JPY;ref=direct",
+   "n": 4
   },
   {
-   "k": "page=showcase;pg=ja;cur=JPY;ref=direct",
+   "k": "page=home;pg=ja;cur=JPY;ref=direct",
+   "n": 2
+  },
+  {
+   "k": "page=showcase;pg=ja;cur=JPY;ref=google.com",
    "n": 1
   }
  ],
  "jpByLang": [
   {
    "k": "ja",
-   "n": 11
+   "n": 15
+  },
+  {
+   "k": "ja-JP",
+   "n": 1
   }
  ],
  "byCountry": [
   {
    "k": "JP",
-   "n": 11
+   "n": 16
   },
   {
    "k": "US",
-   "n": 9
+   "n": 12
   },
   {
    "k": "TW",
@@ -148,11 +164,11 @@
    "n": 1
   }
  ],
- "totalPv": 113,
+ "totalPv": 123,
  "totalPlay": 58,
- "uv": 66,
- "todayPv": 21,
- "todayUv": 18,
+ "uv": 74,
+ "todayPv": 31,
+ "todayUv": 26,
  "last7": [
   {
    "date": "2026-12-17",
@@ -204,11 +220,11 @@
   },
   {
    "date": "2026-12-23",
-   "pv": 21,
-   "jp": 2,
+   "pv": 31,
+   "jp": 7,
    "gat": 0,
    "cn": 0,
-   "other": 12
+   "other": 15
   }
  ],
  "byVideo": [
@@ -255,6 +271,66 @@
  ],
  "jpPlays": 2,
  "jpRecent": [
+  {
+   "t": "2026-12-23T01:18:26.516Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "ja-JP",
+   "ip": "150.9.49.45",
+   "country": "JP",
+   "asn": 4685,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-23T01:02:20.979Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Safari",
+   "lang": "ja",
+   "ip": "2001:268:d7ba:e53c:41b0:fdba:e4cd:3150",
+   "country": "JP",
+   "asn": 2516,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-23T00:59:23.435Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Safari",
+   "lang": "ja",
+   "ip": "2400:2200:12b4:f75a:ad58:bc37:8d24:88af",
+   "country": "JP",
+   "asn": 17676,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-23T00:33:11.040Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Android",
+   "browser": "Chrome",
+   "lang": "ja",
+   "ip": "2405:6586:5c0:7800:beb:bdd3:a78f:8dce",
+   "country": "JP",
+   "asn": 4685,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-22T22:46:04.375Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "ja",
+   "ip": "126.60.171.181",
+   "country": "JP",
+   "asn": 17676,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=google.com"
+  },
   {
    "t": "2026-12-22T17:45:14.678Z",
    "ev": "page_view",
@@ -416,6 +492,42 @@
  ],
  "otherRecent": [
   {
+   "t": "2026-12-22T23:46:25.572Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "2607:f8b0:400d:c05::e5",
+   "country": "US",
+   "asn": 15169,
+   "source": "page=showcase;pg=en;cur=USD;ref=google.com"
+  },
+  {
+   "t": "2026-12-22T23:31:20.801Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Safari",
+   "lang": "en-US",
+   "ip": "3.236.183.17",
+   "country": "US",
+   "asn": 14618,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
+   "t": "2026-12-22T22:46:25.060Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "2607:f8b0:4003:c44::17",
+   "country": "US",
+   "asn": 15169,
+   "source": "page=showcase;pg=en;cur=USD;ref=google.com"
+  },
+  {
    "t": "2026-12-22T19:22:04.206Z",
    "ev": "page_view",
    "title": "",
@@ -498,46 +610,34 @@
    "country": "US",
    "asn": 16509,
    "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-22T17:26:25.567Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "iOS",
-   "browser": "Safari",
-   "lang": "en-US",
-   "ip": "54.166.24.236",
-   "country": "US",
-   "asn": 14618,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-22T17:24:12.241Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Android",
-   "browser": "Chrome",
-   "lang": "en-US",
-   "ip": "54.191.75.27",
-   "country": "US",
-   "asn": 16509,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-22T17:24:07.763Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Windows",
-   "browser": "Chrome",
-   "lang": "en-US",
-   "ip": "54.191.75.27",
-   "country": "US",
-   "asn": 16509,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
   }
  ],
  "cnRecent": [],
  "mismatchRecent": [
+  {
+   "t": "2026-12-23T00:15:49.340Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-23T00:08:29.180Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
   {
    "t": "2026-12-22T17:17:32.404Z",
    "ev": "page_view",
@@ -693,30 +793,6 @@
    "country": "KR",
    "asn": 3786,
    "source": ""
-  },
-  {
-   "t": "2026-12-22T07:58:04.774Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Mac",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": ""
-  },
-  {
-   "t": "2026-12-22T07:47:05.190Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Mac",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": ""
   }
  ],
  "unknownRecent": [],
@@ -727,11 +803,11 @@
   },
   {
    "k": "iOS",
-   "n": 17
+   "n": 20
   },
   {
    "k": "Windows",
-   "n": 8
+   "n": 11
   },
   {
    "k": "Linux",
@@ -739,21 +815,21 @@
   },
   {
    "k": "macOS",
-   "n": 2
+   "n": 5
   },
   {
    "k": "Android",
-   "n": 1
+   "n": 2
   }
  ],
  "byBrowser": [
   {
    "k": "Chrome",
-   "n": 94
+   "n": 101
   },
   {
    "k": "Safari",
-   "n": 10
+   "n": 13
   },
   {
    "k": "其他",
@@ -771,33 +847,41 @@
   },
   {
    "k": "page=home;pg=en;cur=USD;ref=direct",
-   "n": 11
+   "n": 12
   },
   {
    "k": "https://weixin110.qq.com/",
    "n": 5
   },
   {
+   "k": "page=showcase;pg=ja;cur=JPY;ref=direct",
+   "n": 5
+  },
+  {
    "k": "page=home;pg=ja;cur=JPY;ref=direct",
+   "n": 4
+  },
+  {
+   "k": "page=showcase;pg=en;cur=USD;ref=google.com",
    "n": 2
   },
   {
-   "k": "page=showcase;pg=ja;cur=JPY;ref=direct",
+   "k": "page=showcase;pg=ja;cur=JPY;ref=google.com",
    "n": 1
   }
  ],
  "byLang": [
   {
    "k": "zh-CN",
-   "n": 84
+   "n": 86
   },
   {
    "k": "en-US",
-   "n": 15
+   "n": 18
   },
   {
    "k": "ja",
-   "n": 11
+   "n": 15
   },
   {
    "k": "zh-TW",
@@ -806,11 +890,15 @@
   {
    "k": "ko-KR",
    "n": 1
+  },
+  {
+   "k": "ja-JP",
+   "n": 1
   }
  ],
  "dedupe": {
   "pvMerged": 10,
   "playMerged": 2
  },
- "updated": "2026-12-22T21:54:59Z"
+ "updated": "2026-12-23T01:50:39Z"
 }
