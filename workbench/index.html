@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-078';
+var VER = '20261223-079';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2763,17 +2763,12 @@ function anlyDetail(kind){
   };
   if(kind==='jp'){
     const rows=(a.jpByOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
-    const vRows=(a.jpByVideo||[]).map(function(x){return {k:anlyTitle(x.video_title||x.k),n:x.n};});
-    const plays=Number(a.jpPlays)||0;
     const hasRecent=Array.isArray(a.jpRecent);
     const jpList=(a.jpRecent||[]).map(function(r){return {r:r,c:anlyParseSrc(r.source)};});
     const pgRows=anlyAgg(jpList.map(function(x){return x.r;}),function(r){const p=anlyParseSrc(r.source).page;return p?anlyPageLbl(p):'';});
     openSheet('日本客户 · 到访明细',
       '<div class="anly-sub">一共 '+(Number(jp.pv)||0)+' 次到访，今天 '+(Number(jp.todayPv)||0)+' 次。判定口径＝日本 IP ＋ 日语浏览器；日本 IP 配英文浏览器会落到「对不上」，不计在这里。</div>'+
       (pgRows.length?'<div class="anly-sub" style="margin-top:8px">落到哪个页面</div>'+anlyRowsHTML(pgRows,'var(--blue)'):'')+
-      '<div class="anly-sub" style="margin-top:8px">看过的样片 · 日本</div>'+
-      (vRows.length?anlyRowsHTML(vRows,'var(--gold)')
-        :'<div class="anly-empty">'+(Number(jp.pv)?'到访 '+(Number(jp.pv)||0)+' 次，样片播放 '+plays+' 次，还没点开任何样片。<br/>对方只打开了展示页。':'还没有日本客户点开样片。')+'</div>')+
       '<div class="anly-sub" style="margin-top:12px">用什么设备</div>'+
       (rows.length?anlyRowsHTML(rows,'var(--blue)'):'<div class="anly-empty">还没有日本客户来过。<br/>等第一位日本客户点进链接，这里会马上有数字。</div>')+
       '<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+
