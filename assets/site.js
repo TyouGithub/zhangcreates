@@ -6,6 +6,7 @@
   'use strict';
 
   var EMAIL = 'jasper@zhangcreates.com';
+  var LEAD_ENDPOINT = 'https://aivista-analytics.aivista.workers.dev/lead';
   var GA_ID = 'G-36PLZMM0JV';
 
   /* ---------- Works (self-initiated samples) ---------- */
@@ -189,6 +190,14 @@
       footAi: '生成AIは、背景・演出に加えて人物のカットにも必要に応じて使用します（実在の人物ではなく、生成した人物です）。商品の形状・色・ロゴ・包装は変更しません。',
       privacyNote: '当サイトではアクセス状況を匿名で集計するため Google Analytics を使用しています。個人を特定する情報は保存しません。',
       mbarPrice: '<b>初回 ¥49,800〜</b>30秒お試し・税別', mbarCta: '無料相談',
+      lfTitle: '3項目だけで、そのまま相談できます',
+      lfCompany: '会社名・屋号', lfEmail: 'メールアドレス', lfWant: '作りたい動画',
+      lfSubmit: 'この内容で相談する', lfSending: '送信中…',
+      lfOk: '受け付けました。1営業日以内に jasper@zhangcreates.com からご連絡します。',
+      lfErrEmail: 'メールアドレスの形式をご確認ください。',
+      lfFallback: 'この環境から直接送信できませんでした。メール作成画面を開きましたので、そのまま送信してください。',
+      lfPriv: '入力内容はお見積りのご連絡にのみ使用します。営業リストへの転用や第三者提供はしません。',
+      lfOpts: ['SNS広告（15秒前後）', '商品紹介・TVCM（30秒前後）', '採用・会社紹介', 'まずは相談したい'],
       mailMTitle: 'メールで無料相談', mailMSub: 'ご利用のメール方法で作成画面を開きます。件名と本文はあらかじめ入力されています。',
       mailMApp: 'メールアプリで開く', mailMGmail: 'Gmail で開く', mailMOutlook: 'Outlook.com で開く', mailMCopy: 'コピー', mailMDone: 'コピー済み', mailMSubject: '件名',
       mailMNote: 'Gmail / Outlook はブラウザでログイン中のアカウントで開きます。',
@@ -281,6 +290,14 @@
       footAi: 'Generative AI is used as needed for backgrounds, staging and people shots; the people shown are AI-generated, not real individuals. Product shape, color, logo and packaging are never altered.',
       privacyNote: 'This site uses Google Analytics to collect anonymous usage statistics. No personally identifiable information is stored.',
       mbarPrice: '<b>Trial from $379</b>30s · excl. tax', mbarCta: 'Get a quote',
+      lfTitle: 'Three fields and you are done',
+      lfCompany: 'Company', lfEmail: 'Email', lfWant: 'What you need',
+      lfSubmit: 'Send request', lfSending: 'Sending…',
+      lfOk: 'Got it. I will reply from jasper@zhangcreates.com within one business day.',
+      lfErrEmail: 'Please check the email address.',
+      lfFallback: 'Direct sending is blocked in this environment. I opened a mail draft — please just hit send.',
+      lfPriv: 'Used only to send your quote. Never resold or shared.',
+      lfOpts: ['Social ads (around 15s)', 'Product film / TVC (around 30s)', 'Recruiting / company profile', 'Just want to talk first'],
       mailMTitle: 'Email your request', mailMSub: 'Open a compose window in your preferred mail app. The subject and message are pre-filled.',
       mailMApp: 'Open in Mail app', mailMGmail: 'Open in Gmail', mailMOutlook: 'Open in Outlook.com', mailMCopy: 'Copy', mailMDone: 'Copied', mailMSubject: 'Subject',
       mailMNote: 'Gmail and Outlook open in your browser using the account you are signed into.',
@@ -386,6 +403,7 @@
       var k = el.getAttribute('data-i18n');
       if (d[k] !== undefined && typeof d[k] === 'string') el.innerHTML = d[k];
     });
+    renderLeadForm();
     $$('.lang-sw button').forEach(function (b) {
       var on = b.getAttribute('data-lang') === LANG;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -631,6 +649,55 @@
     setTimeout(function () { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }, 1400);
   }
 
+  /* ── 留邮箱表单：三字段直送 Workit，失败则退回收件人的邮件草稿 ── */
+  var LF_KEYS = ['sns15', 'film30', 'recruit', 'talk'];
+  function renderLeadForm() {
+    var sel = $('#lfWant'); if (!sel) return;
+    var opts = t().lfOpts || [], cur = sel.value, html = '';
+    for (var i = 0; i < opts.length; i++) {
+      html += '<option value="' + (LF_KEYS[i] || i) + '">' + esc(opts[i]) + '</option>';
+    }
+    sel.innerHTML = html;
+    if (cur) sel.value = cur;
+  }
+  function lfMsg(txt, kind) {
+    var m = $('#lfMsg'); if (!m) return;
+    m.className = 'lf-msg' + (kind ? ' ' + kind : '');
+    m.textContent = txt || '';
+  }
+  function initLeadForm() {
+    var f = $('#leadForm'); if (!f || f.__lfBound) return; f.__lfBound = true;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = t(), btn = f.querySelector('.lf-submit');
+      var email = (f.email.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { lfMsg(d.lfErrEmail, 'err'); f.email.focus(); return; }
+      var payload = {
+        company: (f.company.value || '').trim(), email: email, want: f.want.value,
+        hp: (f.hp.value || ''), page: 'home', lang: LANG, ref: (document.referrer || '').slice(0, 80)
+      };
+      btn.disabled = true; lfMsg(d.lfSending, 'wait');
+      fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return !!(j && j.lead === true); })
+        .catch(function () { return false; })
+        .then(function (ok) {
+          btn.disabled = false;
+          if (ok) {
+            var want = payload.want;
+            f.reset(); renderLeadForm(); lfMsg(d.lfOk, 'ok');
+            if (window.ZCTrack) window.ZCTrack.event('lead_submit', { want: want });
+          } else {
+            /* 没被真正接收就绝不报成功：退回到已预填的邮件草稿 */
+            lfMsg(d.lfFallback, 'err');
+            var b = payload.company ? ('会社名 / Company: ' + payload.company + '\n') : '';
+            b += 'Email: ' + payload.email + '\n' + 'Want: ' + payload.want;
+            openMailModal('mailto:' + EMAIL + '?subject=' + encodeURIComponent(d.mail.subject) + '&body=' + encodeURIComponent(b), btn);
+          }
+        });
+    });
+  }
+
   function initEvents() {
     document.addEventListener('click', function (e) {
       var langBtn = e.target.closest('.lang-sw button');
@@ -703,6 +770,8 @@
       initGA();
       renderAll();
       initEvents();
+      initLeadForm();
+      renderLeadForm();
       initChrome();
       saveState();
     } catch (err) {

@@ -433,3 +433,26 @@ footer.site{margin-top:clamp(60px,7vw,92px);border-top:1px solid var(--line-2);b
   .mq-track{animation:none}.promo{animation:none}
   *{transition-duration:.01ms !important}
 }
+
+/* ── 留邮箱表单（contact 深色面板内，三字段） ── */
+.lead-form{margin-top:24px;padding-top:22px;border-top:1px solid rgba(247,244,238,.13);max-width:540px}
+.lf-hd{font-size:13px;letter-spacing:.05em;color:rgba(247,244,238,.78);margin-bottom:15px}
+.lf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lf-f{display:block;margin-bottom:12px}
+.lf-f span{display:block;font-size:11px;letter-spacing:.06em;color:rgba(247,244,238,.62);margin-bottom:6px}
+.lf-f span i{color:var(--gold-2);font-style:normal}
+.lf-f input,.lf-f select{width:100%;height:44px;padding:0 13px;font-family:var(--sans);font-size:14px;color:#FFFDF9;
+  background:rgba(255,255,255,.055);border:1px solid rgba(247,244,238,.16);border-radius:9px;outline:none;
+  transition:border-color .2s,background .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.lf-f select{background-image:linear-gradient(45deg,transparent 50%,rgba(247,244,238,.55) 50%),linear-gradient(135deg,rgba(247,244,238,.55) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+.lf-f select option{background:#14161C;color:#FFFDF9}
+.lf-f input:focus,.lf-f select:focus{border-color:rgba(201,168,106,.75);background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(201,168,106,.14)}
+.lf-f input::placeholder{color:rgba(247,244,238,.3)}
+.lf-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.lf-submit{width:100%;height:48px;margin-top:2px}
+.lf-submit[disabled]{opacity:.6;cursor:default}
+.lf-priv{font-size:11px;line-height:1.75;color:rgba(247,244,238,.34);margin-top:10px}
+.lf-msg{font-size:12.5px;line-height:1.75;margin-top:8px}
+.lf-msg.ok{color:#8FD6AE}.lf-msg.err{color:#F0A89B}.lf-msg.wait{color:rgba(247,244,238,.5)}
+@media(max-width:640px){.lf-row{grid-template-columns:1fr;gap:0}.lead-form{max-width:none}}

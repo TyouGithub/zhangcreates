@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261223-079';
+var VER = '20261223-080';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -855,6 +855,26 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .anly-fold .n{color:var(--hint);font-size:10.5px;margin-left:2px}
 .anly-fold i{margin-left:auto;border:4px solid transparent;border-top-color:currentColor;transform:translateY(2px);transition:transform .18s}
 .anly-fold.open i{transform:rotate(180deg) translateY(-2px)}
+.anly-step-btn{background:none;border:none;padding:0;margin:0;font-family:inherit;cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .15s}
+.anly-step-btn:hover{border-bottom-color:var(--border-strong)}
+.anly-step-btn:hover b{color:var(--blue)}
+.anly-step-btn em{display:inline-flex;align-items:center;gap:5px}
+.anly-new{font-style:normal;font-size:9.5px;font-weight:700;color:#fff;background:var(--blue);border-radius:20px;padding:2px 6px;letter-spacing:.02em}
+/* ── 官网留邮箱 · 线索箱（080）── */
+.lead-hd{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px;font-size:11.5px;color:var(--text-3)}
+.lead-list{display:flex;flex-direction:column;gap:8px}
+.lead-row{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--card)}
+.lead-top{display:flex;align-items:center;gap:8px}
+.lead-top b{font-size:13.5px;color:var(--text);font-weight:680}
+.lead-time{margin-left:auto;font-size:10.5px;color:var(--hint);font-variant-numeric:tabular-nums}
+.lead-tag{font-size:9.5px;font-weight:700;border-radius:20px;padding:2px 7px;letter-spacing:.02em}
+.lead-tag.new{color:var(--blue);background:var(--blue-50)}
+.lead-tag.ok{color:var(--green,#15803D);background:var(--green-50,#ECFDF5)}
+.lead-tag.mute{color:var(--hint);background:var(--gray-50,#F4F4F5)}
+.lead-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11.5px;color:var(--text-3)}
+.lead-mail{color:var(--blue);text-decoration:none}
+.lead-mail:hover{text-decoration:underline}
+.lead-act{display:flex;gap:6px;margin-top:9px}
 #anlyFold{padding:4px 0 2px}
 @media(max-width:560px){.anly-big{font-size:23px}.anly-pipe-body{gap:7px}.anly-step b{font-size:15px}}
 /* ── 代理渠道 · 分级 + 分页（076）── */
@@ -1465,6 +1485,7 @@ const SHOWCASE_API='https://api.github.com/repos/'+GH_OWNER+'/startuplog/content
 const TOKEN_KEY='av_gh_token';
 /* 展示站访问统计中转（Cloudflare Workers）；未回填占位地址时不请求。 */
 const ANALYTICS_URL='https://aivista-analytics.aivista.workers.dev';
+const LEADS_API=ANALYTICS_URL+'/leads';
 /* 安全说明：访问令牌只保存在本机浏览器（localStorage），
    绝不写进网页源码或仓库，避免公开页面泄露团队数据写权限。 */
 function getToken(){try{return (localStorage.getItem(TOKEN_KEY)||'').trim();}catch(e){return '';}}
@@ -1797,7 +1818,7 @@ function defaultData(){return {
     jiashuo:{name:'张佳硕',enName:'Jasper Zhang',nick:'佳硕',role:'创始人 · CEO',bio:'Connecting AI creativity with global business.',av:'硕',isOwner:true,color:'#1a1f2e',pwdHash:'pbkdf2$150000$UTKSojiMjpHw2lNcCeZnIw==$MV3FsjMWANUYuiYAXJVye7ZcWZQjRM+L/W6YaBQF/YY=',pwdAt:0},
     lingling:{name:'张灵灵',enName:'Lingling Zhang',nick:'灵灵',role:'联合创始人',bio:'专注交付与品质。',av:'灵',color:'#1a1f2e',pwdHash:'pbkdf2$150000$83CoR5l1Ad8/Njt7LoKaWg==$2cUPcP5WndRhvGQ+ECppVSSnSd3GuVIwh7u+ivXjb1s=',pwdAt:0}
   },
-  stage:1,clients:[],leads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),
+  stage:1,clients:[],leads:[],webLeads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),
   roadmap:defaultRoadmap(),meetings:[],tasks:[],assignedTasks:[],memos:{},publicAccounts:defaultPubAccounts(),customModules:[],
   activities:[],gameAccounts:[],incomeRecords:[],notifications:[],tokens:[],
   settings:{goalMargin:25,goalRounds:2,goalRepurchase:3}
@@ -1813,7 +1834,7 @@ function getLocal(){try{
     if(!u.pwd&&!u.pwdHash){u.pwdHash=v.pwdHash;u.pwdAt=0;dirty=true;}});
   Object.keys(d.users||{}).forEach(k=>{const u=d.users[k];if(u&&u.pwdHash&&u.pwd){delete u.pwd;dirty=true;}});
   if(d.stage===undefined){d.stage=1;dirty=true;}
-  ['clients','leads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
+  ['clients','leads','webLeads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
   /* 代理渠道种子：首次升级补入已核实的 6 家入口，之后以用户删改后的为准 */
   if(!d._agentSeed){if(!Array.isArray(d.agents)||!d.agents.length)d.agents=seedAgents();d._agentSeed=true;dirty=true;}
   /* 代理渠道口径迁移（077）：状态「洽谈中/面谈中」统一成「面談中」，与下拉选项一致 */
@@ -2696,12 +2717,82 @@ function toggleAnlyFold(){
   box.style.display=open?'block':'none';
   btn.className='anly-fold'+(open?' open':'');
 }
+/* ═══ 官网「留邮箱」线索（官网表单 → 中转 /lead → 这里） ═══ */
+let _wlState='';        /* ok / noauth / err / none */
+let _wlNote='';
+function wlList(){try{const s=getLocal();return Array.isArray(s.webLeads)?s.webLeads:[];}catch(e){return [];}}
+function wlWantLbl(k){const m={sns15:'SNS广告 15秒',film30:'商品介绍 / TVCM 30秒',recruit:'招聘 / 公司介绍',talk:'先聊聊'};return m[k]||(k?String(k):'未选');}
+function wlWhen(ts){if(!ts)return '时间未记';const t=new Date(ts);if(isNaN(t.getTime()))return '时间未记';
+  const m=Math.round((Date.now()-t.getTime())/60000);
+  if(m<1)return '刚刚';if(m<60)return m+' 分钟前';if(m<1440)return Math.round(m/60)+' 小时前';
+  return t.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' '+t.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
+function wlSave(fn){const s=getLocal();if(!Array.isArray(s.webLeads))s.webLeads=[];fn(s);
+  s.webLeads.sort(function(a,b){return String(b.ts||'').localeCompare(String(a.ts||''));});setLocal(s);pushLater();}
+function loadLeads(quiet){
+  if(!tokenReady()){_wlState='noauth';_wlNote='未连接云端，读不到线索。点右上角连接后会自动带上。';return Promise.resolve(_wlState);}
+  _wlState='loading';
+  return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
+      const got=Array.isArray(j.leads)?j.leads:[];let added=0;
+      wlSave(function(s){
+        got.forEach(function(L){
+          const mail=String(L.email||'').trim().toLowerCase();if(!mail)return;
+          const cur=s.webLeads.filter(function(x){return String(x.email||'').toLowerCase()===mail;})[0];
+          if(!cur){s.webLeads.push({email:mail,company:L.company||'',want:L.want||'',page:L.page||'',lang:L.lang||'',ref:L.ref||'',country:L.country||'',ts:L.timestamp||'',st:'new',clientId:''});added++;}
+          else if(!cur.ts){cur.ts=L.timestamp||'';}
+        });
+      });
+      _wlState='ok';_wlNote=added?('本次新增 '+added+' 条'):('共 '+(Number(j.count)||0)+' 条，没有新线索');
+      try{renderHome();}catch(e){}
+      if(added&&!quiet)toast('官网来了 '+added+' 条留邮箱线索');
+      return _wlState;
+    })
+    .catch(function(){_wlState='err';_wlNote='中转连不上，先用本机记录的线索；下次刷新会自动补上。';return _wlState;});
+}
+function openLeadBox(keepScroll){
+  const ls=wlList();
+  const rows=ls.length?ls.map(function(L){
+    const st=L.st||'new';
+    const tag=st==='client'?'<span class="lead-tag ok">已转客户</span>':(st==='skip'?'<span class="lead-tag mute">已忽略</span>':'<span class="lead-tag new">新</span>');
+    const acts=st==='new'
+      ? '<button class="mini-btn" type="button" onclick="wlToClient(\''+esc(L.email)+'\')">转成客户</button><button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\')">忽略</button>'
+      : (st==='skip'?'<button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\',1)">恢复</button>':'');
+    return '<div class="lead-row"><div class="lead-top"><b>'+esc(L.company||'（未填公司）')+'</b>'+tag+
+      '<span class="lead-time">'+esc(wlWhen(L.ts))+'</span></div>'+
+      '<div class="lead-meta"><a href="mailto:'+esc(L.email)+'" class="lead-mail">'+esc(L.email)+'</a>'+
+      '<span>想做：'+esc(wlWantLbl(L.want))+'</span>'+(L.country?'<span>'+esc(L.country)+'</span>':'')+(L.lang?'<span>'+esc(L.lang)+'</span>':'')+'</div>'+
+      (acts?'<div class="lead-act">'+acts+'</div>':'')+'</div>';
+  }).join(''):'<div class="anly-empty" style="padding:18px 6px;line-height:1.9">还没有人留邮箱。<br/>官网联系区的三字段表单已经上线，第一位留邮箱的客户会出现在这里，并自动算进上面的「留邮箱」。</div>';
+  const note=_wlState==='err'?'<b style="color:var(--orange,#C2410C)">'+esc(_wlNote)+'</b>':(_wlState==='noauth'?esc(_wlNote):'');
+  openSheet('官网留邮箱 · '+ls.length+' 条',
+    '<div class="lead-hd"><span>官网表单直接落到这里，不用再翻邮箱。</span><button class="mini-btn" type="button" onclick="wlRefreshBox()">刷新</button></div>'+
+    (note?'<div class="anly-foot" style="border:none;padding-top:0">'+note+'</div>':'')+
+    '<div class="lead-list">'+rows+'</div>'+
+    '<div class="anly-foot">只收公司、邮箱、想做什么片三项，存的是中转的私有存储，不进访客统计。点「转成客户」会带着公司名和邮箱建卡，来源记为官网表单。</div>');
+}
+function wlRefreshBox(){loadLeads(true).then(function(){openLeadBox();});}
+let _wlPending='';
+function wlToClient(email){
+  const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
+  _wlPending=email;closeModal();
+  setTimeout(function(){
+    openClientForm({name:L.company||email,contact:L.email,source:'官网表单',country:L.country||'',status:'待首触',devStage:'初步接触',
+      note:'官网留邮箱表单：想做「'+wlWantLbl(L.want)+'」'+(L.page?('；页面 '+L.page):'')+'；留言时间 '+wlWhen(L.ts)});
+  },180);
+}
+function wlSkip(email,undo){
+  wlSave(function(s){const L=s.webLeads.filter(function(x){return x.email===email;})[0];if(L)L.st=undo?'new':'skip';});
+  openLeadBox();toast(undo?'已恢复':'已忽略');renderHome();
+}
 function anlyFunnelHTML(a){
   const jp=a.jp||{},gat=a.gat||{},cn=a.cn||{},ot=a.other||{};
   const cust=(Number(jp.pv)||0)+(Number(gat.pv)||0)+(Number(ot.pv)||0);
   const today=(Number(jp.todayPv)||0)+(Number(gat.todayPv)||0)+(Number(ot.todayPv)||0);
   const plays=Number(a.totalPlay)||0, jpPlays=Number(a.jpPlays)||0;
   const b=anlyBiz();
+  const wl=wlList(), wlNew=wl.filter(function(x){return x.st==='new';}).length;
   const pill=function(k,lb,n,color){
     return '<button type="button" class="anly-pill" onclick="anlyDetail(\''+k+'\')"><i class="anly-dot" style="background:'+color+'"></i>'+lb+'<b>'+(Number(n)||0)+'</b></button>';};
   const step=function(v,l){return '<span class="anly-step"><b>'+(Number(v)||0)+'</b><em>'+l+'</em></span>';};
@@ -2713,7 +2804,8 @@ function anlyFunnelHTML(a){
       '<div class="anly-pipe-body">'+
         '<span class="anly-big">'+cust+'<em>次到访</em></span>'+
         (today?'<span class="anly-up">今日 +'+today+'</span>':'')+
-        ar()+step(plays,'次看样片'+(jpPlays?'（日本 '+jpPlays+'）':''))+
+        ar()+step(plays,'次看样片'+(jpPlays?'（日本 '+jpPlays+'）':''))+ar()+
+        '<button type="button" class="anly-step anly-step-btn" onclick="openLeadBox()" title="官网留言表单收到的邮箱"><b>'+wl.length+'</b><em>留邮箱'+(wlNew?'<i class="anly-new">待处理 '+wlNew+'</i>':'')+'</em></button>'+
       '</div>'+
       '<div class="anly-pills">'+
         pill('jp','日本',jp.pv,'var(--blue)')+pill('gat','港澳台',gat.pv,'var(--cyan)')+pill('other','其他地区',ot.pv,'var(--violet)')+
@@ -2958,7 +3050,7 @@ function renderAnalytics(){
     window.addEventListener('focus',function(){loadAnalytics(false);});
     window.addEventListener('online',function(){_anlySlowUntil=0;loadAnalytics(true);});
     window.addEventListener('pageshow',function(){loadAnalytics(false);});
-    setInterval(function(){loadAnalytics(false);},60000);
+    setInterval(function(){loadAnalytics(false);loadLeads(true);},60000);
     /* 看门狗：请求卡住就放行；数据超过 20 分钟没动就主动重试一次 */
     setInterval(function(){
       if(_anlyBusy&&_anlyBusyAt&&Date.now()-_anlyBusyAt>25000){_anlyBusy=false;_anlyErr='上次请求卡住';loadAnalytics(true);return;}
@@ -2966,6 +3058,7 @@ function renderAnalytics(){
     },20000);
   }
   loadAnalytics(false);
+  loadLeads(true);
 }
 function renderQuickStats(m){const s=getLocal(),el=$('homeQuickStats');if(!el)return;
   const mine=s.assignedTasks.filter(t=>t.to===CU&&!t.done).length;
@@ -3720,7 +3813,7 @@ const LEVEL_DESC={'S':'客户已回应 · 24小时内人工回信并给出具体
 const SLA_HOURS={'S':24,'A':72,'B':168,'C':720};
 const CADENCE_BIZ_DAYS=[0,3,7,14,30];
 const TOUCH_CHANNELS=['邮件','WhatsApp','电话','LinkedIn','网站表单','其他'];
-const CLIENT_SOURCES=['自我开发','展会','市场部线索','客户推荐','Meta广告库','其他'];
+const CLIENT_SOURCES=['官网表单','自我开发','展会','市场部线索','客户推荐','Meta广告库','其他'];
 const DEV_STAGES=['初步接触','需求确认','方案演示','已转化','搁置'];
 function openClientForm(c){const sel=(arr,cur)=>arr.map(s=>'<option '+(cur===s?'selected':'')+'>'+s+'</option>').join('');
   openSheet(c?'编辑客户':'新增客户','<div class="frow"><label>客户名称 *</label><input id="f-name" value="'+esc(c&&c.name)+'" placeholder="例：日本 · 九州户外品牌"/></div>'+
@@ -3734,7 +3827,10 @@ function openClientForm(c){const sel=(arr,cur)=>arr.map(s=>'<option '+(cur===s?'
 function saveClient(id){const name=$('f-name').value.trim();if(!name){toast('请填客户名称');return;}const s=getLocal(),owner=$('f-owner').value;
   const data={name,platform:$('f-platform').value.trim(),country:$('f-country').value.trim(),contact:$('f-contact').value.trim(),status:$('f-status').value,level:$('f-level').value,source:$('f-source').value,devStage:$('f-devstage').value,nextFollow:$('f-next').value,owner:owner,note:$('f-note').value.trim(),updatedAt:nowStr()};
   if(id){Object.assign(s.clients.find(x=>x.id===id),data);}else{s.clients.unshift({id:uid('c'),...data,founder:CU,by:CU,touches:[],orders:[],createdAt:nowStr()});addActivity('新增客户「'+name+'」',s);}
-  const rec=id?s.clients.find(x=>x.id===id):s.clients[0];let up=false;
+  const rec=id?s.clients.find(x=>x.id===id):s.clients[0];
+  if(!id&&_wlPending){const L=(s.webLeads||[]).filter(function(x){return x.email===_wlPending;})[0];
+    if(L){L.st='client';L.clientId=(rec&&rec.id)||'';} _wlPending='';}
+  let up=false;
   if(rec&&data.status==='已回复'&&levelShort(rec.level)!=='S'){up=upgradeToKey(s,rec,'状态改为已回复');}
   setLocal(s);pushLater();closeModal();renderClients();renderHome();toast(up?'已保存 · 已升 S · 重点跟进':'已保存');}
 function delClient(id){showConfirm('删除客户','删除后该客户及所有订单无法恢复。').then(ok=>{if(!ok)return;const s=getLocal();s.clients=s.clients.filter(x=>x.id!==id);setLocal(s);pushLater();renderClients();renderHome();toast('已删除');});}
