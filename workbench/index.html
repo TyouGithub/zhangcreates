@@ -3549,15 +3549,16 @@ function dirAdd(i){
 function dirRowHTML(r,idx){
   var rec=r.rec,a=r.ag;
   var tier=rec?rec.t:null;
-  var cls=rec?({S:'dir-bS',A:'dir-bA',B:'dir-bB'}[rec.t]||'dir-bB'):'dir-bM';
-  var badge=rec?rec.t:'M';
+  var isS2=!!(rec&&rec.g==='S2');
+  var cls=rec?({S:isS2?'dir-bB':'dir-bS',A:'dir-bA',B:'dir-bB'}[rec.t]||'dir-bB'):'dir-bM';
+  var badge=rec?(isS2?'S2':rec.t):'M';
   var name=rec?rec.n:((a&&a.name)||'');
   var city=(rec&&rec.c)||'';
   var pref=(rec&&rec.k)||'';
   var ind=(rec&&rec.d)||((a&&a.type)||'');
   var cityTxt=(city&&city!=='不明')?(city+(pref&&pref!==city?'（'+pref+'）':'')):(pref||'');
   var st=a?(a.status||'待応募'):'未接触';
-  var url=rec?(rec.w||rec.u||''):((a&&(a.entry||a.sourceUrl))||'');
+  var url=rec?(rec.w||(rec.f?rec.u:'')||''):((a&&(a.entry||a.sourceUrl))||'');
   var host=dirHost(url);
   var note=rec?(rec.r||''):((a&&a.note)||'');
   var act;
@@ -3577,7 +3578,8 @@ function dirRowHTML(r,idx){
       '<div class="ag-sub">'+esc([cityTxt,ind,a?'':'未接触'].filter(Boolean).join(' · '))+'</div>'+
       (note?'<div class="ag-note" title="'+esc(note)+'">'+esc(note)+'</div>':'')+
     '</div>'+
-    '<div class="ag-side">'+(host?'<a class="ag-link" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+esc(host)+' ↗</a>':'<span class="ag-link m">入口待补</span>')+
+    '<div class="ag-side">'+(host?'<a class="ag-link" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+esc(host)+' ↗</a>':'<span class="ag-link m">官网待补</span>'+
+        (rec&&rec.src?'<a class="ag-link" style="color:var(--text-3);font-weight:400" href="'+safeUrl(rec.src)+'" target="_blank" rel="noopener noreferrer" title="资料源页面（该公司在其名录里的详情页）">数据源 ↗</a>':''))+
       '<div class="ag-time">'+(rec?('#'+rec.i):'')+'</div></div>'+
     '<div class="ag-act">'+act+'</div>'+
   '</div>';
@@ -3605,7 +3607,7 @@ function renderAgents(){
   if($('agentMeta'))$('agentMeta').innerHTML=
     '<span>S 特级 <b>'+cS+'</b></span><span>A 一类 <b>'+cA+'</b></span><span>B 二类 <b>'+cB+'</b></span>'+
     '<span>我的渠道 <b>'+(mC+mR+mP+mN)+'</b>（合作 '+mC+' · 回复 '+mR+' · 待回 '+mP+' · 待投 '+mN+'）</span>'+
-    '<span class="ag-rule">排序＝等级优先，等级内按城市规模 東京→大阪→名古屋→横浜→福岡→札幌… · 点「＋加入渠道」进我的渠道跟单</span>';
+    '<span class="ag-rule">排序＝等级优先，等级内按城市规模 東京→大阪→名古屋→横浜→福岡→札幌… · S 档内 S1（官网可投）在前、S2（官网补抓中）在后 · 点「＋加入渠道」进我的渠道跟单</span>';
   var q=DIR_Q.toLowerCase();
   var rows=[],title='';
   if(DIR_TIER==='S'||DIR_TIER==='A'||DIR_TIER==='B'){
