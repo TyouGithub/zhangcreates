@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-094';
+var VER = '20261224-095';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2691,21 +2691,38 @@ function delClientQuick(id){
 }
 function delLeadQuick(id){delClientQuick(id);}
 /* 名录里只出现过、没进「我的渠道」的公司：删除＝从列表隐藏，可恢复 */
-function dirKey(rec){return [(rec&&rec.n)||'',(rec&&rec.k)||'',(rec&&rec.c)||''].join('|');}
+function dirKey(rec){
+  if(!rec)return '';
+  if(rec.__k!==undefined)return rec.__k;
+  const k=((rec.n||'')+'|'+(rec.k||'')+'|'+(rec.c||''));
+  try{rec.__k=k;}catch(e){}
+  return k;
+}
 function dirHideMap(){const s=getLocal();s.settings=s.settings||{};s.settings.dirHidden=s.settings.dirHidden||{};return s.settings.dirHidden;}
-function dirIsHidden(rec){if(!rec)return false;try{return !!dirHideMap()[dirKey(rec)];}catch(e){return false;}}
+/* 一次读库建 Set；不要每行调 dirHideMap（4,800 行会读 4,800 次 localStorage） */
+function dirHiddenSet(){
+  try{const m=dirHideMap(),k=Object.keys(m);return k.length?new Set(k):EMPTY_SET;}catch(e){return EMPTY_SET;}
+}
+var EMPTY_SET=new Set();
+function dirIsHidden(rec,set){
+  if(!rec)return false;
+  return (set||_DIR_HID||EMPTY_SET).has(dirKey(rec));
+}
+var _DIR_HID=EMPTY_SET;
 function dirHideRec(key,name){
   showConfirm('从名录里移除','「'+(name||'')+'」只是从列表隐藏，随时可以点「已隐藏 n · 恢复」找回来。').then(function(ok){
     if(!ok)return;
     const s=getLocal();s.settings=s.settings||{};s.settings.dirHidden=s.settings.dirHidden||{};
-    s.settings.dirHidden[key]=1;setLocal(s);pushLater();renderAgents();toast('已从列表移除');
+    s.settings.dirHidden[key]=1;setLocal(s);pushLater();
+    renderAgents();toast('已从列表移除');
   });
 }
 function dirRestoreAll(){
   const m=dirHideMap();const n=Object.keys(m).length;
   if(!n){toast('没有被隐藏的公司');return;}
   showConfirm('恢复隐藏的公司','把已隐藏的 '+n+' 家全部放回列表？').then(function(ok){
-    if(!ok)return;const s=getLocal();s.settings.dirHidden={};setLocal(s);pushLater();renderAgents();toast('已恢复 '+n+' 家');
+    if(!ok)return;const s=getLocal();s.settings.dirHidden={};setLocal(s);pushLater();
+    renderAgents();toast('已恢复 '+n+' 家');
   });
 }
 
@@ -3549,11 +3566,21 @@ const DIR_PER=10;
 const DIR_TL={S:'特级',A:'一类',B:'二类'};
 const DIR_TORD={S:0,A:1,B:2};
 const MY_TL={C:'已合作',R:'已回复',P:'已投待回',N:'待投'};
+const DIR_CK='av_dir_cache_v1',DIR_TTL=10*60*1000;
 function dirLoad(cb){
   if(DIR){cb&&cb();return;}
+  var raw=null,ts=0,got=false;
+  try{raw=sessionStorage.getItem(DIR_CK);ts=Number(sessionStorage.getItem(DIR_CK+'_t')||0);}catch(e){}
+  if(raw){try{DIR=JSON.parse(raw);DIR_INDEX=null;got=true;cb&&cb();}catch(e){DIR=null;}}
+  if(got&&Date.now()-ts<DIR_TTL)return;
   fetch(DIR_URL+'?dt='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
-    .then(function(j){DIR=j;DIR_INDEX=null;cb&&cb();})
-    .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);DIR={err:1,list:[]};cb&&cb();});
+    .then(function(j){
+      DIR=j;DIR_INDEX=null;
+      try{sessionStorage.setItem(DIR_CK,JSON.stringify(j));sessionStorage.setItem(DIR_CK+'_t',String(Date.now()));}catch(e){}
+      if(!got){cb&&cb();}
+      else if(typeof curPage!=='undefined'&&curPage==='agents'){renderAgents();}
+    })
+    .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);if(!got){DIR={err:1,list:[]};cb&&cb();}});
 }
 function dirHost(u){return String(u||'').replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'');}
 function dirIndexBuild(){
@@ -3640,7 +3667,8 @@ function dirRowHTML(r,idx){
   var url=rec?(rec.w||(rec.f?rec.u:'')||''):((a&&(a.entry||a.sourceUrl))||'');
   var host=dirHost(url);
   var note=rec?(rec.r||''):((a&&a.note)||'');
-  var act,dkey=(a?'a:'+a.id:'d:'+dirKey(rec));
+  var rk=rec?dirKey(rec):'';
+  var act,dkey=(a?'a:'+a.id:'d:'+rk);
   if(a){
     act='<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已回复\')">标已回复</button>'+
         '<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已合作\')">标已合作</button>'+
@@ -3648,7 +3676,7 @@ function dirRowHTML(r,idx){
         '<button class="mini-btn d" onclick="delAgent(\''+a.id+'\')">删除</button>';
   }else{
     act='<button class="mini-btn p" onclick="dirAdd('+idx+')">＋加入渠道</button>'+
-        '<button class="mini-btn d" onclick="dirHideRec('+JSON.stringify(dirKey(rec)).replace(/"/g,'&quot;')+','+JSON.stringify(name).replace(/"/g,'&quot;')+')">移除</button>';
+        '<button class="mini-btn d" onclick="dirHideRec('+JSON.stringify(rk).replace(/"/g,'&quot;')+','+JSON.stringify(name).replace(/"/g,'&quot;')+')">移除</button>';
   }
   return '<div class="ag-row">'+
     (DEL_MODE.agents?'<input type="checkbox" data-k="'+esc(dkey)+'" style="margin:8px 2px 0 0;flex:none" '+(DEL_SEL.agents[dkey]?'checked':'')+' onclick="selToggle(\'agents\',this.getAttribute(\'data-k\'))">':'')+
@@ -3672,9 +3700,10 @@ function renderAgents(){
   list.forEach(function(a){a.__lv=agentLevel(a);a.__my=myClass(a);a.__rec=dirRecOf(a);});
   if(!DIR){dirLoad(function(){renderAgents();});}
   var recs=(DIR&&DIR.list)||[];
+  _DIR_HID=dirHiddenSet();
   var aIx=dirAgIndex(list);
   var cS=0,cA=0,cB=0;
-  recs.forEach(function(r){if(dirIsHidden(r))return;if(r.t==='S')cS++;else if(r.t==='A')cA++;else if(r.t==='B')cB++;});
+  recs.forEach(function(r){if(dirIsHidden(r,_DIR_HID))return;if(r.t==='S')cS++;else if(r.t==='A')cA++;else if(r.t==='B')cB++;});
   var mC=0,mR=0,mP=0,mN=0;
   list.forEach(function(a){if(a.__my==='C')mC++;else if(a.__my==='R')mR++;else if(a.__my==='P')mP++;else mN++;});
   if($('agentLevelBar'))$('agentLevelBar').innerHTML=
@@ -3694,7 +3723,7 @@ function renderAgents(){
   var q=DIR_Q.toLowerCase();
   var rows=[],title='';
   if(DIR_TIER==='S'||DIR_TIER==='A'||DIR_TIER==='B'){
-    recs.forEach(function(rec,i){if(rec.t===DIR_TIER&&!dirIsHidden(rec))rows.push({rec:rec,ag:dirAgentOf(rec,aIx),idx:i});});
+    recs.forEach(function(rec,i){if(rec.t!==DIR_TIER||dirIsHidden(rec,_DIR_HID))return;rows.push({rec:rec,ag:dirAgentOf(rec,aIx),idx:i});});
     title=DIR_TIER==='S'?'S 特级 · 明确做 AI 视频（按城市规模排）':DIR_TIER==='A'?'A 一类 · 可直接投递（按城市规模排）':'B 二类 · 入口待补（按城市规模排）';
   }else{
     list.filter(function(a){return a.__my===DIR_TIER;}).forEach(function(a){rows.push({rec:a.__rec,ag:a,idx:-1});});
