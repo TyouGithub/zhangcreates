@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-096';
+var VER = '20261224-097';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -515,6 +515,13 @@ a{color:inherit;text-decoration:none}
 .tpk-cap{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding:0 2px}
 .tpk-cap span{font-size:11.5px;color:var(--text-2);font-weight:650}
 .tpk-cap b{font-size:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+.mt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mt-chip{appearance:none;border:0;background:#f2f2f7;color:#1c1c1e;border-radius:14px;padding:6px 13px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+.mt-chip:active{background:#e5e5ea}
+.mt-chip.on{background:var(--blue);color:#fff}
+.mt-seg{display:inline-flex;background:#f2f2f7;border-radius:9px;padding:2px}
+.mt-seg button{appearance:none;border:0;background:transparent;color:#1c1c1e;font-size:13px;font-weight:600;font-family:inherit;padding:5px 15px;border-radius:7px;cursor:pointer;transition:background .18s,box-shadow .18s}
+.mt-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .btn{width:100%;padding:11px;border-radius:var(--r-sm);border:none;font-size:13.5px;font-weight:650;margin-top:6px;transition:opacity .15s}
 .btn:hover{opacity:.9}
 .btn-p{background:var(--blue);color:#fff}
@@ -4345,13 +4352,14 @@ function openClientForm(c){const sel=(arr,cur)=>arr.map(s=>'<option '+(cur===s?'
   openSheet(c?'编辑客户':'新增客户','<div class="frow"><label>客户名称 *</label><input id="f-name" value="'+esc(c&&c.name)+'" placeholder="例：日本 · 九州户外品牌"/></div>'+
     '<div class="fgrid"><div class="frow"><label>平台 / 渠道</label><input id="f-platform" value="'+esc(c&&c.platform)+'" placeholder="TikTok / 独立站"/></div><div class="frow"><label>国家 / 地区</label><input id="f-country" value="'+esc(c&&c.country)+'" placeholder="日本"/></div></div>'+
     '<div class="fgrid"><div class="frow"><label>当前状态</label><select id="f-status">'+sel(CLIENT_STATUS,c&&c.status||'触达')+'</select></div><div class="frow"><label>客户类别</label><select id="f-level">'+sel(CLIENT_LEVELS,c&&c.level||'B · 成长客户')+'</select></div></div>'+
+    '<div class="frow"><label>业务类型</label><div class="mt-seg" id="f-segbox"><button type="button" data-seg="To B" class="'+(((c&&c.seg)||'To B')==='To B'?'on':'')+'" onclick="pickClientSeg(\'To B\')">To B 代理商</button><button type="button" data-seg="To C" class="'+(((c&&c.seg)||'To B')==='To C'?'on':'')+'" onclick="pickClientSeg(\'To C\')">To C 终端</button></div><input type="hidden" id="f-seg" value="'+esc((c&&c.seg)||'To B')+'"/></div>'+
     '<div class="fgrid"><div class="frow"><label>客户来源</label><select id="f-source">'+sel(CLIENT_SOURCES,c&&c.source||'自我开发')+'</select></div><div class="frow"><label>开发阶段</label><select id="f-devstage">'+sel(DEV_STAGES,c&&c.devStage||'初步接触')+'</select></div></div>'+
     '<div class="frow"><label>联系方式</label><input id="f-contact" value="'+esc(c&&c.contact)+'" placeholder="邮箱 / 表单 / 联系人"/></div>'+
     '<div class="fgrid"><div class="frow"><label>下次回访</label><input id="f-next" type="date" value="'+esc(c&&c.nextFollow||'')+'"/></div><div class="frow"><label>归属人（谁在跟）</label><select id="f-owner">'+memberOptions(c&&c.owner||CU,true)+'</select></div></div>'+
     (c?'<div class="frow"><label>发现人</label><input value="'+esc(founderInfo(c))+'" disabled style="background:var(--gray-50);color:var(--text-3)"/></div>':'')+
     '<div class="frow"><label>切入点 / 痛点</label><textarea id="f-note" placeholder="例：在投3条广告已跑2个月、素材以商品图为主，缺视频">'+esc(c&&c.note)+'</textarea></div><button class="btn btn-p" onclick="saveClient(\''+(c&&c.id||'')+'\')">保存</button>');}
 function saveClient(id){const name=$('f-name').value.trim();if(!name){toast('请填客户名称');return;}const s=getLocal(),owner=$('f-owner').value;
-  const data={name,platform:$('f-platform').value.trim(),country:$('f-country').value.trim(),contact:$('f-contact').value.trim(),status:$('f-status').value,level:$('f-level').value,source:$('f-source').value,devStage:$('f-devstage').value,nextFollow:$('f-next').value,owner:owner,note:$('f-note').value.trim(),updatedAt:nowStr()};
+  const data={name,platform:$('f-platform').value.trim(),country:$('f-country').value.trim(),contact:$('f-contact').value.trim(),status:$('f-status').value,level:$('f-level').value,seg:($('f-seg')?$('f-seg').value:'To B'),source:$('f-source').value,devStage:$('f-devstage').value,nextFollow:$('f-next').value,owner:owner,note:$('f-note').value.trim(),updatedAt:nowStr()};
   if(id){Object.assign(s.clients.find(x=>x.id===id),data);}else{s.clients.unshift({id:uid('c'),...data,founder:CU,by:CU,touches:[],orders:[],createdAt:nowStr()});addActivity('新增客户「'+name+'」',s);}
   const rec=id?s.clients.find(x=>x.id===id):s.clients[0];
   if(!id&&_wlPending){const L=(s.webLeads||[]).filter(function(x){return x.email===_wlPending;})[0];
@@ -4513,42 +4521,74 @@ function tpkInit(id,h,m,capId){const b=document.getElementById(id);if(!b)return;
   cols.forEach(function(c){c.addEventListener('scroll',function(){mark();clearTimeout(tm);tm=setTimeout(function(){const idx=Math.round(c.scrollTop/44);c.scrollTo({top:idx*44,behavior:'smooth'});mark();},110);},{passive:true});});
   b.querySelectorAll('.tpk-item').forEach(function(it){it.addEventListener('click',function(){const c=it.parentNode;const i=[].indexOf.call(c.children,it);c.scrollTo({top:i*44,behavior:'smooth'});setTimeout(mark,280);});});
   setTimeout(mark,30);}
-function mtGuessPlatform(u){u=String(u||'').toLowerCase();if(u.indexOf('meet.google')>=0)return 'Google Meet';if(u.indexOf('zoom')>=0)return 'Zoom';if(u.indexOf('teams.')>=0)return 'Microsoft Teams';if(u.indexOf('webex')>=0)return 'Webex';if(u.indexOf('whereby')>=0)return 'Whereby';return '';}
+function mtGuessPlatform(u){u=String(u||'').toLowerCase();if(u.indexOf('meet.google')>=0)return 'Google Meet';if(u.indexOf('zoom')>=0)return 'Zoom';if(u.indexOf('teams.microsoft')>=0||u.indexOf('teams.live')>=0)return 'Microsoft Teams';if(u.indexOf('webex')>=0)return 'Webex';return '';}
 function mtLinkSync(){const l=document.getElementById('mt-link'),p=document.getElementById('mt-platform');if(!l||!p)return;const g=mtGuessPlatform(l.value);if(g&&!p.value.trim())p.value=g;}
+function mtChipsFor(kind,seg){
+  if(kind==='agent')return ['一次面談','二次面談','三次面談','提携条件の確認','契約前最終確認'];
+  if(kind==='client')return seg==='To C'?['一次面談','ヒアリング（To C）','提案・見積','納品確認']:['一次面談','ヒアリング（To B）','提案・見積','修正相談','納品確認'];
+  return ['一次面談','二次面談','打合せ'];
+}
+function mtRenderChips(){
+  const sel=document.getElementById('mt-client'),c=document.getElementById('mt-chips');if(!sel||!c)return;
+  const v=sel.value,kind=v.indexOf('agent:')===0?'agent':(v.indexOf('client:')===0?'client':'none');
+  if(kind==='client'&&!window.__mtSegManual){const cl=(getLocal().clients||[]).find(function(x){return x.id===v.slice(7);});if(cl&&cl.seg)window.__mtSeg=cl.seg;}
+  const seg=window.__mtSeg||'To B';
+  const box=document.getElementById('mt-segbox');if(box)box.style.display=(kind==='client')?'block':'none';
+  const bs=document.querySelectorAll('#mt-segbox button');
+  Array.prototype.forEach.call(bs,function(b){b.classList.toggle('on',b.getAttribute('data-seg')===seg);});
+  const cur=(document.getElementById('mt-title')||{}).value||'';
+  c.innerHTML=mtChipsFor(kind,seg).map(function(t){return '<button type="button" class="mt-chip'+(cur.slice(-t.length)===t?' on':'')+'" onclick="mtPickChip(\''+t+'\')">'+esc(t)+'</button>';}).join('');
+}
+function mtPickChip(t){
+  const sel=document.getElementById('mt-client'),ti=document.getElementById('mt-title');if(!ti)return;
+  let nm='';if(sel&&sel.value){const o=sel.options[sel.selectedIndex];nm=o?String(o.textContent).replace('（当前关联）',''):'';}
+  ti.value=nm?(nm+' · '+t):t;
+  const bs=document.querySelectorAll('#mt-chips .mt-chip');
+  Array.prototype.forEach.call(bs,function(b){b.classList.toggle('on',b.textContent===t);});
+}
+function mtSetSeg(v){window.__mtSeg=v;window.__mtSegManual=true;mtRenderChips();}
+function mtOnClientChange(){window.__mtSegManual=false;mtRenderChips();}
+function pickClientSeg(v){const h=document.getElementById('f-seg');if(h)h.value=v;const bs=document.querySelectorAll('#f-segbox button');Array.prototype.forEach.call(bs,function(b){b.classList.toggle('on',b.getAttribute('data-seg')===v);});}
 function openMeetingForm(m){const s=getLocal();
   const st=mtHM((m&&m.startTime)||(m&&m.duration),9,0,false);
   const en=mtHM((m&&m.endTime)||(m&&m.duration),10,0,true);
   const cli=(s.clients||[]).filter(function(c){return String(c.status||'')==='已回复';});
-  const ags=(s.agents||[]).filter(function(a){return ['面談中','已合作','已合作中','已签约'].indexOf(String(a.status||''))>=0;});
+  const ags=(s.agents||[]).filter(function(a){return ['書類提出','面談中','提携中'].indexOf(String(a.status||''))>=0;});
   const cur=(m&&m.clientId)?((m.clientType||'client')+':'+m.clientId):'';
   const opt=function(v,n){return '<option value="'+esc(v)+'" '+(cur===v?'selected':'')+'>'+esc(n)+'</option>';};
   let opts='<option value="">不关联</option>';
   if(cli.length)opts+='<optgroup label="客户 · 已回复">'+cli.map(function(c){return opt('client:'+c.id,c.name);}).join('')+'</optgroup>';
-  if(ags.length)opts+='<optgroup label="代理渠道 · 面談中／已合作">'+ags.map(function(a){return opt('agent:'+a.id,a.name);}).join('')+'</optgroup>';
+  if(ags.length)opts+='<optgroup label="代理渠道 · 面談中／提携中">'+ags.map(function(a){return opt('agent:'+a.id,a.name);}).join('')+'</optgroup>';
   if(m&&m.clientId&&!cli.some(function(c){return c.id===m.clientId;})&&!ags.some(function(a){return a.id===m.clientId;})){
     const nm=(s.clients||[]).concat(s.agents||[]).find(function(x){return x.id===m.clientId;});
     if(nm)opts+=opt((m.clientType||'client')+':'+m.clientId,(nm.name||'')+'（当前关联）');
   }
+  const curCli=(m&&m.clientType==='client')?(s.clients||[]).find(function(c){return c.id===m.clientId;}):null;
+  window.__mtSeg=(m&&m.seg)||(curCli&&curCli.seg)||'To B';window.__mtSegManual=!!(m&&m.seg);
   const rb=String((m&&m.remindBefore)||30);
   openSheet(m?'编辑会议':'新增会议',
-   '<div class="frow"><label>会议主题 *</label><input id="mt-title" value="'+esc(m&&m.title)+'"/></div>'+
-   '<div class="frow"><label>关联客户 / 线索 <span style="font-weight:500;color:var(--text-3)">仅已回复或在谈</span></label><select id="mt-client">'+opts+'</select></div>'+
+   '<div class="frow"><label>关联客户 / 线索 <span style="font-weight:500;color:var(--text-3)">仅已回复或在谈</span></label><select id="mt-client" onchange="mtOnClientChange()">'+opts+'</select></div>'+
+   '<div class="frow" id="mt-segbox" style="display:none;margin-top:-6px"><label>业务类型</label><div class="mt-seg"><button type="button" data-seg="To B" onclick="mtSetSeg(\'To B\')">To B 代理商</button><button type="button" data-seg="To C" onclick="mtSetSeg(\'To C\')">To C 终端</button></div></div>'+
+   '<div class="frow"><label>会议主题 *</label><input id="mt-title" value="'+esc(m&&m.title)+'" placeholder="点下方选项，或自己填"/><div class="mt-chips" id="mt-chips"></div></div>'+
    '<div class="frow"><label>日期</label><input id="mt-date" type="date" value="'+((m&&m.date)||todayStr())+'"/></div>'+
    '<div class="frow"><label>时段 <span style="font-weight:500;color:var(--text-3)">上下拨动或点选</span></label><div class="tpk2"><div>'+tpkHTML('tpkStart')+'<div class="tpk-cap"><span>开始</span><b id="capStart">09:00</b></div></div><div>'+tpkHTML('tpkEnd')+'<div class="tpk-cap"><span>结束</span><b id="capEnd">10:00</b></div></div></div></div>'+
    '<div class="frow"><label>会议链接</label><input id="mt-link" value="'+esc(m&&m.link)+'" placeholder="https://meet.google.com/..." oninput="mtLinkSync()"/></div>'+
-   '<div class="frow"><label>平台</label><input id="mt-platform" list="mt-pf" value="'+esc(m&&m.platform)+'" placeholder="Google Meet / Zoom / Teams"/><datalist id="mt-pf"><option>Google Meet</option><option>Zoom</option><option>Microsoft Teams</option><option>Webex</option><option>微信</option><option>电话</option></datalist></div>'+
+   '<div class="frow"><label>平台</label><input id="mt-platform" list="mt-pf" value="'+esc(m&&m.platform)+'" placeholder="Google Meet / Zoom / Teams / Webex"/><datalist id="mt-pf"><option>Google Meet</option><option>Zoom</option><option>Microsoft Teams</option><option>Webex</option></datalist></div>'+
    '<label class="remind-row"><span><b>⏰ 会前提醒</b><small>通知全体成员</small></span><input type="checkbox" id="mt-remind" '+((m&&m.remind===false)?'':'checked')+'/><i class="toggle-sw"></i></label>'+
    '<div class="frow" style="margin-top:-8px"><label>提前多久</label><select id="mt-remindbefore">'+[5,10,15,30,60].map(function(v){return '<option value="'+v+'" '+(rb===String(v)?'selected':'')+'>提前 '+v+' 分钟</option>';}).join('')+'</select></div>'+
    '<div class="frow"><label>议题（用 / 分隔）</label><input id="mt-topics" value="'+esc(m&&m.topics?m.topics.join(' / '):'')+'"/></div>'+
    '<div class="frow"><label>结论</label><textarea id="mt-conclusion">'+esc(m&&m.conclusion)+'</textarea></div>'+
    '<button class="btn btn-p" onclick="saveMeeting(\''+(m&&m.id||'')+'\')">保存</button>');
   tpkInit('tpkStart',st.h,st.m,'capStart');
-  tpkInit('tpkEnd',en.h,en.m,'capEnd');}
+  tpkInit('tpkEnd',en.h,en.m,'capEnd');
+  mtRenderChips();}
 function saveMeeting(id){const title=$('mt-title').value.trim();if(!title){toast('请填主题');return;}
   const s=getLocal(),st=tpkVal('tpkStart'),en=tpkVal('tpkEnd'),cv=($('mt-client')?$('mt-client').value:'');
   const ctp=cv?cv.split(':')[0]:'',cid=cv?cv.split(':')[1]:'';
-  const data={title,date:$('mt-date').value,platform:$('mt-platform').value.trim(),link:($('mt-link')?$('mt-link').value.trim():''),startTime:st,endTime:en,duration:st+' - '+en,remind:$('mt-remind').checked,remindBefore:Number($('mt-remindbefore')?$('mt-remindbefore').value:30)||30,clientId:cid,clientType:ctp,topics:$('mt-topics').value.split('/').map(x=>x.trim()).filter(Boolean),conclusion:$('mt-conclusion').value.trim(),by:CU};
+  const mseg=ctp==='client'?(window.__mtSeg||'To B'):'';
+  const data={title,date:$('mt-date').value,platform:$('mt-platform').value.trim(),link:($('mt-link')?$('mt-link').value.trim():''),startTime:st,endTime:en,duration:st+' - '+en,remind:$('mt-remind').checked,remindBefore:Number($('mt-remindbefore')?$('mt-remindbefore').value:30)||30,clientId:cid,clientType:ctp,seg:mseg,topics:$('mt-topics').value.split('/').map(x=>x.trim()).filter(Boolean),conclusion:$('mt-conclusion').value.trim(),by:CU};
   if(en<=st){toast('结束时间要晚于开始时间');return;}
+  if(ctp==='client'&&cid&&mseg){const cl=(s.clients||[]).find(function(x){return x.id===cid;});if(cl&&!cl.seg)cl.seg=mseg;}
   if(!data.date){toast('请选日期');return;}
   if(id){Object.assign(s.meetings.find(x=>x.id===id),data);unmarkMNotified(id);}else{const nid=uid('m');s.meetings.unshift({id:nid,...data});addActivity('新增会议「'+title+'」',s);}setLocal(s);pushLater();closeModal();renderMeetings();renderUpcomingMeetings();toast(data.remind?'已保存，将在会前'+data.remindBefore+'分钟提醒':'已保存');}
 function unmarkMNotified(id){const o=getMNotified();delete o[id];localStorage.setItem(MNOTIFIED_KEY,JSON.stringify(o));}
