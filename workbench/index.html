@@ -3519,11 +3519,9 @@ function dirAgentOf(rec,ix){
   return null;
 }
 function myClass(a){
-  var st=String((a&&a.status)||''),t=String(((a&&a.note)||'')+' '+((a&&a.contact)||''));
-  if(/成約|受注|発注|合作|契約締結|契約済|納品済/.test(st))return 'C';
-  if(/成約|受注|発注|契約締結|契約済|納品済|下過/.test(t))return 'C';
+  var st=String((a&&a.status)||'');
+  if(st==='已合作'||st==='成約'||st==='受注'||st==='発注'||st==='契約済')return 'C';
   if(st==='已回复'||st==='面談中')return 'R';
-  if(/先方返信|ご返信|お返事|返信あり|返答あり|返信をいただ/.test(t))return 'R';
   if(st==='待応募'||st==='暂缓'||st==='不要')return 'N';
   return 'P';
 }
