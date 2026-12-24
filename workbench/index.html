@@ -3472,7 +3472,7 @@ const DIR_TORD={S:0,A:1,B:2};
 const MY_TL={C:'已合作',R:'已回复',P:'已投待回',N:'待投'};
 function dirLoad(cb){
   if(DIR){cb&&cb();return;}
-  fetch(DIR_URL,{cache:'no-store'}).then(function(r){return r.json();})
+  fetch(DIR_URL+'?dt='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
     .then(function(j){DIR=j;DIR_INDEX=null;cb&&cb();})
     .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);DIR={err:1,list:[]};cb&&cb();});
 }
