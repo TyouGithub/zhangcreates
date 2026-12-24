@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-086';
+var VER = '20261224-087';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -2638,6 +2638,17 @@ function anlyTitle(t){
 /* 把各分区的 recent 合起来，按时间倒序；用于「进入方式」聚合，口径=最近这些条 */
 function anlyAllRecent(a,customerOnly){
   const out=[];
+  if(a&&a.ipRecent){
+    const iregs=customerOnly?[['jp','日本'],['gat','港澳台'],['other','其他地区']]
+      :[['jp','日本'],['gat','港澳台'],['other','其他地区'],['cn','中国大陆'],['unknown','未识别']];
+    iregs.forEach(function(x){
+      const list=a.ipRecent[x[0]];
+      if(!Array.isArray(list))return;
+      list.forEach(function(r){if(r&&typeof r==='object')out.push(Object.assign({_reg:x[1]},r));});
+    });
+    out.sort(function(p,q){return new Date(q.t)-new Date(p.t);});
+    if(out.length)return out;
+  }
   const regs=customerOnly?[['jp','日本'],['gat','港澳台'],['other','其他地区']]
     :[['jp','日本'],['gat','港澳台'],['other','其他地区'],['cn','中国大陆'],['mismatch','对不上'],['unknown','无国家']];
   regs.forEach(function(x){
@@ -2888,59 +2899,38 @@ function anlyEntryHTML(a){
 }
 function anlyDetail(kind){
   const a=_anlyLast;if(!a)return;
-  const jp=a.jp||{},cn=a.cn||{},ot=a.other||{};
-  const dedupeNote=function(){
-    const dd=a.dedupe||{};const n=(Number(dd.pvMerged)||0)+(Number(dd.playMerged)||0);
-    return n?'<div class="anly-foot" style="margin-top:6px">已合并 '+n+' 次重复上报（同一访客 2 分钟内的重复加载 / 刷新），上面的次数是合并后的真实到访。</div>':'';
-  };
-  if(kind==='jp'){
-    const rows=(a.jpByOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
-    const hasRecent=Array.isArray(a.jpRecent);
-    const jpList=(a.jpRecent||[]).map(function(r){return {r:r,c:anlyParseSrc(r.source)};});
-    const pgRows=anlyAgg(jpList.map(function(x){return x.r;}),function(r){const p=anlyParseSrc(r.source).page;return p?anlyPageLbl(p):'';});
-    openSheet('日本客户 · 到访明细',
-      '<div class="anly-sub">一共 '+(Number(jp.pv)||0)+' 次到访，今天 '+(Number(jp.todayPv)||0)+' 次。判定口径＝日本 IP ＋ 日语浏览器；日本 IP 配英文浏览器会落到「对不上」，不计在这里。</div>'+
-      (pgRows.length?'<div class="anly-sub" style="margin-top:8px">落到哪个页面</div>'+anlyRowsHTML(pgRows,'var(--blue)'):'')+
+  const ip=a.ipByRegion||{}, rec=a.ipRecent||{};
+  const nOf=function(k){return Number(ip[k])||0;};
+  const devRows=function(list){return (list||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k||'未知',n:x.n};});};
+  const ctryRows=function(list){return (list||[]).map(function(x){return {k:anlyCC(x.k)||'未知',n:x.n};});};
+  if(kind==='jp'||kind==='gat'||kind==='other'){
+    const lb=kind==='jp'?'日本':(kind==='gat'?'港澳台':'其他地区');
+    const osRows=devRows((a.ipByOs||{})[kind]);
+    const ctRows=ctryRows((a.ipByCountry||{})[kind]);
+    openSheet(lb+' · 到访明细',
+      '<div class="anly-sub">'+lb+' <b>'+nOf(kind)+' 台设备</b>进过官网。同一台设备只算一条，地区只看 IP 归属，不看浏览器语言。</div>'+
+      (kind!=='jp'&&ctRows.length?'<div class="anly-sub" style="margin-top:8px">按 IP 国家</div>'+anlyRowsHTML(ctRows,'var(--violet)'):'')+
       '<div class="anly-sub" style="margin-top:12px">用什么设备</div>'+
-      (rows.length?anlyRowsHTML(rows,'var(--blue)'):'<div class="anly-empty">还没有日本客户来过。<br/>等第一位日本客户点进链接，这里会马上有数字。</div>')+
+      (osRows.length?anlyRowsHTML(osRows,'var(--blue)'):'<div class="anly-empty">还没有记录。</div>')+
       '<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+
-      anlyRecentHTML(hasRecent?a.jpRecent:[],'还没有到访记录。')+
-      '<div class="anly-foot">IP 用于判断是哪家公司 / 哪个网络在看；早期记录没有 IP，显示「IP 未记录」。样片只有对方真正点播放才记一次。</div>');
-  }else if(kind==='gat'){
-    const gat=a.gat||{};
-    const cRows=(a.gatByCountry||[]).map(function(x){return {k:anlyCC(x.k),n:x.n};});
-    const dRows=(a.gatByOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
-    openSheet('港澳台 · 明细',
-      '<div class="anly-sub">一共 '+(Number(gat.pv)||0)+' 次到访，今天 '+(Number(gat.todayPv)||0)+' 次。港澳台是重点可开发市场，计入客户数。</div>'+
-      (cRows.length?'<div class="anly-sub" style="margin-top:6px">按地区</div>'+anlyRowsHTML(cRows,'var(--cyan)'):'')+
-      (dRows.length?'<div class="anly-sub" style="margin-top:12px">用什么设备</div>'+anlyRowsHTML(dRows,'var(--blue)'):'')+
-      (cRows.length?'<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+anlyRecentHTML(a.gatRecent||[],'还没有到访记录。'):'')+
-      (cRows.length?'':'<div class="anly-empty">还没有港澳台的客户来过。<br/>香港、澳门、台湾的 IP 用中文浏览器打开，就会算进来。</div>'));
-  }else if(kind==='cn'){
-    const rows=(a.cnByOs||[]).map(function(x){return {k:ANLY_DEV[x.k]||x.k,n:x.n};});
-    openSheet('中国（不算）',
-      '<div class="anly-sub">中国大陆的访问单独记着，好知道有多少是国内在看，但不算客户数。</div>'+
-      (Number(cn.pv)?anlyRowsHTML(rows,'var(--text-3)'):'<div class="anly-empty">还没有国内访问记录。</div>'));
-  }else if(kind==='self'){
-    const mp=Number((a.mismatch||{}).pv)||0;
-    const mm=(a.mismatch||{}).uv||0;
-    const mmRows=anlyAgg((a.mismatchRecent||[]).map(function(r){return {r:r};}),function(x){const c=x.r.country;return c?anlyCC(c):'';});
-    openSheet('自查 · 哪些不是客户',
-      '<div class="anly-sub">「对不上」＝ IP 国家和浏览器语言矛盾（中国/代理 IP 配日语，或日本 IP 配中文浏览器）。<b>共 '+mp+' 次（'+mm+' 人）</b>，这些不计入客户数。</div>'+
-      (mmRows.length?'<div class="anly-sub" style="margin-top:8px">对不上 · 按 IP 国家（最近记录）</div>'+anlyRowsHTML(mmRows,'var(--text-3)'):'')+
-      '<div class="anly-foot" style="border:none;padding-top:2px;margin-top:4px">判断经验：如果这里大量是「韩国/日本 IP ＋ zh-CN ＋ Mac Chrome」，基本就是爬虫和你自己在测；真正的日本客户通常是「日本运营商 IP ＋ ja-JP」。所以这里大不代表漏了客户，但同一 IP 反复出现就值得警惕。</div>'+
-      '<div class="anly-sub" style="margin-top:12px">对不上 · 最近记录</div>'+
-      anlyRecentHTML(a.mismatchRecent||[],'没有对不上的记录（旧数据没有明细）。')+
-      (Number(cn.pv)?'<div class="anly-sub" style="margin-top:12px">中国大陆 · 最近记录</div>'+anlyRecentHTML(a.cnRecent||[],'没有中国大陆的记录。'):'')+
-      ((a.unknownRecent||[]).length?'<div class="anly-sub" style="margin-top:12px">无国家信息 · 最近记录</div>'+anlyRecentHTML(a.unknownRecent, '') : '')+
-      dedupeNote());
-  }else{
-    const rows=(a.otherByCountry||[]).map(function(x){return {k:anlyCC(x.k),n:x.n};});
-    openSheet('其他国家',
-      '<div class="anly-sub">一共 '+(Number(ot.pv)||0)+' 次到访，今天 '+(Number(ot.todayPv)||0)+' 次。按国家分开看，默认三位，多的收在下面。</div>'+
-      (rows.length?anlyRowsHTML(rows,'var(--violet)'):'<div class="anly-empty">还没有其他国家的客户来过。</div>')+
-      (rows.length?'<div class="anly-sub" style="margin-top:12px">最近到访（含 IP）</div>'+anlyRecentHTML(a.otherRecent||[],'还没有到访记录。'):'')+dedupeNote());
+      anlyRecentHTML((rec[kind]||[]),'还没有到访记录。')+
+      '<div class="anly-foot">IP 用来判断是哪个国家 / 哪家公司；机房和云厂商的 IP 已经剔掉，不算人。</div>');
+    return;
   }
+  if(kind==='cn'){
+    openSheet('中国大陆（不计入）',
+      '<div class="anly-sub">'+nOf('cn')+' 台设备来自大陆 IP，单独记着，不计入客户数。</div>'+
+      ((rec.cn||[]).length?'<div class="anly-sub" style="margin-top:8px">最近到访</div>'+anlyRecentHTML(rec.cn,''):''));
+    return;
+  }
+  const asn=(a.byAsn||[]).slice(0,10).map(function(x){
+    const ctry=(x.country&&typeof x.country==='object')?(Object.keys(x.country).sort(function(p,q){return x.country[q]-x.country[p];})[0]||''):(x.country||'');
+    return {k:'AS'+x.asn+(ctry?' · '+anlyCC(ctry):''),n:x.uv||x.pv};
+  });
+  openSheet('统计口径',
+    '<div class="anly-sub">· 一台设备算一条浏览记录，刷新几次都只算 1<br/>· 地区只看 IP 归属：日本 / 港澳台 / 其他地区 / 中国大陆（不计入）<br/>· 机房和云厂商 IP（AWS、Google、微软等）剔除，共 '+(Number(a.ipDcUv)||0)+' 台<br/>· 进过官网就算，不要求点样片。</div>'+
+    (asn.length?'<div class="anly-sub" style="margin-top:12px">被剔掉的机房流量（按 ASN）</div>'+anlyRowsHTML(asn,'var(--text-3)'):'')+
+    '<div class="anly-foot">这些大多是搜索引擎预览、监控和爬虫，算进来数字会虚高，所以单列。</div>');
 }
 function anlyGo(where){
   if(where==='showcase'){try{openShowcase();}catch(e){window.open(showcaseUrl(),'_blank');}return;}
@@ -2988,23 +2978,16 @@ function paintAnalytics(a,note){
     if(osRows.length){dw.style.display='';dd.innerHTML=anlyRowsHTML(osRows,'var(--text-2)');}
     else dw.style.display='none';
   }
-  /* 自查（对不上 / 中国大陆）收进明细里，不占首屏 */
+  /* 口径收进明细里，不占首屏 */
   const selfEl=$('anlySelf');
-  const mp=Number((a.mismatch||{}).pv)||0, mu=Number((a.mismatch||{}).uv)||0;
-  /* 被排除掉的播放（对不上 / 大陆 / 无国家）：只在自查里提一句 */
-  const pbrS=a.playByRegion||null;
-  const playsOut=pbrS?((Number(pbrS.mismatch)||0)+(Number(pbrS.cn)||0)+(Number(pbrS.unknown)||0)):0;
-  const dcN=Number(a.dcUv)||0;
   if(selfEl){
-    if(mp||Number(cn.pv)){
-      selfEl.style.display='';
-      selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
-        '<span>自查：<b>对不上 '+mp+' 次</b>（IP 与语言矛盾，'+mu+' 人）· 中国大陆 '+(Number(cn.pv)||0)+' 次'+(playsOut?' · 另有 '+playsOut+' 次播放来自这里':'')+(dcN?'　· 已剔机房 '+dcN+' 个':'')+'　—　自测和爬虫落这里，不算客户</span>'+
-        '<span>看记录 ›</span></div>';
-    }else selfEl.style.display='none';
+    selfEl.style.display='';
+    selfEl.innerHTML='<div class="anly-self" role="button" tabindex="0" onclick="anlyDetail(\'self\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();anlyDetail(\'self\')}">'+
+      '<span>口径：一台设备算一条 · 地区按 IP · 进过官网就算（已剔 '+(Number(a.ipDcUv)||0)+' 台机房流量）</span>'+
+      '<span>看口径 ›</span></div>';
   }
   const ft=$('anlyFoldTxt');
-  if(ft)ft.innerHTML='明细、来源与自查'+(mp?'<span class="n">· '+mp+' 次对不上</span>':'');
+  if(ft)ft.innerHTML='明细、来源与口径';
   /* 更新时间：超过 20 分钟没动就标黄并写清楚停在哪、为什么 */
   _anlyDataAt=a&&a.updated?(new Date(a.updated).getTime()||0):0;
   _anlyNote=note||'';
