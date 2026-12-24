@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-098';
+var VER = '20261224-099';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -4167,7 +4167,8 @@ function renderMeetings(){const s=getLocal(),ms=s.meetings.slice().sort((a,b)=>{
   $('meetingList').innerHTML=ms.length?ms.map(m=>{
     const c=meetingCountdown(m),past=c.secs<0;
     const join=(m.link&&!past)?'<a class="mini-btn join" href="'+esc(m.link)+'" target="_blank" rel="noopener">▶ 加入会议</a>':'';
-    return '<div class="item'+(past?' item-past':'')+'"><div class="item-top"><div><div class="item-title">'+esc(m.title)+'</div><div class="item-meta">'+esc(m.date||'')+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(past?'gray':c.secs<=30*60*1000?'gold':'blue')+'">'+(past?'已结束':c.label)+'</span></div>'+
+    const cn=mtClientName(m);
+    return '<div class="item'+(past?' item-past':'')+'"><div class="item-top"><div><div class="item-title">'+esc(mtCleanTitle(m.title,cn))+'</div><div class="item-meta">'+(cn?'<b style="color:var(--text-2)">'+esc(cn)+'</b> · ':'')+esc(m.date||'')+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(past?'gray':c.secs<=30*60*1000?'gold':'blue')+'">'+(past?'已结束':c.label)+'</span></div>'+
     (m.remind===false?'':'<div class="item-note" style="color:var(--gold)">⏰ 会前 '+(m.remindBefore||30)+' 分钟提醒</div>')+
     ((m.topics&&m.topics.length)?'<div class="item-note"><b>议题：</b>'+m.topics.map(esc).join(' / ')+'</div>':'')+
     (m.conclusion?'<div class="item-note"><b>结论：</b>'+esc(m.conclusion)+'</div>':'')+
@@ -4232,7 +4233,8 @@ function renderUpcomingMeetings(){
   el.innerHTML=list.map(({m,c})=>{
     const urgent=c.secs<=30*60*1000&&c.secs>0;
     const join=m.link?'<div class="row-actions" style="margin-top:9px"><a class="mini-btn join" href="'+esc(m.link)+'" target="_blank" rel="noopener">▶ 加入会议</a></div>':'';
-    return '<div class="item" style="'+(urgent?'border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.06)':'')+'"><div class="item-top"><div><div class="item-title">'+esc(m.title)+'</div><div class="item-meta">'+esc(m.date)+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(c.secs<0?'gray':urgent?'gold':'blue')+'">'+(c.secs<0?'已结束':c.label)+'</span></div>'+
+    const cn=mtClientName(m);
+    return '<div class="item" style="'+(urgent?'border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.06)':'')+'"><div class="item-top"><div><div class="item-title">'+esc(mtCleanTitle(m.title,cn))+'</div><div class="item-meta">'+(cn?'<b style="color:var(--text-2)">'+esc(cn)+'</b> · ':'')+esc(m.date)+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(c.secs<0?'gray':urgent?'gold':'blue')+'">'+(c.secs<0?'已结束':c.label)+'</span></div>'+
       (m.remind===false?'':'<div class="item-note" style="color:var(--gold)">⏰ 已开启提前 '+(m.remindBefore||30)+' 分钟提醒</div>')+join+'</div>';
   }).join('');
 }
@@ -4539,10 +4541,23 @@ function mtRenderChips(){
   const cur=(document.getElementById('mt-title')||{}).value||'';
   c.innerHTML=mtChipsFor(kind,seg).map(function(t){return '<button type="button" class="mt-chip'+(cur.slice(-t.length)===t?' on':'')+'" onclick="mtPickChip(\''+t+'\')">'+esc(t)+'</button>';}).join('');
 }
+function mtClientName(m){
+  if(!m||!m.clientId)return '';
+  const s=getLocal();
+  const pool=((m.clientType==='agent')?(s.agents||[]):(s.clients||[])).concat((s.clients||[])).concat((s.agents||[]));
+  const hit=pool.filter(function(x){return x.id===m.clientId;})[0];
+  return hit?(hit.name||''):'';
+}
+/* 旧数据标题里带着「客户名 · 」前缀，显示时剥掉，客户名由 meta 行单独出现一次 */
+function mtCleanTitle(title,name){
+  const t=String(title||'');
+  if(!name)return t;
+  const pre=name+' · ';
+  return t.indexOf(pre)===0?t.slice(pre.length):t;
+}
 function mtPickChip(t){
-  const sel=document.getElementById('mt-client'),ti=document.getElementById('mt-title');if(!ti)return;
-  let nm='';if(sel&&sel.value){const o=sel.options[sel.selectedIndex];nm=o?String(o.textContent).replace('（当前关联）',''):'';}
-  ti.value=nm?(nm+' · '+t):t;
+  const ti=document.getElementById('mt-title');if(!ti)return;
+  ti.value=t;
   const bs=document.querySelectorAll('#mt-chips .mt-chip');
   Array.prototype.forEach.call(bs,function(b){b.classList.toggle('on',b.textContent===t);});
 }
@@ -4569,7 +4584,7 @@ function openMeetingForm(m){const s=getLocal();
   openSheet(m?'编辑会议':'新增会议',
    '<div class="frow"><label>关联客户 / 线索 <span style="font-weight:500;color:var(--text-3)">仅已回复或在谈</span></label><select id="mt-client" onchange="mtOnClientChange()">'+opts+'</select></div>'+
    '<div class="frow" id="mt-segbox" style="display:none;margin-top:-6px"><label>业务类型</label><div class="mt-seg"><button type="button" data-seg="To C" onclick="mtSetSeg(\'To C\')">To C 终端客户</button><button type="button" data-seg="To B" onclick="mtSetSeg(\'To B\')">To B 代理商</button></div></div>'+
-   '<div class="frow"><label>会议主题 *</label><input id="mt-title" value="'+esc(m&&m.title)+'" placeholder="点下方选项，或自己填"/><div class="mt-chips" id="mt-chips"></div></div>'+
+   '<div class="frow"><label>会议主题 *</label><input id="mt-title" value="'+esc(mtCleanTitle(m&&m.title,mtClientName(m)))+'" placeholder="点下方选项，或自己填"/><div class="mt-chips" id="mt-chips"></div></div>'+
    '<div class="frow"><label>日期</label><input id="mt-date" type="date" value="'+((m&&m.date)||todayStr())+'"/></div>'+
    '<div class="frow"><label>时段 <span style="font-weight:500;color:var(--text-3)">上下拨动或点选</span></label><div class="tpk2"><div>'+tpkHTML('tpkStart')+'<div class="tpk-cap"><span>开始</span><b id="capStart">09:00</b></div></div><div>'+tpkHTML('tpkEnd')+'<div class="tpk-cap"><span>结束</span><b id="capEnd">10:00</b></div></div></div></div>'+
    '<div class="frow"><label>会议链接</label><input id="mt-link" value="'+esc(m&&m.link)+'" placeholder="https://meet.google.com/..." oninput="mtLinkSync()"/></div>'+
