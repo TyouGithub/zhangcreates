@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-092';
+var VER = '20261224-094';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -174,7 +174,8 @@ a{color:inherit;text-decoration:none}
 .page-hdr-sub{font-size:12.5px;color:var(--text-3);margin-top:5px;font-weight:400}
 .page-hdr-action{padding:8px 14px;border-radius:var(--r-sm);font-size:12.5px;font-weight:600;background:var(--blue);color:#fff;border:none;display:inline-flex;align-items:center;gap:5px;transition:background .15s;box-shadow:var(--shadow-xs)}
 .page-hdr-action:hover{background:var(--blue-hover)}
-.btn-row{display:flex;gap:8px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn-row>*{white-space:nowrap;flex:none}
 .sub-back{display:none}
 
 /* page title with eyebrow */
@@ -1171,7 +1172,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
   <!-- CLIENTS -->
   <div class="pg" id="pg-clients">
     <div class="page-hdr"><div><div class="page-hdr-title">客户管理 · 成交客户</div><div class="page-hdr-sub">只收有订单的客户 · 级别按「公司规模 + 订单量」自动评定 · 下方的跟进台与客户表都只含成交客户，各每页 10 条</div></div>
-      <div class="btn-row"><button class="mini-btn" onclick="recalcAllLevels()">↻ 重算级别</button><button class="mini-btn" onclick="exportClientsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button></div>
+      <div class="btn-row"><button class="mini-btn" id="delBtn-clients" onclick="toggleDelMode('clients')">☑ 删除</button><button class="mini-btn" onclick="recalcAllLevels()">↻ 重算级别</button><button class="mini-btn" onclick="exportClientsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button></div>
     </div>
     <div class="quick-stats" id="clientKpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px"></div>
     <div class="panel" style="margin-bottom:16px">
@@ -1192,7 +1193,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
   <!-- AGENTS 代理渠道 -->
   <div class="pg" id="pg-agents">
     <div class="page-hdr"><div><div class="page-hdr-title">代理渠道</div><div class="page-hdr-sub">日本 4,847 家对口公司 · 先按等级 S→A→B，等级内按城市规模（東京→大阪→名古屋→横浜→福岡→札幌…）· 摄影写真、印刷看板、出版媒体已剔除 · 只走官网表单</div></div>
-      <div class="btn-row"><button class="mini-btn" onclick="exportAgentsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="page-hdr-action" onclick="openAgentForm()">＋ 新增代理店</button></div>
+      <div class="btn-row"><button class="mini-btn" id="delBtn-agents" onclick="toggleDelMode('agents')">☑ 删除</button><button class="mini-btn" onclick="exportAgentsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="page-hdr-action" onclick="openAgentForm()">＋ 新增代理店</button></div>
     </div>
     <div class="panel" style="margin-bottom:14px"><div class="panel-body" style="padding:12px 16px 4px">
       <div class="ag-lvbar" id="agentLevelBar"></div>
@@ -1219,7 +1220,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
   <!-- LEADS 获客线索 -->
   <div class="pg" id="pg-leads">
     <div class="page-hdr"><div><div class="page-hdr-title">获客线索</div><div class="page-hdr-sub">获客 → 首触 → 回复 → 报价；有订单后自动进「客户管理」· Meta 广告库：在投1-3条 / 跑1-2个月 / 独立站优先</div></div>
-      <div class="btn-row"><button class="mini-btn" id="syncMailBtn" onclick="syncMailNow()">↻ 更新邮件</button><button class="mini-btn" onclick="exportLeadsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="mini-btn" onclick="openCleanLeads()" title="同域名去重、找不出投递方式的归档">🧹 一键清洗</button><button class="page-hdr-action" onclick="openLeadForm()">＋ 新增线索</button></div>
+      <div class="btn-row"><button class="mini-btn" id="syncMailBtn" onclick="syncMailNow()">↻ 更新邮件</button><button class="mini-btn" onclick="exportLeadsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="mini-btn" onclick="openCleanLeads()" title="同域名去重、找不出投递方式的归档">🧹 一键清洗</button><button class="mini-btn" id="delBtn-leads" onclick="toggleDelMode('leads')">☑ 删除</button><button class="page-hdr-action" onclick="openLeadForm()">＋ 新增线索</button></div>
     </div>
     <div id="leadSyncAt" style="font-size:11.5px;color:var(--text-3);margin:-6px 0 10px"></div>
     <div class="quick-stats" id="leadStats" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px"></div>
@@ -2630,6 +2631,84 @@ function todoItems(){
   out.sort(function(a,b){return String(a.at).localeCompare(String(b.at));});
   return {due:out.filter(function(x){return x.at<=today;}),soon:out.filter(function(x){return x.at>today;})};
 }
+/* ═══ 094 · 删除：行内直删 + 顶部批量删除 ═══ */
+var DEL_MODE={leads:false,clients:false,agents:false};
+var DEL_SEL={leads:{},clients:{},agents:{}};
+function toggleDelMode(k){
+  DEL_MODE[k]=!DEL_MODE[k];DEL_SEL[k]={};
+  const tb=document.getElementById('delBtn-'+k);if(tb)tb.textContent=DEL_MODE[k]?'✕ 退出删除':'☑ 删除';
+  if(k==='leads')renderLeads();else if(k==='clients')renderClients();else renderAgents();
+}
+function selToggle(k,id){
+  const m=DEL_SEL[k];if(m[id])delete m[id];else m[id]=1;
+  const c=document.getElementById('delCount-'+k);if(c)c.textContent='已选 '+Object.keys(m).length;
+  const bar=document.getElementById('delBar-'+k);if(bar)bar.outerHTML=delBarHTML(k);
+}
+function selPage(k,on){
+  const ids=(window['_pageIds_'+k]||[]);const m=DEL_SEL[k];
+  ids.forEach(function(id){if(on)m[id]=1;else delete m[id];});
+  if(k==='leads')renderLeads();else if(k==='clients')renderClients();else renderAgents();
+}
+function delBarHTML(k){
+  if(!DEL_MODE[k])return '<div id="delBar-'+k+'"></div>';
+  const n=Object.keys(DEL_SEL[k]).length;
+  return '<div id="delBar-'+k+'" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#fff5f5;border-bottom:1px solid var(--border)">'+
+    '<span style="font-size:12px;font-weight:600;color:var(--red)">删除模式</span>'+
+    '<span id="delCount-'+k+'" style="font-size:11.5px;color:var(--text-2)">已选 '+n+'</span>'+
+    '<button class="mini-btn" onclick="selPage(\''+k+'\',true)">本页全选</button>'+
+    '<button class="mini-btn" onclick="selPage(\''+k+'\',false)">本页取消</button>'+
+    '<button class="mini-btn d" onclick="delBulk(\''+k+'\')">删除所选（'+n+'）</button>'+
+    '<span style="font-size:11px;color:var(--text-3)">也可以直接点每行右边的「删除」</span></div>';
+}
+function delBulk(k){
+  const keys=Object.keys(DEL_SEL[k]);
+  if(!keys.length){toast('先勾选要删的记录');return;}
+  showConfirm('删除 '+keys.length+' 条','删除后无法恢复；带订单的客户会连同订单一并删除，名录里的公司只是从列表隐藏。').then(function(ok){
+    if(!ok)return;
+    const s=getLocal();
+    if(k==='agents'){
+      s.agents=(s.agents||[]).filter(function(x){return keys.indexOf('a:'+x.id)<0;});
+      s.settings=s.settings||{};s.settings.dirHidden=s.settings.dirHidden||{};
+      keys.forEach(function(x){if(x.indexOf('d:')===0)s.settings.dirHidden[x.slice(2)]=1;});
+    }else{
+      s.clients=(s.clients||[]).filter(function(x){return keys.indexOf(x.id)<0;});
+    }
+    setLocal(s);pushLater();DEL_SEL[k]={};DEL_MODE[k]=false;
+    const tb=document.getElementById('delBtn-'+k);if(tb)tb.textContent='☑ 删除';
+    renderClients();renderLeads();renderAgents();renderHome();
+    toast('已删除 '+keys.length+' 条');
+  });
+}
+function delClientQuick(id){
+  const c=(getLocal().clients||[]).filter(function(x){return x.id===id;})[0];if(!c)return;
+  const n=(c.orders||[]).length;
+  showConfirm('删除这条记录','「'+(c.name||'')+'」'+(n?('及 '+n+' 个订单'):'')+'，删除后无法恢复。').then(function(ok){
+    if(!ok)return;
+    const s=getLocal();s.clients=(s.clients||[]).filter(function(x){return x.id!==id;});
+    setLocal(s);pushLater();delete DEL_SEL.clients[id];
+    renderClients();renderLeads();renderHome();toast('已删除');
+  });
+}
+function delLeadQuick(id){delClientQuick(id);}
+/* 名录里只出现过、没进「我的渠道」的公司：删除＝从列表隐藏，可恢复 */
+function dirKey(rec){return [(rec&&rec.n)||'',(rec&&rec.k)||'',(rec&&rec.c)||''].join('|');}
+function dirHideMap(){const s=getLocal();s.settings=s.settings||{};s.settings.dirHidden=s.settings.dirHidden||{};return s.settings.dirHidden;}
+function dirIsHidden(rec){if(!rec)return false;try{return !!dirHideMap()[dirKey(rec)];}catch(e){return false;}}
+function dirHideRec(key,name){
+  showConfirm('从名录里移除','「'+(name||'')+'」只是从列表隐藏，随时可以点「已隐藏 n · 恢复」找回来。').then(function(ok){
+    if(!ok)return;
+    const s=getLocal();s.settings=s.settings||{};s.settings.dirHidden=s.settings.dirHidden||{};
+    s.settings.dirHidden[key]=1;setLocal(s);pushLater();renderAgents();toast('已从列表移除');
+  });
+}
+function dirRestoreAll(){
+  const m=dirHideMap();const n=Object.keys(m).length;
+  if(!n){toast('没有被隐藏的公司');return;}
+  showConfirm('恢复隐藏的公司','把已隐藏的 '+n+' 家全部放回列表？').then(function(ok){
+    if(!ok)return;const s=getLocal();s.settings.dirHidden={};setLocal(s);pushLater();renderAgents();toast('已恢复 '+n+' 家');
+  });
+}
+
 function renderTodo(){
   const box=document.getElementById('todoBody');if(!box)return;
   try{if(!window._bkDone){window._bkDone=1;dailySnapshot();}}catch(e){}
@@ -3561,15 +3640,18 @@ function dirRowHTML(r,idx){
   var url=rec?(rec.w||(rec.f?rec.u:'')||''):((a&&(a.entry||a.sourceUrl))||'');
   var host=dirHost(url);
   var note=rec?(rec.r||''):((a&&a.note)||'');
-  var act;
+  var act,dkey=(a?'a:'+a.id:'d:'+dirKey(rec));
   if(a){
     act='<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已回复\')">标已回复</button>'+
         '<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已合作\')">标已合作</button>'+
-        '<button class="mini-btn" onclick="openAgentForm(\''+a.id+'\')">编辑</button>';
+        '<button class="mini-btn" onclick="openAgentForm(\''+a.id+'\')">编辑</button>'+
+        '<button class="mini-btn d" onclick="delAgent(\''+a.id+'\')">删除</button>';
   }else{
-    act='<button class="mini-btn p" onclick="dirAdd('+idx+')">＋加入渠道</button>';
+    act='<button class="mini-btn p" onclick="dirAdd('+idx+')">＋加入渠道</button>'+
+        '<button class="mini-btn d" onclick="dirHideRec('+JSON.stringify(dirKey(rec)).replace(/"/g,'&quot;')+','+JSON.stringify(name).replace(/"/g,'&quot;')+')">移除</button>';
   }
   return '<div class="ag-row">'+
+    (DEL_MODE.agents?'<input type="checkbox" data-k="'+esc(dkey)+'" style="margin:8px 2px 0 0;flex:none" '+(DEL_SEL.agents[dkey]?'checked':'')+' onclick="selToggle(\'agents\',this.getAttribute(\'data-k\'))">':'')+
     '<div class="ag-lv '+cls+'" title="'+(rec?(DIR_TL[rec.t]||rec.t):'我的渠道')+'">'+esc(badge)+'</div>'+
     '<div class="ag-main">'+
       '<div class="ag-name">'+esc(name)+
@@ -3592,7 +3674,7 @@ function renderAgents(){
   var recs=(DIR&&DIR.list)||[];
   var aIx=dirAgIndex(list);
   var cS=0,cA=0,cB=0;
-  recs.forEach(function(r){if(r.t==='S')cS++;else if(r.t==='A')cA++;else if(r.t==='B')cB++;});
+  recs.forEach(function(r){if(dirIsHidden(r))return;if(r.t==='S')cS++;else if(r.t==='A')cA++;else if(r.t==='B')cB++;});
   var mC=0,mR=0,mP=0,mN=0;
   list.forEach(function(a){if(a.__my==='C')mC++;else if(a.__my==='R')mR++;else if(a.__my==='P')mP++;else mN++;});
   if($('agentLevelBar'))$('agentLevelBar').innerHTML=
@@ -3607,11 +3689,12 @@ function renderAgents(){
   if($('agentMeta'))$('agentMeta').innerHTML=
     '<span>S 特级 <b>'+cS+'</b></span><span>A 一类 <b>'+cA+'</b></span><span>B 二类 <b>'+cB+'</b></span>'+
     '<span>我的渠道 <b>'+(mC+mR+mP+mN)+'</b>（合作 '+mC+' · 回复 '+mR+' · 待回 '+mP+' · 待投 '+mN+'）</span>'+
+    (function(){const n=Object.keys(dirHideMap()).length;return n?('<span style="color:var(--red)">已隐藏 <b>'+n+'</b> 家 · <a href="javascript:dirRestoreAll()" style="color:var(--blue);text-decoration:underline">恢复</a></span>'):'';})()+
     '<span class="ag-rule">排序＝等级优先，等级内按城市规模 東京→大阪→名古屋→横浜→福岡→札幌… · S 档内 S1（官网可投）在前、S2（官网补抓中）在后 · 点「＋加入渠道」进我的渠道跟单</span>';
   var q=DIR_Q.toLowerCase();
   var rows=[],title='';
   if(DIR_TIER==='S'||DIR_TIER==='A'||DIR_TIER==='B'){
-    recs.forEach(function(rec,i){if(rec.t===DIR_TIER)rows.push({rec:rec,ag:dirAgentOf(rec,aIx),idx:i});});
+    recs.forEach(function(rec,i){if(rec.t===DIR_TIER&&!dirIsHidden(rec))rows.push({rec:rec,ag:dirAgentOf(rec,aIx),idx:i});});
     title=DIR_TIER==='S'?'S 特级 · 明确做 AI 视频（按城市规模排）':DIR_TIER==='A'?'A 一类 · 可直接投递（按城市规模排）':'B 二类 · 入口待补（按城市规模排）';
   }else{
     list.filter(function(a){return a.__my===DIR_TIER;}).forEach(function(a){rows.push({rec:a.__rec,ag:a,idx:-1});});
@@ -3642,7 +3725,8 @@ function renderAgents(){
     if($('agentPager'))$('agentPager').innerHTML='';
     return;
   }
-  box.innerHTML=show.map(function(r){return dirRowHTML(r,r.idx);}).join('');
+  window._pageIds_agents=show.map(function(r){return r.ag?('a:'+r.ag.id):('d:'+dirKey(r.rec));});
+  box.innerHTML=delBarHTML('agents')+show.map(function(r){return dirRowHTML(r,r.idx);}).join('');
   var pager=$('agentPager');
   if(pager){
     if(_agentPrintAll||pages<=1){pager.innerHTML='';}
@@ -3714,21 +3798,23 @@ function renderClients(){
     $('clientList').innerHTML='<div class="panel"><div class="empty"><span class="empty-ico">◌</span>'+(deals?'没有匹配的成交客户':'还没有成交客户')+'<br/>客户在「获客线索」推进，<b>签下第一笔订单后自动进入这里</b><br/><span style="font-size:11px">去获客线索 → 报价中 → 点「＋订单」即成交建档</span><div style="margin-top:12px"><button class="mini-btn p" onclick="goPage(\'leads\')">去获客线索 →</button></div></div></div>';
     return;}
   const cm={'待筛选':'gray','待首触':'gray','触达':'gray','已回复':'blue','报价中':'gold','试单':'cyan','付费':'green','复购':'gold','搁置':'gray','流失':'red'};
-  let html='<div class="panel"><table class="dtable"><thead><tr><th>客户 / 级别</th><th>公司规模</th><th>状态</th><th>订单</th><th>累计金额</th><th>综合毛利</th><th>最近触点</th><th style="text-align:right">操作</th></tr></thead><tbody>';
+  const dmC=DEL_MODE.clients;
+  window._pageIds_clients=csPage.map(function(x){return x.id;});
+  let html='<div class="panel">'+delBarHTML('clients')+'<table class="dtable"><thead><tr>'+(dmC?'<th style="width:34px"><input type="checkbox" onclick="selPage(\'clients\',this.checked)"></th>':'')+'<th>客户 / 级别</th><th>公司规模</th><th>状态</th><th>订单</th><th>累计金额</th><th>综合毛利</th><th>最近触点</th><th style="text-align:right">操作</th></tr></thead><tbody>';
   csPage.forEach(c=>{const orders=c.orders||[],paid=orders.filter(o=>o.payStatus==='结清').length;
     const tq=orders.reduce((a,o)=>a+Number(o.quote||0),0),tc=orders.reduce((a,o)=>a+Number(o.cost||0),0);
     const mg=tq>0?Math.round((tq-tc)/tq*100):0;const k=levelShort(c.level);const sc=custScore(c);
     const lt=lastTouchOf(c);
-    html+='<tr><td><div class="cell-strong cust-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+c.id+'\')">'+esc(c.name)+'<span class="badge '+(k==='S'?'green':k==='A'?'blue':'gray')+'" style="margin-left:6px;font-weight:600">'+esc(k)+'</span></div><div class="cell-sub">'+esc(c.platform||'')+(c.contact?' · '+esc(c.contact):'')+'</div><div class="cell-sub" style="color:var(--text-3)">级别 '+sc.total+' 分 ＝ 规模 '+sc.sz+' + 订单 '+sc.os+' + 金额 '+sc.as+(sc.rb?' + 复购 '+sc.rb:'')+'</div></td>'+
+    html+='<tr>'+(dmC?'<td><input type="checkbox" '+(DEL_SEL.clients[c.id]?'checked':'')+' onclick="selToggle(\'clients\',\''+c.id+'\')"></td>':'')+'<td><div class="cell-strong cust-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+c.id+'\')">'+esc(c.name)+'<span class="badge '+(k==='S'?'green':k==='A'?'blue':'gray')+'" style="margin-left:6px;font-weight:600">'+esc(k)+'</span></div><div class="cell-sub">'+esc(c.platform||'')+(c.contact?' · '+esc(c.contact):'')+'</div><div class="cell-sub" style="color:var(--text-3)">级别 '+sc.total+' 分 ＝ 规模 '+sc.sz+' + 订单 '+sc.os+' + 金额 '+sc.as+(sc.rb?' + 复购 '+sc.rb:'')+'</div></td>'+
       '<td style="font-size:11.5px">'+esc(c.sizeTier||'未评估')+'</td>'+
       '<td><span class="badge '+(cm[c.status]||'gray')+'">'+esc(c.status)+'</span></td>'+
       '<td class="mono">'+orders.length+' <span style="color:var(--text-3);font-weight:400">/ 结清 '+paid+'</span></td>'+
       '<td class="mono">'+fmtMoney(tq)+'</td>'+
       '<td class="mono '+(mg>=s.settings.goalMargin?'margin-ok':'margin-low')+'">'+mg+'%</td>'+
       '<td style="font-size:11.5px">'+(lt?esc(String(lt.date||'').slice(0,10)):'<span style="color:var(--text-3)">无记录</span>')+(c.nextFollow?'<div class="cell-sub">下次 '+esc(c.nextFollow)+'</div>':'')+'</td>'+
-      '<td style="text-align:right"><button class="mini-btn p" onclick="openAddOrder(\''+c.id+'\')">＋订单</button> <button class="mini-btn" onclick="openClientView(\''+c.id+'\')">跟进</button></td></tr>';
+      '<td style="text-align:right"><button class="mini-btn p" onclick="openAddOrder(\''+c.id+'\')">＋订单</button> <button class="mini-btn" onclick="openClientView(\''+c.id+'\')">跟进</button> <button class="mini-btn d" onclick="delClientQuick(\''+c.id+'\')">删除</button></td></tr>';
     if(orders.length){orders.forEach(o=>{const om=o.quote>0?Math.round((o.quote-o.cost)/o.quote*100):0;
-      html+='<tr style="background:var(--gray-50)"><td style="padding-left:32px"><div style="font-size:12px;color:var(--text-2)">└ '+esc(o.title)+' '+deliveryBadge(o)+'</div>'+(o.feedback?'<div class="cell-sub">反馈：'+esc(o.feedback)+'</div>':'')+'</td>'+
+      html+='<tr style="background:var(--gray-50)">'+(dmC?'<td></td>':'')+'<td style="padding-left:32px"><div style="font-size:12px;color:var(--text-2)">└ '+esc(o.title)+' '+deliveryBadge(o)+'</div>'+(o.feedback?'<div class="cell-sub">反馈：'+esc(o.feedback)+'</div>':'')+'</td>'+
         '<td></td><td><span class="badge '+(o.payStatus==='结清'?'green':'gold')+'">'+esc(o.payStatus)+'</span></td>'+
         '<td class="mono">改稿 '+(o.rounds||0)+' 轮</td>'+
         '<td class="mono">'+fmtMoney(o.quote)+' <span style="color:var(--text-3)">/ '+fmtMoney(o.cost)+'</span></td>'+
@@ -4681,14 +4767,15 @@ function renderLeads(){
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
       (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」')+'</div></div>';
     return;}
-  el.innerHTML=headHtml+
-    '<table class="dtable"><thead><tr><th style="width:46px">优先</th><th>品牌 / 官网</th><th style="width:64px">国家</th><th style="width:132px">来源渠道</th><th style="width:110px">阶段</th><th style="width:96px">首次联系</th><th style="width:96px">最近动作</th><th style="width:110px">下一步</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+  window._pageIds_leads=rowsPage.map(function(l){return l.id;});
+  el.innerHTML=headHtml+delBarHTML('leads')+
+    '<table class="dtable"><thead><tr>'+(DEL_MODE.leads?'<th style="width:34px"><input type="checkbox" onclick="selPage(\'leads\',this.checked)"></th>':'')+'<th style="width:46px">优先</th><th>品牌 / 官网</th><th style="width:64px">国家</th><th style="width:132px">来源渠道</th><th style="width:110px">阶段</th><th style="width:96px">首次联系</th><th style="width:96px">最近动作</th><th style="width:110px">下一步</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
     rowsPage.map(l=>{const m=leadMetaOf(l);const d=daysBetween(l.nextFollow);const site=leadSite(l);
       const stageSel=FUNNEL_ALL.map(x=>'<option value="'+x+'" '+(l.status===x?'selected':'')+'>'+esc(stageLabel(x))+'</option>').join('');
       const lt=leadLast(l);
       const pr=priMap[l.id];
       const priCell=pr?('<span class="badge '+(pr.pri===1?'red':pr.pri===2?'gold':'gray')+'">P'+(pr.pri-1)+'</span>'):'<span style="color:var(--text-3);font-size:11px">—</span>';
-      return '<tr'+(pr&&pr.pri===1?' style="background:#fff5f5"':'')+'><td>'+priCell+'</td><td><div class="cell-strong lead-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+l.id+'\')">'+esc(l.name)+'</div>'+
+      return '<tr'+(pr&&pr.pri===1?' style="background:#fff5f5"':'')+'>'+(DEL_MODE.leads?'<td><input type="checkbox" '+(DEL_SEL.leads[l.id]?'checked':'')+' onclick="selToggle(\'leads\',\''+l.id+'\')"></td>':'')+'<td>'+priCell+'</td><td><div class="cell-strong lead-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+l.id+'\')">'+esc(l.name)+'</div>'+
         '<div class="cell-sub">'+(site?'<a href="'+safeUrl(site)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--blue)">'+esc(site.replace(/^https?:\/\//,'').replace(/\/$/,''))+' ↗</a>':esc(l.contact||'—'))+'</div>'+
         '<div class="cell-sub" style="color:'+(m.category?'var(--text-2,#666)':'var(--red)')+'">'+esc(m.category||'待补 · 更新时自动判定')+(m.category&&m.catAuto?'<span style="opacity:.55"> 自动</span>':'')+(m.adsCount?' · 广告 '+m.adsCount+' 条':'')+'</div></td>'+
         '<td style="font-size:11.5px;white-space:nowrap">'+esc(countryLabel(l.country))+'</td>'+
@@ -4698,7 +4785,7 @@ function renderLeads(){
         '<td class="mono" style="font-size:11px">'+esc(String(lt).slice(0,10)||'—')+coolBadge(l)+'</td>'+
         '<td style="font-size:11.5px">'+esc(l.nextFollow||'未排')+(d!==null&&d<0?'<div class="cell-sub" style="color:var(--red);font-weight:600">逾期 '+Math.abs(d)+' 天</div>':'')+
           (pr&&pr.why?'<div class="cell-sub" style="color:'+(pr.pri===1?'var(--red)':'var(--text-3)')+'">'+esc(pr.why)+'</div>':'')+'</td>'+
-        '<td style="text-align:right"><button class="mini-btn p" onclick="openTouchForm(\''+l.id+'\')">记触点</button> <button class="mini-btn" onclick="markReplied(\''+l.id+'\')">✓已回复</button> <button class="mini-btn" onclick="openNextAt(\'client\',\''+l.id+'\')">排期</button> <button class="mini-btn" onclick="openAddOrder(\''+l.id+'\')">＋订单</button> <button class="mini-btn" onclick="openLeadForm(\''+l.id+'\')">编辑</button> <button class="mini-btn" onclick="openClientView(\''+l.id+'\')">档案</button></td></tr>';
+        '<td style="text-align:right"><button class="mini-btn p" onclick="openTouchForm(\''+l.id+'\')">记触点</button> <button class="mini-btn" onclick="markReplied(\''+l.id+'\')">✓已回复</button> <button class="mini-btn" onclick="openNextAt(\'client\',\''+l.id+'\')">排期</button> <button class="mini-btn" onclick="openAddOrder(\''+l.id+'\')">＋订单</button> <button class="mini-btn" onclick="openLeadForm(\''+l.id+'\')">编辑</button> <button class="mini-btn" onclick="openClientView(\''+l.id+'\')">档案</button> <button class="mini-btn d" onclick="delLeadQuick(\''+l.id+'\')">删除</button></td></tr>';
     }).join('')+'</tbody></table>'+pagerHtml('leads',rows.length,leadPage)+'</div>';
 }
 function coolBadge(c){const d=leadCool(c);if(d===null)return '';
