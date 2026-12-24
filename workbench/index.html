@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-099';
+var VER = '20261224-101';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -3685,11 +3685,14 @@ function dirRowHTML(r,idx){
   var city=(rec&&rec.c)||'';
   var pref=(rec&&rec.k)||'';
   var ind=(rec&&rec.d)||((a&&a.type)||'');
-  var cityTxt=(city&&city!=='不明')?(city+(pref&&pref!==city?'（'+pref+'）':'')):(pref||'');
-  var st=a?(a.status||'待応募'):'未接触';
+  /* 城市/县不重复：优先城市，缺省回落到县，不再拼「城市（县）」 */
+  var cityTxt=(city&&city!=='不明')?city:(pref||'');
+  var st=a?(a.status||'待応募'):'';
+  /* 名录核验状态：ok=核验通过 / maybe=待核 / 空=不显示，不再每条写死「未接触」 */
+  var recState=(!a&&rec)?({ok:'核验通过',maybe:'待核'}[rec.s]||''):'';
   var url=rec?(rec.w||(rec.f?rec.u:'')||''):((a&&(a.entry||a.sourceUrl))||'');
   var host=dirHost(url);
-  var note=rec?(rec.r||''):((a&&a.note)||'');
+  var note=String(rec?(rec.r||''):((a&&a.note)||'')).replace(/^\s*(官网核验：|核验：|官网核验:|核验:)\s*/,'').trim();
   var rk=rec?dirKey(rec):'';
   var act,dkey=(a?'a:'+a.id:'d:'+rk);
   if(a){
@@ -3708,7 +3711,7 @@ function dirRowHTML(r,idx){
       '<div class="ag-name">'+esc(name)+
         (a?'<span class="dir-chip" style="background:#f0fdf4;color:#15803d">我的 '+esc(st)+'</span>':'')+
       '</div>'+
-      '<div class="ag-sub">'+esc([cityTxt,ind,a?'':'未接触'].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="ag-sub">'+esc([cityTxt,ind,recState].filter(Boolean).join(' · '))+'</div>'+
       (note?'<div class="ag-note" title="'+esc(note)+'">'+esc(note)+'</div>':'')+
     '</div>'+
     '<div class="ag-side">'+(host?'<a class="ag-link" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+esc(host)+' ↗</a>':'<span class="ag-link m">官网待补</span>'+
