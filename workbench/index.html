@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-091';
+var VER = '20261224-092';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1191,7 +1191,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 
   <!-- AGENTS 代理渠道 -->
   <div class="pg" id="pg-agents">
-    <div class="page-hdr"><div><div class="page-hdr-title">代理渠道</div><div class="page-hdr-sub">日本 4,847 家对口公司（映像制作 / 广告代理店 / AI 视频 / Web·SNS），按重要度 S→A→B 分级 · 摄影写真、印刷看板、出版媒体已剔除 · 只走官网表单，不发冷邮件</div></div>
+    <div class="page-hdr"><div><div class="page-hdr-title">代理渠道</div><div class="page-hdr-sub">日本 4,847 家对口公司 · 先按等级 S→A→B，等级内按城市规模（東京→大阪→名古屋→横浜→福岡→札幌…）· 摄影写真、印刷看板、出版媒体已剔除 · 只走官网表单</div></div>
       <div class="btn-row"><button class="mini-btn" onclick="exportAgentsExcel()">⤓ Excel</button><button class="mini-btn" onclick="printView()">⤓ PDF</button><button class="page-hdr-action" onclick="openAgentForm()">＋ 新增代理店</button></div>
     </div>
     <div class="panel" style="margin-bottom:14px"><div class="panel-body" style="padding:12px 16px 4px">
@@ -3465,26 +3465,73 @@ function renderAgentMemo(){
   '</div>';
 }
 const DIR_URL='https://tyougithub.github.io/startuplog/dir_grade.json';
-let DIR=null,DIR_TIER='S',DIR_PAGE=1,DIR_Q='';
+let DIR=null,DIR_INDEX=null,DIR_TIER='S',DIR_PAGE=1,DIR_Q='';
 const DIR_PER=10;
 const DIR_TL={S:'特级',A:'一类',B:'二类'};
+const DIR_TORD={S:0,A:1,B:2};
+const MY_TL={C:'已合作',R:'已回复',P:'已投待回',N:'待投'};
 function dirLoad(cb){
   if(DIR){cb&&cb();return;}
   fetch(DIR_URL,{cache:'no-store'}).then(function(r){return r.json();})
-    .then(function(j){DIR=j;cb&&cb();})
+    .then(function(j){DIR=j;DIR_INDEX=null;cb&&cb();})
     .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);DIR={err:1,list:[]};cb&&cb();});
 }
 function dirHost(u){return String(u||'').replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'');}
-function dirAgentOf(rec,agents){
-  var id='d'+rec.i,a=agents.filter(function(x){return x.id===id;})[0];
-  if(a)return a;
-  if(rec.u){a=agents.filter(function(x){return x.entry===rec.u||x.sourceUrl===rec.u;})[0];if(a)return a;}
-  var h=dirHost(rec.w);
-  if(h&&h.indexOf('grip-space')<0){
-    a=agents.filter(function(x){return dirHost(x.entry)===h||dirHost(x.sourceUrl)===h;})[0];
-    if(a)return a;
-  }
+function dirIndexBuild(){
+  if(DIR_INDEX)return DIR_INDEX;
+  var byId={},byHost={},byUrl={};
+  ((DIR&&DIR.list)||[]).forEach(function(r){
+    byId[r.i]=r;
+    if(r.u)byUrl[r.u]=r;
+    var h=dirHost(r.w);
+    if(h&&h.indexOf('grip-space')<0&&!byHost[h])byHost[h]=r;
+  });
+  DIR_INDEX={byId:byId,byHost:byHost,byUrl:byUrl};
+  return DIR_INDEX;
+}
+function dirRecOf(a){
+  if(!a)return null;
+  var ix=dirIndexBuild();
+  if(a.id&&String(a.id).charAt(0)==='d'){var r=ix.byId[String(a.id).slice(1)];if(r)return r;}
+  if(a.entry&&ix.byUrl[a.entry])return ix.byUrl[a.entry];
+  if(a.sourceUrl&&ix.byUrl[a.sourceUrl])return ix.byUrl[a.sourceUrl];
+  var h=dirHost(a.entry||a.sourceUrl||'');
+  if(h&&ix.byHost[h])return ix.byHost[h];
   return null;
+}
+function dirAgIndex(list){
+  var byId={},byHost={},byUrl={};
+  (list||[]).forEach(function(x){
+    if(x.id&&!byId[x.id])byId[x.id]=x;
+    if(x.entry&&!byUrl[x.entry])byUrl[x.entry]=x;
+    if(x.sourceUrl&&!byUrl[x.sourceUrl])byUrl[x.sourceUrl]=x;
+    var h=dirHost(x.entry||x.sourceUrl||'');
+    if(h&&h.indexOf('grip-space')<0&&!byHost[h])byHost[h]=x;
+  });
+  return {byId:byId,byHost:byHost,byUrl:byUrl};
+}
+function dirAgentOf(rec,ix){
+  if(!rec)return null;
+  var a=ix.byId['d'+rec.i];if(a)return a;
+  if(rec.u&&ix.byUrl[rec.u])return ix.byUrl[rec.u];
+  var h=dirHost(rec.w);
+  if(h&&h.indexOf('grip-space')<0&&ix.byHost[h])return ix.byHost[h];
+  return null;
+}
+function myClass(a){
+  var st=String((a&&a.status)||''),t=String(((a&&a.note)||'')+' '+((a&&a.contact)||''));
+  if(/成約|受注|発注|合作|契約締結|契約済|納品済/.test(st))return 'C';
+  if(/成約|受注|発注|契約締結|契約済|納品済|下過/.test(t))return 'C';
+  if(st==='已回复'||st==='面談中')return 'R';
+  if(/先方返信|ご返信|お返事|返信あり|返答あり|返信をいただ/.test(t))return 'R';
+  if(st==='待応募'||st==='暂缓'||st==='不要')return 'N';
+  return 'P';
+}
+function myMark(id,st){
+  var s=getLocal(),a=agentsOf(s).filter(function(x){return x.id===id;})[0];
+  if(!a)return;
+  a.status=st;a.updatedAt=nowStr();
+  setLocal(s);pushLater();renderAgents();toast('已标为「'+st+'」');
 }
 function dirSetTier(k){DIR_TIER=k;DIR_PAGE=1;renderAgents();}
 function dirSearchGo(v){DIR_Q=String(v||'').trim();DIR_PAGE=1;renderAgents();}
@@ -3492,37 +3539,44 @@ function dirGoPage(n){DIR_PAGE=n;renderAgents();var el=$('agentList');if(el&&el.
 function dirAdd(i){
   var rec=(DIR&&DIR.list||[])[i];if(!rec)return;
   var s=getLocal();
-  if(dirAgentOf(rec,agentsOf(s))){toast('已在渠道里');return;}
+  if(dirAgentOf(rec,dirAgIndex(agentsOf(s)))){toast('已在渠道里');return;}
   s.agents=s.agents||[];
   s.agents.unshift({id:'d'+rec.i,name:rec.n,type:'動画制作会社',country:'JP',status:'待応募',
     entry:rec.u||rec.w||'',email:rec.e||'',
     contact:[rec.p?('TEL '+rec.p):'',rec.e||''].filter(Boolean).join(' / ')||'官网フォーム',
     source:'AIVISTA分级名录 '+rec.g,sourceUrl:rec.u||rec.w||'',capturedAt:'2026-12-24',
-    note:(DIR_TL[rec.t]||'')+'·'+(rec.d||'')+(rec.r?(' / '+rec.r):''),updatedAt:nowStr()});
+    note:(DIR_TL[rec.t]||'')+'·'+(rec.c||'')+(rec.d?('·'+rec.d):'')+(rec.r?(' / '+rec.r):''),updatedAt:nowStr()});
   setLocal(s);pushLater();renderAgents();toast('已加入「我的渠道」');
 }
 function dirRowHTML(r,idx){
   var rec=r.rec,a=r.ag;
-  var t=rec?rec.t:(a?('L'+(a.__lv||1)):'—');
+  var tier=rec?rec.t:null;
   var cls=rec?({S:'dir-bS',A:'dir-bA',B:'dir-bB'}[rec.t]||'dir-bB'):'dir-bM';
+  var badge=rec?rec.t:'M';
   var name=rec?rec.n:((a&&a.name)||'');
+  var city=(rec&&rec.c)||'';
   var pref=(rec&&rec.k)||'';
   var ind=(rec&&rec.d)||((a&&a.type)||'');
+  var cityTxt=(city&&city!=='不明')?(city+(pref&&pref!==city?'（'+pref+'）':'')):(pref||'');
   var st=a?(a.status||'待応募'):'未接触';
   var url=rec?(rec.w||rec.u||''):((a&&(a.entry||a.sourceUrl))||'');
   var host=dirHost(url);
   var note=rec?(rec.r||''):((a&&a.note)||'');
-  var act=a
-    ? ((a.__lv>0&&a.__lv<3?'<button class="mini-btn p" onclick="agentQuick(\''+a.id+'\',\'form\')">投表单</button><button class="mini-btn" onclick="agentQuick(\''+a.id+'\',\'reply\')">记回复</button>':'')
-       +'<button class="mini-btn" onclick="openAgentForm(\''+a.id+'\')">编辑</button>')
-    : '<button class="mini-btn p" onclick="dirAdd('+idx+')">＋加入渠道</button>';
+  var act;
+  if(a){
+    act='<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已回复\')">标已回复</button>'+
+        '<button class="mini-btn p" onclick="myMark(\''+a.id+'\',\'已合作\')">标已合作</button>'+
+        '<button class="mini-btn" onclick="openAgentForm(\''+a.id+'\')">编辑</button>';
+  }else{
+    act='<button class="mini-btn p" onclick="dirAdd('+idx+')">＋加入渠道</button>';
+  }
   return '<div class="ag-row">'+
-    '<div class="ag-lv '+cls+'" title="'+(rec?(DIR_TL[rec.t]||''):'我的渠道')+'">'+esc(t)+'</div>'+
+    '<div class="ag-lv '+cls+'" title="'+(rec?(DIR_TL[rec.t]||rec.t):'我的渠道')+'">'+esc(badge)+'</div>'+
     '<div class="ag-main">'+
       '<div class="ag-name">'+esc(name)+
         (a?'<span class="dir-chip" style="background:#f0fdf4;color:#15803d">我的 '+esc(st)+'</span>':'')+
       '</div>'+
-      '<div class="ag-sub">'+esc([pref,ind,a?'':'未接触'].filter(Boolean).join(' · '))+'</div>'+
+      '<div class="ag-sub">'+esc([cityTxt,ind,a?'':'未接触'].filter(Boolean).join(' · '))+'</div>'+
       (note?'<div class="ag-note" title="'+esc(note)+'">'+esc(note)+'</div>':'')+
     '</div>'+
     '<div class="ag-side">'+(host?'<a class="ag-link" href="'+safeUrl(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+esc(host)+' ↗</a>':'<span class="ag-link m">入口待补</span>')+
@@ -3533,42 +3587,54 @@ function dirRowHTML(r,idx){
 function renderAgents(){
   renderAgentMemo();
   var s=getLocal(),list=agentsOf(s).slice();
-  list.forEach(function(a){a.__lv=agentLevel(a);});
+  list.forEach(function(a){a.__lv=agentLevel(a);a.__my=myClass(a);a.__rec=dirRecOf(a);});
   if(!DIR){dirLoad(function(){renderAgents();});}
   var recs=(DIR&&DIR.list)||[];
-  var rows=[],seen={};
-  recs.forEach(function(rec,i){
-    var a=dirAgentOf(rec,list);if(a)seen[a.id]=1;
-    rows.push({rec:rec,ag:a,idx:i});
-  });
-  list.forEach(function(a){if(!seen[a.id])rows.push({rec:null,ag:a,idx:-1});});
+  var aIx=dirAgIndex(list);
   var cS=0,cA=0,cB=0;
-  recs.forEach(function(r){if(r.t==='S')cS++;else if(r.t==='A')cA++;else cB++;});
-  var myN=list.length;
+  recs.forEach(function(r){if(r.t==='S')cS++;else if(r.t==='A')cA++;else if(r.t==='B')cB++;});
+  var mC=0,mR=0,mP=0,mN=0;
+  list.forEach(function(a){if(a.__my==='C')mC++;else if(a.__my==='R')mR++;else if(a.__my==='P')mP++;else mN++;});
   if($('agentLevelBar'))$('agentLevelBar').innerHTML=
     '<button type="button" class="ag-lvchip lv4'+(DIR_TIER==='S'?' on':'')+'" onclick="dirSetTier(\'S\')"><i></i>S 特级<b>'+cS+'</b></button>'+
     '<button type="button" class="ag-lvchip lv2'+(DIR_TIER==='A'?' on':'')+'" onclick="dirSetTier(\'A\')"><i></i>A 一类<b>'+cA+'</b></button>'+
     '<button type="button" class="ag-lvchip lv1'+(DIR_TIER==='B'?' on':'')+'" onclick="dirSetTier(\'B\')"><i></i>B 二类<b>'+cB+'</b></button>'+
-    '<button type="button" class="ag-lvchip lv5'+(DIR_TIER==='M'?' on':'')+'" onclick="dirSetTier(\'M\')"><i></i>我的渠道<b>'+myN+'</b></button>'+
-    '<button type="button" class="ag-lvchip'+(DIR_TIER==='all'?' on':'')+'" onclick="dirSetTier(\'all\')">全部<b>'+(cS+cA+cB)+'</b></button>';
+    '<span style="width:1px;height:18px;background:var(--border);margin:0 4px"></span>'+
+    '<button type="button" class="ag-lvchip lv5'+(DIR_TIER==='C'?' on':'')+'" onclick="dirSetTier(\'C\')"><i></i>已合作<b>'+mC+'</b></button>'+
+    '<button type="button" class="ag-lvchip lv5'+(DIR_TIER==='R'?' on':'')+'" onclick="dirSetTier(\'R\')"><i></i>已回复<b>'+mR+'</b></button>'+
+    '<button type="button" class="ag-lvchip lv3'+(DIR_TIER==='P'?' on':'')+'" onclick="dirSetTier(\'P\')"><i></i>已投待回<b>'+mP+'</b></button>'+
+    '<button type="button" class="ag-lvchip'+(DIR_TIER==='N'?' on':'')+'" onclick="dirSetTier(\'N\')"><i></i>待投<b>'+mN+'</b></button>';
   if($('agentMeta'))$('agentMeta').innerHTML=
-    '<span>S 特级 <b>'+cS+'</b></span><span>A 一类 <b>'+cA+'</b></span><span>B 二类 <b>'+cB+'</b></span><span>已入我的渠道 <b>'+myN+'</b></span>'+
-    '<span class="ag-rule">S＝明确做AI视频且可直接投 · A＝官网＋表单/邮箱齐全可直接投 · B＝有官网或表单、入口待补 · 点「＋加入渠道」进入我的渠道跟单</span>';
+    '<span>S 特级 <b>'+cS+'</b></span><span>A 一类 <b>'+cA+'</b></span><span>B 二类 <b>'+cB+'</b></span>'+
+    '<span>我的渠道 <b>'+(mC+mR+mP+mN)+'</b>（合作 '+mC+' · 回复 '+mR+' · 待回 '+mP+' · 待投 '+mN+'）</span>'+
+    '<span class="ag-rule">排序＝等级优先，等级内按城市规模 東京→大阪→名古屋→横浜→福岡→札幌… · 点「＋加入渠道」进我的渠道跟单</span>';
   var q=DIR_Q.toLowerCase();
-  var view=rows;
-  if(DIR_TIER==='M')view=rows.filter(function(r){return !!r.ag;});
-  else if(DIR_TIER!=='all')view=rows.filter(function(r){return r.rec&&r.rec.t===DIR_TIER;});
-  if(q)view=view.filter(function(r){
-    var h=((r.rec&&(r.rec.n+' '+r.rec.k+' '+r.rec.d))||'')+' '+((r.ag&&(r.ag.name+' '+(r.ag.note||'')))||'');
+  var rows=[],title='';
+  if(DIR_TIER==='S'||DIR_TIER==='A'||DIR_TIER==='B'){
+    recs.forEach(function(rec,i){if(rec.t===DIR_TIER)rows.push({rec:rec,ag:dirAgentOf(rec,aIx),idx:i});});
+    title=DIR_TIER==='S'?'S 特级 · 明确做 AI 视频（按城市规模排）':DIR_TIER==='A'?'A 一类 · 可直接投递（按城市规模排）':'B 二类 · 入口待补（按城市规模排）';
+  }else{
+    list.filter(function(a){return a.__my===DIR_TIER;}).forEach(function(a){rows.push({rec:a.__rec,ag:a,idx:-1});});
+    rows.sort(function(x,y){
+      var tx=x.rec?(DIR_TORD[x.rec.t]!==undefined?DIR_TORD[x.rec.t]:9):9;
+      var ty=y.rec?(DIR_TORD[y.rec.t]!==undefined?DIR_TORD[y.rec.t]:9):9;
+      if(tx!==ty)return tx-ty;
+      var cx=x.rec?x.rec.cr:6000,cy=y.rec?y.rec.cr:6000;
+      if(cx!==cy)return cx-cy;
+      return String(x.ag.name||'').localeCompare(String(y.ag.name||''),'ja');
+    });
+    title='我的渠道 · '+(MY_TL[DIR_TIER]||'')+'（共 '+rows.length+' 家）';
+  }
+  if(q)rows=rows.filter(function(r){
+    var h=((r.rec&&(r.rec.n+' '+r.rec.k+' '+(r.rec.c||'')+' '+r.rec.d))||'')+' '+((r.ag&&(r.ag.name+' '+(r.ag.note||'')))||'');
     return h.toLowerCase().indexOf(q)>=0;
   });
-  var total=view.length;
-  var pages=Math.max(1,Math.ceil(total/(_agentPrintAll?total||1:DIR_PER)));
+  var total=rows.length;
+  var pages=Math.max(1,Math.ceil(total/(_agentPrintAll?Math.max(total,1):DIR_PER)));
   if(DIR_PAGE>pages)DIR_PAGE=pages;if(DIR_PAGE<1)DIR_PAGE=1;
-  var show=_agentPrintAll?view:view.slice((DIR_PAGE-1)*DIR_PER,DIR_PAGE*DIR_PER);
-  var tName=DIR_TIER==='S'?'S 特级 · 明确做 AI 视频':DIR_TIER==='A'?'A 一类 · 可直接投递':DIR_TIER==='B'?'B 二类 · 入口待补':DIR_TIER==='M'?'我的渠道':'全部公司';
-  if($('agentListTitle'))$('agentListTitle').textContent=tName;
-  if($('agentCount'))$('agentCount').textContent=total?(((_agentPrintAll?1:(DIR_PAGE-1)*DIR_PER)+1)+'–'+Math.min((_agentPrintAll?total:DIR_PAGE*DIR_PER),total)+' / '+total+' 家'):'0 家';
+  var show=_agentPrintAll?rows:rows.slice((DIR_PAGE-1)*DIR_PER,DIR_PAGE*DIR_PER);
+  if($('agentListTitle'))$('agentListTitle').textContent=title;
+  if($('agentCount'))$('agentCount').textContent=total?((((_agentPrintAll?1:(DIR_PAGE-1)*DIR_PER)+1)+'–'+Math.min((_agentPrintAll?total:DIR_PAGE*DIR_PER),total)+' / '+total+' 家')):'0 家';
   var box=$('agentList');
   if(!box)return;
   if(!show.length){
