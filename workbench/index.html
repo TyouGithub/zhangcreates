@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261224-089';
+var VER = '20261224-090';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1217,10 +1217,6 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
     <div id="leadSrc" style="margin-bottom:14px"></div>
     <div style="margin-bottom:14px"><input id="leadSearch" placeholder="搜索品牌/官网/品类..." oninput="renderLeads()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;width:260px;outline:none;background:var(--card)"/></div>
     <div id="leadList"></div>
-    <div class="panel" style="margin-top:16px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0"><div style="font-size:13px;font-weight:700">线索跟进台</div><div id="leadFollowBoardSub" style="font-size:11px;color:var(--text-3)"></div></div>
-      <div style="padding:4px 18px 14px"><div id="leadFollowBoard"></div></div>
-    </div>
   </div>
 
   <!-- VENDORS -->
@@ -4462,7 +4458,8 @@ function leadCool(c){const l=leadLast(c);if(!l)return null;const d=daysBetween(S
 function leadBatch(c){const t=(c.touches||[]).filter(x=>x.dir==='out'&&x.date).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];return String((t&&t.date)||c.createdAt||'').slice(0,10);}
 let leadCountryFilter='all';
 function renderLeads(){
-  const el=$('leadList');if(!el)return;renderFollowBoard('lead');leadSyncLine();const s=getLocal();const all=(s&&s.clients)||[];
+  const el=$('leadList');if(!el)return;leadSyncLine();const s=getLocal();const all=(s&&s.clients)||[];
+  const priMap={};try{followRows('lead').forEach(function(r){priMap[r.c.id]=r;});}catch(e){}
   const ls=all.filter(c=>!((c.orders||[]).length));
   const cBy={};all.forEach(c=>{const k=countryCode(c.country);cBy[k]=(cBy[k]||0)+1;});
   if($('leadCountryBar'))$('leadCountryBar').innerHTML=[['all','全部国家 '+all.length]].concat(Object.keys(cBy).map(k=>[k,countryLabel(k)+' '+cBy[k]]))
@@ -4532,18 +4529,25 @@ function renderLeads(){
   if(coolF==='cold')activeTags.push('已冷却 ≥'+coldThr+' 天');
   if(coolF==='warm')activeTags.push((coldThr-1)+' 天内有动作');
   if(q)activeTags.push('搜索「'+q+'」');
-  const headHtml='<div class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 4px;flex-wrap:wrap"><div class="fbar" style="margin:0">'+coolBar+'</div><div style="font-size:11px;color:var(--text-3)">按最近动作倒序 · 最新的在最前'+(activeTags.length?' · <a href="javascript:clearLeadFilters()" style="color:var(--blue);text-decoration:underline">清除筛选</a>':'')+'</div></div>'+
+  const prs=Object.keys(priMap).map(function(k){return priMap[k];});
+  const p0n=prs.filter(function(r){return r.pri===1;}).length;
+  const todayN=prs.filter(function(r){return r.d===0;}).length;
+  const weekN=prs.filter(function(r){return r.d!==null&&r.d>0&&r.d<=7;}).length;
+  const headHtml='<div class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 4px;flex-wrap:wrap"><div class="fbar" style="margin:0">'+coolBar+'</div>'+
+    '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);flex-wrap:wrap"><span class="badge red">P0 '+p0n+'</span><span class="badge gold">今天 '+todayN+'</span><span class="badge blue">7 天内 '+weekN+'</span><span>按最近动作倒序'+(activeTags.length?' · <a href="javascript:clearLeadFilters()" style="color:var(--blue);text-decoration:underline">清除筛选</a>':'')+'</span></div></div>'+
     (activeTags.length?'<div style="padding:0 14px 6px;font-size:11px;color:var(--text-3)">当前筛选：'+esc(activeTags.join(' ＋ '))+' → '+rows.length+' 家</div>':'');
   if(!rows.length){
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
       (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」')+'</div></div>';
     return;}
   el.innerHTML=headHtml+
-    '<table class="dtable"><thead><tr><th>品牌 / 官网</th><th style="width:64px">国家</th><th style="width:132px">来源渠道</th><th style="width:110px">阶段</th><th style="width:96px">首次联系</th><th style="width:96px">最近动作</th><th style="width:110px">下一步</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
+    '<table class="dtable"><thead><tr><th style="width:46px">优先</th><th>品牌 / 官网</th><th style="width:64px">国家</th><th style="width:132px">来源渠道</th><th style="width:110px">阶段</th><th style="width:96px">首次联系</th><th style="width:96px">最近动作</th><th style="width:110px">下一步</th><th style="text-align:right">操作</th></tr></thead><tbody>'+
     rowsPage.map(l=>{const m=leadMetaOf(l);const d=daysBetween(l.nextFollow);const site=leadSite(l);
       const stageSel=FUNNEL_ALL.map(x=>'<option value="'+x+'" '+(l.status===x?'selected':'')+'>'+esc(stageLabel(x))+'</option>').join('');
       const lt=leadLast(l);
-      return '<tr><td><div class="cell-strong lead-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+l.id+'\')">'+esc(l.name)+'</div>'+
+      const pr=priMap[l.id];
+      const priCell=pr?('<span class="badge '+(pr.pri===1?'red':pr.pri===2?'gold':'gray')+'">P'+(pr.pri-1)+'</span>'):'<span style="color:var(--text-3);font-size:11px">—</span>';
+      return '<tr'+(pr&&pr.pri===1?' style="background:#fff5f5"':'')+'><td>'+priCell+'</td><td><div class="cell-strong lead-lnk" style="cursor:pointer;color:var(--blue)" onclick="openClientView(\''+l.id+'\')">'+esc(l.name)+'</div>'+
         '<div class="cell-sub">'+(site?'<a href="'+safeUrl(site)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--blue)">'+esc(site.replace(/^https?:\/\//,'').replace(/\/$/,''))+' ↗</a>':esc(l.contact||'—'))+'</div>'+
         '<div class="cell-sub" style="color:'+(m.category?'var(--text-2,#666)':'var(--red)')+'">'+esc(m.category||'待补 · 更新时自动判定')+(m.category&&m.catAuto?'<span style="opacity:.55"> 自动</span>':'')+(m.adsCount?' · 广告 '+m.adsCount+' 条':'')+'</div></td>'+
         '<td style="font-size:11.5px;white-space:nowrap">'+esc(countryLabel(l.country))+'</td>'+
@@ -4551,8 +4555,9 @@ function renderLeads(){
         '<td><select class="q-sel" data-qset="clients" data-qid="'+l.id+'" data-qf="status" style="padding:4px 7px;border:1px solid var(--border);border-radius:6px;font-size:11.5px">'+stageSel+'</select></td>'+
         '<td class="mono" style="font-size:11px">'+esc(String(leadFirst(l)).slice(0,10)||'—')+'</td>'+
         '<td class="mono" style="font-size:11px">'+esc(String(lt).slice(0,10)||'—')+coolBadge(l)+'</td>'+
-        '<td style="font-size:11.5px">'+esc(l.nextFollow||'未排')+(d!==null&&d<0?'<div class="cell-sub" style="color:var(--red);font-weight:600">逾期 '+Math.abs(d)+' 天</div>':'')+'</td>'+
-        '<td style="text-align:right"><button class="mini-btn p" onclick="openAddOrder(\''+l.id+'\')">＋订单</button> <button class="mini-btn" onclick="openNextAt(\'client\',\''+l.id+'\')">排期</button> <button class="mini-btn" onclick="openLeadForm(\''+l.id+'\')">编辑</button> <button class="mini-btn" onclick="openClientView(\''+l.id+'\')">档案</button></td></tr>';
+        '<td style="font-size:11.5px">'+esc(l.nextFollow||'未排')+(d!==null&&d<0?'<div class="cell-sub" style="color:var(--red);font-weight:600">逾期 '+Math.abs(d)+' 天</div>':'')+
+          (pr&&pr.why?'<div class="cell-sub" style="color:'+(pr.pri===1?'var(--red)':'var(--text-3)')+'">'+esc(pr.why)+'</div>':'')+'</td>'+
+        '<td style="text-align:right"><button class="mini-btn p" onclick="openTouchForm(\''+l.id+'\')">记触点</button> <button class="mini-btn" onclick="markReplied(\''+l.id+'\')">✓已回复</button> <button class="mini-btn" onclick="openNextAt(\'client\',\''+l.id+'\')">排期</button> <button class="mini-btn" onclick="openAddOrder(\''+l.id+'\')">＋订单</button> <button class="mini-btn" onclick="openLeadForm(\''+l.id+'\')">编辑</button> <button class="mini-btn" onclick="openClientView(\''+l.id+'\')">档案</button></td></tr>';
     }).join('')+'</tbody></table>'+pagerHtml('leads',rows.length,leadPage)+'</div>';
 }
 function coolBadge(c){const d=leadCool(c);if(d===null)return '';
