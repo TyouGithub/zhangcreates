@@ -515,6 +515,13 @@ a{color:inherit;text-decoration:none}
 .tpk-cap{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding:0 2px}
 .tpk-cap span{font-size:11.5px;color:var(--text-2);font-weight:650}
 .tpk-cap b{font-size:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+.lead-agg{border:1px solid var(--border);border-radius:var(--r);background:var(--card,#fff);margin-bottom:12px}
+.lead-agg>summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:12.5px;font-weight:650;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.lead-agg>summary::-webkit-details-marker{display:none}
+.lead-agg>summary::before{content:'▸';font-size:11px;color:var(--text-3);transition:transform .15s}
+.lead-agg[open]>summary::before{transform:rotate(90deg)}
+.lead-agg>summary>span{margin-left:auto;font-size:11px;font-weight:400;color:var(--text-3)}
+.lead-agg>div{padding:0 10px 10px}
 .mt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mt-chip{appearance:none;border:0;background:#f2f2f7;color:#1c1c1e;border-radius:14px;padding:6px 13px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
 .mt-chip:active{background:#e5e5ea}
@@ -4840,8 +4847,14 @@ function renderLeads(){
   const priMap={};try{followRows('lead').forEach(function(r){priMap[r.c.id]=r;});}catch(e){}
   const ls=all.filter(c=>!((c.orders||[]).length));
   const cBy={};all.forEach(c=>{const k=countryCode(c.country);cBy[k]=(cBy[k]||0)+1;});
-  if($('leadCountryBar'))$('leadCountryBar').innerHTML=[['all','全部国家 '+all.length]].concat(Object.keys(cBy).map(k=>[k,countryLabel(k)+' '+cBy[k]]))
-    .map(x=>'<button class="fbtn'+(leadCountryFilter===x[0]?' on':'')+'" onclick="filterLeadCountry(\''+x[0]+'\')">'+x[1]+'</button>').join('');
+  if($('leadCountryBar')){
+    const ks=Object.keys(cBy);
+    if(ks.length>1){
+      $('leadCountryBar').style.display='';
+      $('leadCountryBar').innerHTML=[['all','全部 '+all.length]].concat(ks.map(k=>[k,countryLabel(k)+' '+cBy[k]]))
+        .map(x=>'<button class="fbtn'+(leadCountryFilter===x[0]?' on':'')+'" onclick="filterLeadCountry(\''+x[0]+'\')">'+x[1]+'</button>').join('');
+    }else{$('leadCountryBar').innerHTML='';$('leadCountryBar').style.display='none';}
+  }
   const cnt={'待筛选':0,'待首触':0,'触达':0,'已回复':0,'报价中':0,'搁置':0};
   ls.forEach(l=>{cnt[l.status]=cnt[l.status]===undefined?0:cnt[l.status]+1;});
   if($('leadStats'))$('leadStats').innerHTML=[['待筛选',cnt['待筛选']],['待首触',cnt['待首触']],['已联系',cnt['触达']],['有回复',cnt['已回复']],['报价中',cnt['报价中']],['搁置',cnt['搁置']]]
@@ -4868,7 +4881,7 @@ function renderLeads(){
     }).join('')+'</tbody></table></div>';
 
   if($('leadSrc')){
-    $('leadSrc').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start"><div>'+
+    $('leadSrc').innerHTML='<details class="lead-agg"><summary>数据概览 · 来源渠道 '+srcRows.length+' 类 · 批次 '+bRows.length+' 天<span>点开看投放效果</span></summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;align-items:start"><div>'+
       '<div class="panel" style="padding:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;flex-wrap:wrap"><div style="font-size:12.5px;font-weight:700">来源渠道 · 在哪找到的 / 成交率</div><div style="font-size:11px;color:var(--text-3)">点一行筛选 · 成交率＝该渠道成交 ÷ 该渠道全部线索</div></div>'+
       '<table class="dtable" style="margin-top:0"><thead><tr><th>渠道（在哪找到）</th><th style="width:64px">线索</th><th style="width:64px">回信</th><th style="width:64px">成交</th><th style="width:140px">成交率</th></tr></thead><tbody>'+
       srcRows.map(([g,o])=>{const rate=o.n?Math.round(o.deal/o.n*100):0;const on=curSrc===g;const ch=chOf(g);
@@ -4879,7 +4892,7 @@ function renderLeads(){
       '<div style="display:flex;align-items:center;gap:6px;padding:8px 14px 10px;flex-wrap:wrap">'+
         (curSrc!=='all'?'<button class="mini-btn" onclick="filterLeadSrc(\'\')">× 清除筛选</button>':'')+
         (noneN>0?'<span style="font-size:11px;color:var(--text-3)">未标注 '+noneN+' 家统一标为</span><select id="bulkCh" class="q-sel" style="padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:11px">'+SRC_CH.filter(x=>x.k!=='none').map(x=>'<option value="'+x.k+'">'+esc(x.label)+'</option>').join('')+'</select><button class="mini-btn p" onclick="bulkSetChannel()">应用</button>':'')+
-      '</div></div></div>'+batchPanel+'</div>';
+      '</div></div></div>'+batchPanel+'</div></details>';
   }
 
   const q=($('leadSearch')&&$('leadSearch').value||'').trim().toLowerCase();
@@ -4936,7 +4949,7 @@ function renderLeads(){
         '<td class="mono" style="font-size:11px">'+esc(String(lt).slice(0,10)||'—')+coolBadge(l)+'</td>'+
         '<td style="font-size:11.5px">'+esc(l.nextFollow||'未排')+(d!==null&&d<0?'<div class="cell-sub" style="color:var(--red);font-weight:600">逾期 '+Math.abs(d)+' 天</div>':'')+
           (pr&&pr.why?'<div class="cell-sub" style="color:'+(pr.pri===1?'var(--red)':'var(--text-3)')+'">'+esc(pr.why)+'</div>':'')+'</td>'+
-        '<td style="text-align:right"><button class="mini-btn p" onclick="openTouchForm(\''+l.id+'\')">记触点</button> <button class="mini-btn" onclick="markReplied(\''+l.id+'\')">✓已回复</button> <button class="mini-btn" onclick="openNextAt(\'client\',\''+l.id+'\')">排期</button> <button class="mini-btn" onclick="openAddOrder(\''+l.id+'\')">＋订单</button> <button class="mini-btn" onclick="openLeadForm(\''+l.id+'\')">编辑</button> <button class="mini-btn" onclick="openClientView(\''+l.id+'\')">档案</button> <button class="mini-btn d" onclick="delLeadQuick(\''+l.id+'\')">删除</button></td></tr>';
+        '<td style="text-align:right;white-space:nowrap"><button class="mini-btn p" onclick="openTouchForm(\''+l.id+'\')">记触点</button> <button class="mini-btn" style="width:32px;padding:5px 0;text-align:center" onclick="leadMore(\''+l.id+'\')" title="更多操作">⋯</button></td></tr>';
     }).join('')+'</tbody></table>'+pagerHtml('leads',rows.length,leadPage)+'</div>';
 }
 function coolBadge(c){const d=leadCool(c);if(d===null)return '';
@@ -5000,14 +5013,9 @@ async function syncMailNow(){
 function leadSyncLine(){
   const d=getLocal(),at=d.lastSync;
   const el=$('leadSyncAt');if(!el)return;
-  if(!at){el.innerHTML='邮件同步：尚未同步 · 点「↻ 更新邮件」拉最新（Mac 上会立刻唤起本机抓信；本机每 10 分钟也会自动同步一次）';return;}
+  if(!at){el.innerHTML='还没同步过 · 点右上「↻ 更新邮件」拉最新';return;}
   const st=d.lastSyncStats||{};
-  el.innerHTML='邮件同步：<b style="color:var(--text-2)">'+esc(at)+'</b> · 今日发信 '+(st.sent!==undefined?st.sent:'—')+
-    ' / 回信 '+(st.reply!==undefined?st.reply:'—')+
-    ((st.auto||st.bounce)?'（已剔自动回复 '+(st.auto||0)+' · 退信 '+(st.bounce||0)+'）':'')+' · 线索 '+(st.leads!==undefined?st.leads:'—')+
-    (st.deals?' · 成交 '+st.deals:'')+' · 点「↻ 更新邮件」：Mac 上立刻唤起本机抓信，手机只取云端最新'+
-    (d.lastEnrich&&d.lastEnrich.at?'　｜　自动判定：品类 <b style="color:var(--text-2)">'+(d.lastEnrich.cat||0)+'</b> 家 · 渠道 <b style="color:var(--text-2)">'+(d.lastEnrich.ch||0)+'</b> 家':'')+
-    '<div class="cell-sub">品类与来源渠道随发信自动判定：先看开发信主题/正文，再抓官网 title；标「自动 / 推定」的是机器判的，点编辑可以改。</div>';
+  el.innerHTML='邮件同步 '+esc(at)+(st.sent!==undefined?' · 今日发 '+st.sent+(st.reply!==undefined?' / 回 '+st.reply:''):'');
 }
 function clearLeadFilters(){window._leadFilter='all';window._leadSrc='all';window._leadCool='all';leadCountryFilter='all';
   const sb=$('leadSearch');if(sb)sb.value='';window._lastLeadQ='';leadPage=1;renderLeads();toast('已清除全部筛选');}
@@ -5079,6 +5087,19 @@ function cmStatus(st){return {'待筛选':'gray','待首触':'gray','触达':'gr
 function markReplied(cid){const s=getLocal(),c=s.clients.find(x=>x.id===cid);if(!c)return;
   const up=upgradeToKey(s,c,'手动标记已回复');setLocal(s);pushLater();renderClients();renderHome();renderRisk();
   toast(up?'已升 S · 重点跟进，24h 内回信':'已是 S 级，记得 24h 内回信');openClientView(cid);}
+function leadMore(id){
+  const l=(getLocal().clients||[]).filter(function(x){return x.id===id;})[0];if(!l)return;
+  const b=function(t,fn,cls){
+    return '<button class="btn '+(cls||'')+'" style="width:100%;justify-content:center;margin-bottom:8px;font-size:13.5px" onclick="closeModal();setTimeout(function(){'+fn+'},90)">'+t+'</button>';
+  };
+  openSheet('更多操作 · '+esc(l.name),
+    b('✓ 标记已回复','markReplied(\''+id+'\')')+
+    b('排下一步日期','openNextAt(\'client\',\''+id+'\')')+
+    b('＋ 加订单（转客户管理）','openAddOrder(\''+id+'\')')+
+    b('编辑线索','openLeadForm(\''+id+'\')')+
+    b('查看档案','openClientView(\''+id+'\')')+
+    b('删除这条线索','delLeadQuick(\''+id+'\')','btn-d'));
+}
 function openTouchForm(cid){const s=getLocal(),c=s.clients.find(x=>x.id===cid);if(!c)return;
   openSheet('记录触点 · '+c.name,'<div class="fgrid"><div class="frow"><label>方向</label><select id="tc-dir"><option value="out">我方发出</option><option value="in">客户回信</option></select></div><div class="frow"><label>渠道</label><select id="tc-ch">'+TOUCH_CHANNELS.map(x=>'<option>'+x+'</option>').join('')+'</select></div></div>'+
     '<div class="frow"><label>时间</label><input id="tc-date" type="datetime-local" value="'+nowStr().replace(' ','T')+'"/></div>'+
