@@ -29,9 +29,12 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261226-106';
+var VER = '20261227-107';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   /* 中性色阶 */
@@ -993,6 +996,98 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bB{background:#f1f5f9;color:#64748b}
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
+
+/* ============ AIVISTA STUDIO CONSOLE THEME (20261227-107) ============ */
+:root{
+  --bg:#F6F5F1;
+  --card:#FFFFFF;
+  --border:rgba(15,18,26,.09);
+  --border-strong:rgba(15,18,26,.16);
+  --border2:rgba(15,18,26,.06);
+  --text:#12151E;
+  --text-2:#4B5263;
+  --text-3:#7A8294;
+  --gold:#B89454;
+  --gold-soft:rgba(184,148,84,.13);
+  --obsidian:#090C14;
+  --obsidian-2:#101522;
+  --obsidian-3:#181F30;
+  --shadow-xs:0 1px 2px rgba(10,12,18,.04);
+  --shadow-sm:0 4px 16px -8px rgba(10,12,18,.10),0 1px 2px rgba(10,12,18,.04);
+  --shadow-md:0 14px 34px -16px rgba(10,12,18,.16),0 2px 6px rgba(10,12,18,.04);
+  --shadow-lg:0 28px 64px -24px rgba(6,8,13,.45);
+}
+body{
+  font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif;
+  background:var(--bg);color:var(--text);font-feature-settings:"palt";
+}
+/* Dark Obsidian Cinema Login Page */
+#loginPage{
+  background:radial-gradient(120% 95% at 78% -15%,#161D2E 0%,#0A0D15 50%,#06080D 100%);
+  color:#F3F0E8;
+}
+#loginPage::before{background:radial-gradient(760px 460px at 50% 0%,rgba(212,180,117,.14),transparent 70%)}
+.login-grid{
+  background-image:linear-gradient(rgba(243,240,232,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(243,240,232,.03) 1px,transparent 1px);
+  background-size:56px 56px;
+}
+.lcard{
+  background:rgba(13,17,26,.90);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid rgba(243,240,232,.11);border-radius:18px;
+  box-shadow:0 36px 90px -28px rgba(0,0,0,.92),0 0 0 1px rgba(212,180,117,.10);
+}
+.lcard-hero{border-bottom:1px solid rgba(243,240,232,.08);padding:36px 32px 24px}
+.lcard-mark{box-shadow:0 16px 40px -14px rgba(0,0,0,.85)}
+.lcard-title{color:#F3F0E8;letter-spacing:.2em}
+.lcard-title span{color:rgba(243,240,232,.48)}
+.lcard-sub{color:rgba(212,180,117,.78)}
+.flabel{color:rgba(243,240,232,.72)}
+.finp{
+  background:rgba(255,255,255,.045);border:1px solid rgba(243,240,232,.14);color:#F3F0E8;border-radius:9px;
+}
+.finp::placeholder{color:rgba(243,240,232,.32)}
+.finp:focus{border-color:#D4B475;box-shadow:0 0 0 3px rgba(212,180,117,.16);background:rgba(255,255,255,.07)}
+.lbtn{
+  background:linear-gradient(118deg,#B89454 0%,#E5CCA0 50%,#C8A462 100%);color:#120E06;font-weight:700;
+  border-radius:9px;letter-spacing:.06em;box-shadow:0 12px 28px -12px rgba(212,180,117,.55);
+}
+.lbtn:hover{filter:brightness(1.05)}
+.lhint{color:rgba(243,240,232,.42)}
+.lcard-foot{background:rgba(6,8,13,.65);border-top:1px solid rgba(243,240,232,.08)}
+.lcard-foot-l{color:rgba(243,240,232,.42)}
+.lcard-foot-r{color:#D4B475}
+
+/* Deep Obsidian Studio Sidebar */
+.sidebar{
+  background:var(--obsidian);border-right:1px solid rgba(243,240,232,.08);color:#F3F0E8;
+}
+.sb-brand{border-bottom:1px solid rgba(243,240,232,.08)}
+.sb-brand-txt b{color:#F3F0E8;letter-spacing:.18em}
+.sb-brand-txt span{color:rgba(243,240,232,.46);border-left-color:rgba(243,240,232,.14)}
+.sb-group-lbl{color:rgba(243,240,232,.34);letter-spacing:1.2px}
+.sb-item{color:rgba(243,240,232,.68);border-radius:8px;padding:9px 12px}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#F3F0E8}
+.sb-item.on{background:rgba(212,180,117,.14);color:#F2E3C2;font-weight:600}
+.sb-item.on::before{background:#D4B475;width:3px}
+.sb-foot{border-top:1px solid rgba(243,240,232,.08)}
+.sb-user:hover{background:rgba(255,255,255,.06)}
+.sb-user-name,.sb-user b{color:#F3F0E8}
+.sb-user-role,.sb-user span{color:rgba(243,240,232,.48)}
+.sb-user-av{background:linear-gradient(135deg,#C8A462,#8B6832);color:#120E06}
+
+/* Refined Topbar & Editorial Workspace Cards */
+.topbar{
+  background:rgba(246,245,241,.86)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border)!important;
+}
+.card,.box,.kpi,.panel,.stat-card{
+  border-color:var(--border);box-shadow:var(--shadow-xs);
+}
+.fab{
+  background:var(--obsidian);color:#F2E3C2;border:1px solid rgba(212,180,117,.35);
+  box-shadow:0 16px 36px -14px rgba(6,8,13,.55);
+}
+.fab:hover{background:var(--obsidian-3);color:#FFF}
 </style>
 </head>
 <body>
