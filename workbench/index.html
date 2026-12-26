@@ -1064,6 +1064,21 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
 .no-b-human{background:#ecfdf5;color:#047857}.no-b-auto{background:#f3f4f6;color:#4b5563}.no-b-wait{background:#fef2f2;color:#b91c1c}
 .no-b-ammo{background:#f5f3ff;color:#6d28d9}
 .no-sel{height:26px;font-size:11px;border:1px solid var(--border);border-radius:5px;background:var(--bg);padding:0 4px}
+.nh-sec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.nh-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.nh-hd h3{font-size:13.5px;font-weight:700;margin:0;color:var(--text)}
+.nh-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:720px){.nh-list{grid-template-columns:1fr}}
+.nh-card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:11px 12px;cursor:pointer;color:inherit}
+.nh-card:hover{border-color:var(--border-strong)}
+.nh-card.hold{opacity:.92}
+.nh-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.nh-name{font-size:13px;font-weight:700;color:var(--text)}
+.nh-meta{font-size:11px;color:var(--text-3);margin-top:2px}
+.nh-note{font-size:12px;color:var(--text-2);margin-top:6px;line-height:1.45}
+.no-b-hot{background:rgba(214,61,46,.1);color:var(--accent)}
+.no-b-hold{background:#f3f4f6;color:#4b5563}
+#sbGameGroup{position:relative;z-index:2}
 
 </style>
 </head>
@@ -1584,6 +1599,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       </div>
     </div>
     <div id="newOpsKpi" class="rb-grid" style="margin-bottom:14px"></div>
+    <div id="newOpsHotAgents" class="nh-sec"></div>
     <div class="no-filters" id="newOpsFilters">
       <select id="noFTrack" onchange="renderNewOps()"><option value="">全部线别</option><option value="ToB">To B 代理商</option><option value="ToC">To C 中小D2C</option></select>
       <select id="noFReply" onchange="renderNewOps()"><option value="">全部回复类型</option><option value="人工回复">人工回复</option><option value="休假自动回复">休假自动回复</option><option value="待回音">待回音</option></select>
@@ -3154,8 +3170,52 @@ function saveNewOpsItem(editId){
   try{renderRebootCard();}catch(e){}
   toast('已保存：' + name);
 }
+function hotAgentKind(name){
+  const n = String(name||'');
+  if(/NOKTOA/i.test(n)) return 'primary';
+  if(n.indexOf('クロステリア') !== -1) return 'primary';
+  if(n.indexOf('百道浜') !== -1) return 'primary';
+  if(n.indexOf('むびる') !== -1 || /MOVIERU/i.test(n)) return 'hold';
+  return '';
+}
+function hotAgentRank(a){
+  const n = String(a && a.name || '');
+  if(/NOKTOA/i.test(n)) return 0;
+  if(n.indexOf('クロステリア') !== -1) return 1;
+  if(n.indexOf('百道浜') !== -1) return 2;
+  if(n.indexOf('むびる') !== -1 || /MOVIERU/i.test(n)) return 3;
+  return 10;
+}
+function collectHotAgents(ags){
+  return (ags||[]).filter(a => a && (a.status === '面談中' || hotAgentKind(a.name))).sort((x,y)=>hotAgentRank(x)-hotAgentRank(y) || String(x.name||'').localeCompare(String(y.name||''),'ja'));
+}
+function openHotAgent(id){
+  goPage('agents');
+  setTimeout(function(){ if(id) openAgentForm(id); }, 40);
+}
+function renderNewOpsHotAgents(){
+  const host = $('newOpsHotAgents'); if(!host) return;
+  const list = collectHotAgents(getLocal().agents || []);
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const cards = list.map(a=>{
+    const kind = hotAgentKind(a.name);
+    const badge = kind === 'primary'
+      ? '<span class="no-badge no-b-hot">主推重点</span>'
+      : (kind === 'hold' ? '<span class="no-badge no-b-hold">仅支持 Stripe · 暂缓</span>' : '<span class="no-badge no-b-human">面談中</span>');
+    const note = String(a.note||'').trim();
+    return '<button type="button" class="nh-card' + (kind==='hold'?' hold':'') + '" onclick="openHotAgent(\'' + e(a.id) + '\')">' +
+      '<div class="nh-top"><span class="nh-name">' + e(a.name) + '</span>' + badge + '</div>' +
+      '<div class="nh-meta">' + e(a.status||'-') + ' · 最近更新 ' + e(a.updatedAt||a.createdAt||'-') + '</div>' +
+      '<div class="nh-note">' + e(note ? note.slice(0,90) : '暂无备注摘要') + '</div>' +
+    '</button>';
+  }).join('');
+  host.innerHTML =
+    '<div class="nh-hd"><h3>重点跟进 · 4 家已回复热代理</h3><span style="font-size:11px;color:var(--text-3)">来自代理渠道 · 点击打开详情/编辑</span></div>' +
+    (cards ? '<div class="nh-list">' + cards + '</div>' : '<div style="padding:8px 2px;color:var(--text-3);font-size:12.5px">当前台账里还没有匹配到 NOKTOA / クロステリア / 百道浜 / むびる，也没有面談中代理。</div>');
+}
 function renderNewOps(){
   const list = getNewOpsList();
+  try{renderNewOpsHotAgents();}catch(err){}
   const today = new Date().toISOString().slice(0,10);
   const fT = $('noFTrack') ? $('noFTrack').value : '';
   const fR = $('noFReply') ? $('noFReply').value : '';
