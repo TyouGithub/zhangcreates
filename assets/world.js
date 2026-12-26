@@ -1,0 +1,431 @@
+(function(){
+  'use strict';
+
+  var WORKS = [
+    {id:'1256539933', no:'01', dur:'00:44', ratio:'16:9', img:'assets/samples/1256539933.jpg',
+      cat:{ja:'LIFESTYLE / 雑貨', en:'LIFESTYLE'},
+      title:{ja:'虹色チタンカップのある朝', en:'Morning with an Iridescent Titanium Cup'},
+      desc:{ja:'朝の光と金属の質感を微距で捉え、商品の佇まいだけで視線を止める1本。', en:'Macro reflections and morning light turning a single product photo into a quiet film.'}},
+    {id:'1256667856', no:'02', dur:'00:15', ratio:'9:16', img:'assets/samples/1256667856.jpg',
+      cat:{ja:'HOME / 家電', en:'HOME APPLIANCE'},
+      title:{ja:'静かな水音と、暮らしの設計', en:'Quiet Water & Daily Architecture'},
+      desc:{ja:'水流の微距とテンポ設計で、15秒SNS広告の冒頭2秒を確実に掴む構成。', en:'High-contrast macro water motion engineered to stop the thumb in the first two seconds.'}},
+    {id:'1256684956', no:'03', dur:'00:15', ratio:'9:16', img:'assets/samples/1256684956.jpg',
+      cat:{ja:'PET / ライフスタイル', en:'PET & LIFESTYLE'},
+      title:{ja:'冬日和のぬくもり', en:'Warmth of a Winter Afternoon'},
+      desc:{ja:'やわらかな自然光と温度感で、ブランドの空気ごと記憶に残すショート映像。', en:'Soft winter light and tactile motion designed to carry brand atmosphere at a glance.'}},
+    {id:'1256673085', no:'04', dur:'00:30', ratio:'16:9', img:'assets/samples/1256673085.jpg',
+      cat:{ja:'BRAND FILM / 風景', en:'BRAND FILM'},
+      title:{ja:'都市と花海の境界で', en:'Between the City and the Bloom'},
+      desc:{ja:'実写の空気感と生成AIのスケール感を融合させたブランド向けシネマ構成。', en:'Merging real-world camera atmosphere with generative scale for brand storytelling.'}},
+    {id:'1256674098', no:'05', dur:'00:15', ratio:'9:16', img:'assets/samples/1256674098.jpg',
+      cat:{ja:'FOOD / 飲料', en:'FOOD & BEVERAGE'},
+      title:{ja:'一杯の余韻を、15秒に', en:'One Pour, Fifteen Seconds'},
+      desc:{ja:'シズル感と光沢を際立たせ、食品・飲料ECのクリック率を狙う縦型構成。', en:'Tactile appetite appeal and light play cut specifically for social ad conversion.'}},
+    {id:'1256686252', no:'06', dur:'00:20', ratio:'9:16', img:'assets/samples/1256686252.jpg',
+      cat:{ja:'EC / SNS AD', en:'EC & SOCIAL AD'},
+      title:{ja:'静止画から始まる、動きの演出', en:'Motion Born from a Single Still'},
+      desc:{ja:'既存の商品写真だけで、ロケ撮影なしに世界観と訴求ポイントを立ち上げる。', en:'Building an entire commercial world from existing product photography with zero shoot.'}}
+  ];
+
+  var I18N = {
+    ja: {
+      navWorks:'作品', navNumbers:'数字', navPricing:'料金', navContact:'相談する',
+      ctaTop:'無料相談', scrollHint:'SCROLL TO EXPLORE',
+      h1a:'商品写真を、', h1b:'指が止まる広告に。',
+      hDesc:'生成AIと編集技術で、既存の商品写真から日本向けSNS広告ショート動画を制作。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。',
+      cta1:'無料で見積もる', cta2:'作品を見る',
+      v1h:'静止画のままでは、\nタイムラインは止まらない。', v1p:'最初の1.5秒で質感と物語が伝わらなければ、広告は流れて終わる。',
+      v2h:'撮影なしで、\n映画の空気をまとう。', v2p:'商品そのものの形・色・ロゴは変えず、光と空間だけを映像として再構築する。',
+      v3h:'15秒から、\n数字に残るクリエイティブを。', v3p:'企画・編集・自然な日本語字幕・サムネイルまで。すべて1人で一貫制作。',
+      wPlay:'映像を再生する', wAll:'全6作品を一覧で見る',
+      n1l:'初稿納品まで', n1v:'7', n1u:'営業日', n1d:'絵コンテ確認後から起算。修正2回込みで10営業日。',
+      n2l:'15秒プラン（不課税）', n2v:'29,800', n2u:'円〜', n2d:'初回お試し30秒は49,800円〜。中国国内からの役務提供のため消費税不課税。',
+      n3l:'SNS媒体最適化', n3v:'9:16 / 16:9', n3u:'', n3d:'Instagram・TikTok・YouTube Shorts向け。日本語SRT・サムネ同梱。',
+      pKicker:'PRICING', pTitle:'明快な料金体系（消費税不課税）',
+      pNote:'※ 中国国内からの役務提供のため日本の消費税は不課税（消費税の加算なし）となり、適格請求書（インボイス）は発行できません。見積有効期限14日・着手50%／納品前50%。',
+      cTitle:'商品写真1枚から、\n始められます。',
+      cDesc:'用途・尺・ご予算が決まっていなくても構いません。商品URLか写真をお送りいただければ、24時間以内に方向性と概算をご返信します。',
+      fMail:'メールアドレス', fType:'ご相談内容', fNote:'商品URL・メモ（任意）', fBtn:'無料で相談を送る',
+      fOpt1:'初回お試し 30秒（49,800円〜）', fOpt2:'STANDARD 30秒（59,800円〜）', fOpt3:'LIGHT 15秒（29,800円〜）', fOpt4:'代理店・パートナー協業のご相談',
+      fOk:'送信しました。24時間以内にご返信いたします。', fErr:'送信に失敗しました。直接 jasper@zhangcreates.com までご連絡ください。'
+    },
+    en: {
+      navWorks:'Works', navNumbers:'Numbers', navPricing:'Pricing', navContact:'Contact',
+      ctaTop:'Inquire', scrollHint:'SCROLL TO EXPLORE',
+      h1a:'Product photos in.', h1b:'Cinema ads out.',
+      hDesc:'Short-form social ad films built from your existing product photos — combining generative AI, editorial pacing, natural Japanese SRT subtitles and thumbnails.',
+      cta1:'Get a free quote', cta2:'Watch works',
+      v1h:'Static photos\nnever stop the thumb.', v1p:'If light, texture and rhythm do not land in the first 1.5 seconds, the ad disappears.',
+      v2h:'Cinema craft,\nzero location shoot.', v2p:'Your product shape, color and logo stay untouched — only the atmosphere and world come alive.',
+      v3h:'Built for social ads\nfrom 15 seconds up.', v3p:'Concept, cut, Japanese subtitles and thumbnail — directed end-to-end by one studio.',
+      wPlay:'Play film', wAll:'View full showcase',
+      n1l:'First cut delivery', n1v:'7', n1u:'business days', n1d:'Counted from storyboard approval. 10 business days including 2 revision rounds.',
+      n2l:'15s Light plan (no JP tax)', n2v:'¥29,800', n2u:'+', n2d:'First-order 30s trial ¥49,800+. Overseas service from Shanghai — no JP consumption tax.',
+      n3l:'Every social ratio', n3v:'9:16 / 16:9', n3u:'', n3d:'Tailored for Instagram, TikTok & YouTube Shorts with SRT subtitles & thumbnail.',
+      pKicker:'PRICING', pTitle:'Transparent plans (no JP tax)',
+      pNote:'* Service provided from Shanghai, China — exempt from Japanese consumption tax (no qualified invoice). Quote valid 14 days; 50% upfront / 50% before final delivery.',
+      cTitle:'Start with a single\nproduct photo.',
+      cDesc:'No brief required. Send your product link or photo and receive a creative direction and estimate within 24 hours.',
+      fMail:'Email address', fType:'Project type', fNote:'Product URL or note (optional)', fBtn:'Send inquiry',
+      fOpt1:'First-order 30s Trial (¥49,800+)', fOpt2:'STANDARD 30s (¥59,800+)', fOpt3:'LIGHT 15s (¥29,800+)', fOpt4:'Agency / Partner Collaboration',
+      fOk:'Received. I will reply within 24 hours.', fErr:'Could not send. Please email jasper@zhangcreates.com directly.'
+    }
+  };
+
+  var PLANS = {
+    jpy: [
+      {id:'LIGHT', len:'15s', price:'¥29,800', unit:'〜（不課税）', tag:'', desc:{ja:'SNS広告テスト配信に', en:'Fast social ad test'}},
+      {id:'FIRST', len:'30s', price:'¥49,800', unit:'〜（不課税）', tag:'初回限定', desc:{ja:'初めての方向け30秒試作', en:'First-order 30s trial'}},
+      {id:'STANDARD', len:'30s', price:'¥59,800', unit:'〜（不課税）', tag:'推奨', hot:true, desc:{ja:'本命広告・訴求構成込み', en:'Flagship ad film'}},
+      {id:'PREMIUM', len:'30–60s', price:'¥98,000', unit:'〜（不課税）', tag:'', desc:{ja:'ブランド演出・高密度編集', en:'Brand showcase film'}}
+    ],
+    usd: [
+      {id:'LIGHT', len:'15s', price:'$220', unit:'+ (no JP tax)', tag:'', desc:{ja:'SNS広告テスト配信に', en:'Fast social ad test'}},
+      {id:'FIRST', len:'30s', price:'$360', unit:'+ (no JP tax)', tag:'FIRST', desc:{ja:'初めての方向け30秒試作', en:'First-order 30s trial'}},
+      {id:'STANDARD', len:'30s', price:'$420', unit:'+ (no JP tax)', tag:'POPULAR', hot:true, desc:{ja:'本命広告・訴求構成込み', en:'Flagship ad film'}},
+      {id:'PREMIUM', len:'30–60s', price:'$690', unit:'+ (no JP tax)', tag:'', desc:{ja:'ブランド演出・高密度編集', en:'Brand showcase film'}}
+    ]
+  };
+
+  var lang = (new URLSearchParams(location.search).get('lang') === 'en') ? 'en' : 'ja';
+  var cur = 'jpy';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var plainMode = reduced || new URLSearchParams(location.search).has('plain');
+
+  function qs(s){ return document.querySelector(s); }
+  function qsa(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  // Clock
+  function tickClock(){
+    var el = qs('#clock');
+    if(!el) return;
+    try{
+      el.textContent = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Tokyo', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false}).format(new Date()) + ' JST';
+    }catch(e){}
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  // Render Works scenes & Plans
+  function renderWorks(){
+    var host = qs('#worksScenes');
+    if(!host) return;
+    var t = I18N[lang];
+    host.innerHTML = WORKS.map(function(w, idx){
+      var alt = idx % 2 === 1 ? ' alt' : '';
+      return '<section class="sc sc-work' + alt + '" data-scene="w' + idx + '" data-chapter="works">' +
+        '<div class="wk-grid">' +
+          '<div class="wk-media" data-vid="' + w.id + '" role="button" tabindex="0" aria-label="' + w.title[lang] + '">' +
+            '<img src="' + w.img + '" alt="' + w.title[lang] + '" loading="' + (idx < 2 ? 'eager' : 'lazy') + '">' +
+            '<span class="wk-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
+            '<span class="wk-tc">' + w.no + ' / 06 · ' + w.ratio + ' · ' + w.dur + '</span>' +
+          '</div>' +
+          '<div class="wk-copy">' +
+            '<div class="wk-meta"><span class="wk-no">' + w.no + '</span><span>' + w.cat[lang] + '</span></div>' +
+            '<h2>' + w.title[lang] + '</h2>' +
+            '<p>' + w.desc[lang] + '</p>' +
+            '<div class="wk-acts">' +
+              '<button type="button" class="link-u" data-vid="' + w.id + '">' + t.wPlay + ' →</button>' +
+              '<a class="link-m" href="./showcase/">' + t.wAll + '</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+  }
+
+  function renderPlans(){
+    var host = qs('#planGrid');
+    if(!host) return;
+    host.innerHTML = PLANS[cur].map(function(p){
+      return '<div class="pl-col' + (p.hot ? ' hot' : '') + '">' +
+        '<div class="pl-top"><span class="pl-id">' + p.id + '</span>' + (p.tag ? '<span class="pl-tag">' + p.tag + '</span>' : '') + '</div>' +
+        '<div class="pl-len">' + p.len + '</div>' +
+        '<div class="pl-pr"><b>' + p.price + '</b><span>' + p.unit + '</span></div>' +
+        '<p class="pl-desc">' + p.desc[lang] + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dataset.lang = lang;
+    var t = I18N[lang];
+    qsa('[data-k]').forEach(function(el){
+      var k = el.getAttribute('data-k');
+      if(t[k] !== undefined){
+        if(t[k].indexOf('\n') !== -1){
+          el.innerHTML = t[k].replace(/\n/g, '<br>');
+        }else{
+          el.textContent = t[k];
+        }
+      }
+    });
+    qsa('.lang-btn').forEach(function(b){
+      var on = b.dataset.lang === lang;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderWorks();
+    renderPlans();
+    if(!plainMode) bindScenes();
+  }
+
+  // Video Modal
+  function openVid(id){
+    if(!/^\d{5,15}$/.test(String(id || ''))) return;
+    var m = qs('#vidModal'), f = qs('#vidFrame');
+    if(!m || !f) return;
+    f.innerHTML = '<iframe src="https://player.vimeo.com/video/' + id + '?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+  }
+  function closeVid(){
+    var m = qs('#vidModal'), f = qs('#vidFrame');
+    if(!m || !f) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    f.innerHTML = '';
+  }
+
+  document.addEventListener('click', function(e){
+    var v = e.target.closest('[data-vid]');
+    if(v){ e.preventDefault(); openVid(v.getAttribute('data-vid')); return; }
+    if(e.target.closest('#vidClose') || e.target === qs('#vidModal')){ closeVid(); return; }
+    var lb = e.target.closest('.lang-btn');
+    if(lb){ lang = lb.dataset.lang; applyLang(); return; }
+    var cb = e.target.closest('.cur-btn');
+    if(cb){
+      cur = cb.dataset.cur;
+      qsa('.cur-btn').forEach(function(b){ b.classList.toggle('on', b.dataset.cur === cur); });
+      renderPlans();
+      return;
+    }
+    var jump = e.target.closest('[data-jump]');
+    if(jump){
+      e.preventDefault();
+      var p = parseFloat(jump.getAttribute('data-jump'));
+      var maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({top: Math.round(p * maxY), behavior: reduced ? 'auto' : 'smooth'});
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeVid();
+  });
+
+  // Inquiry form (same Cloudflare Worker endpoint as production)
+  var form = qs('#leadForm');
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var btn = qs('#fSubmit'), msg = qs('#fMsg');
+      var email = (qs('#fEmail').value || '').trim();
+      if(!email || email.indexOf('@') < 1){ msg.textContent = I18N[lang].fErr; msg.className = 'f-msg err'; return; }
+      btn.disabled = true;
+      msg.textContent = '...'; msg.className = 'f-msg';
+      var ctrl = new AbortController();
+      var tm = setTimeout(function(){ ctrl.abort(); }, 12000);
+      fetch('https://aivista-lead.zhangcreates.workers.dev/', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+        body:JSON.stringify({
+          email: email,
+          need: qs('#fNeed').value,
+          note: (qs('#fNote').value || '').trim(),
+          lang: lang, page: 'home'
+        })
+      }).then(function(r){
+        clearTimeout(tm);
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        msg.textContent = I18N[lang].fOk; msg.className = 'f-msg ok';
+        form.reset();
+      }).catch(function(){
+        clearTimeout(tm);
+        msg.textContent = I18N[lang].fErr; msg.className = 'f-msg err';
+      }).finally(function(){ btn.disabled = false; });
+    });
+  }
+
+  // ── 3D SCROLL CHOREOGRAPHY (NOKTOA-inspired fixed stage + scroll timeline) ──
+  var scenes = [];
+  var targetP = 0, curP = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
+
+  function bindScenes(){
+    var defs = [
+      {sel:'[data-scene="hero"]',    s:0.00, e:0.11, ch:'top'},
+      {sel:'[data-scene="v1"]',      s:0.10, e:0.18, ch:'vision'},
+      {sel:'[data-scene="v2"]',      s:0.17, e:0.25, ch:'vision'},
+      {sel:'[data-scene="v3"]',      s:0.24, e:0.32, ch:'vision'},
+      {sel:'[data-scene="w0"]',      s:0.31, e:0.38, ch:'works'},
+      {sel:'[data-scene="w1"]',      s:0.37, e:0.44, ch:'works'},
+      {sel:'[data-scene="w2"]',      s:0.43, e:0.50, ch:'works'},
+      {sel:'[data-scene="w3"]',      s:0.49, e:0.56, ch:'works'},
+      {sel:'[data-scene="w4"]',      s:0.55, e:0.62, ch:'works'},
+      {sel:'[data-scene="w5"]',      s:0.61, e:0.68, ch:'works'},
+      {sel:'[data-scene="n1"]',      s:0.67, e:0.74, ch:'numbers'},
+      {sel:'[data-scene="n2"]',      s:0.73, e:0.80, ch:'numbers'},
+      {sel:'[data-scene="pricing"]', s:0.79, e:0.90, ch:'pricing'},
+      {sel:'[data-scene="contact"]', s:0.89, e:1.02, ch:'contact'}
+    ];
+    scenes = defs.map(function(d){ return {el: qs(d.sel), s:d.s, e:d.e, ch:d.ch}; }).filter(function(x){ return !!x.el; });
+  }
+
+  function updateScroll(){
+    var maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    targetP = Math.max(0, Math.min(1, (window.scrollY || 0) / maxY));
+  }
+  window.addEventListener('scroll', updateScroll, {passive:true});
+  window.addEventListener('mousemove', function(e){
+    tmx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+    tmy = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+  }, {passive:true});
+
+  // ── WebGL2 Volumetric Cinema Shader (#gl) ──
+  var gl, prog, uTime, uRes, uProg, uMouse;
+  function initGL(){
+    var canvas = qs('#gl');
+    if(!canvas) return false;
+    gl = canvas.getContext('webgl2', {alpha:false, antialias:false, powerPreference:'high-performance'}) ||
+         canvas.getContext('webgl', {alpha:false, antialias:false});
+    if(!gl) return false;
+
+    var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
+    var fs = [
+      'precision highp float;',
+      'uniform float uT; uniform vec2 uR; uniform float uP; uniform vec2 uM;',
+      'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}',
+      'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+      '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+      'float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.04;a*=0.5;}return v;}',
+      'void main(){',
+      '  vec2 uv = (gl_FragCoord.xy - 0.5*uR) / min(uR.x, uR.y);',
+      '  vec2 cam = uv - uM * 0.06;',
+      '  float z = uP * 5.0;',
+      '  float t = uT * 0.14;',
+      '  float n1 = fbm(cam * 1.9 + vec2(t, -z * 0.6));',
+      '  float n2 = fbm(cam * 3.4 - vec2(t * 0.7, z * 0.9) + n1 * 0.8);',
+      '  // Cinema aperture rings flying past camera on scroll',
+      '  float r = length(cam);',
+      '  float ring = smoothstep(0.018, 0.0, abs(fract(r * 1.8 - uP * 4.5) - 0.5)) * smoothstep(1.3, 0.15, r) * 0.16;',
+      '  // Deep obsidian -> midnight indigo -> subtle crimson cinema flare',
+      '  vec3 cVoid = vec3(0.012, 0.020, 0.036);',
+      '  vec3 cSea  = vec3(0.035, 0.085, 0.145);',
+      '  vec3 cWarm = vec3(0.56, 0.16, 0.12);',
+      '  vec3 col = mix(cVoid, cSea, smoothstep(0.18, 0.88, n1) * (0.65 + 0.35 * sin(uP * 6.283)));',
+      '  float flare = smoothstep(0.68, 0.0, length(cam - vec2(0.35 * cos(uP*4.2), 0.22 * sin(uP*3.1))));',
+      '  col += cWarm * flare * (0.16 + 0.12 * n2);',
+      '  col += vec3(0.85, 0.86, 0.90) * ring;',
+      '  // Fine cinema grain',
+      '  col += (hash(gl_FragCoord.xy + fract(uT)*100.0) - 0.5) * 0.022;',
+      '  // Vignette',
+      '  col *= smoothstep(1.65, 0.25, length(uv));',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'
+    ].join('\n');
+
+    function compile(type, src){
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      return sh;
+    }
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    uTime = gl.getUniformLocation(prog, 'uT');
+    uRes  = gl.getUniformLocation(prog, 'uR');
+    uProg = gl.getUniformLocation(prog, 'uP');
+    uMouse= gl.getUniformLocation(prog, 'uM');
+
+    function resizeGL(){
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resizeGL();
+    window.addEventListener('resize', resizeGL, {passive:true});
+    return true;
+  }
+
+  var t0 = performance.now();
+  function renderLoop(now){
+    curP += (targetP - curP) * 0.085;
+    mx += (tmx - mx) * 0.06;
+    my += (tmy - my) * 0.06;
+
+    // Progress bar
+    var pb = qs('#pbar');
+    if(pb) pb.style.transform = 'scaleX(' + curP.toFixed(4) + ')';
+
+    // Render WebGL2 atmosphere
+    if(gl){
+      gl.uniform1f(uTime, (now - t0) * 0.001);
+      gl.uniform2f(uRes, gl.canvas.width, gl.canvas.height);
+      gl.uniform1f(uProg, curP);
+      gl.uniform2f(uMouse, mx, my);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    // Choreograph scenes in 3D depth
+    var activeCh = 'top';
+    for(var i = 0; i < scenes.length; i++){
+      var sc = scenes[i];
+      var span = sc.e - sc.s;
+      var local = (curP - sc.s) / span; // 0..1 inside scene
+      var op = 0, ty = 0, tz = 0, scv = 1;
+      if(local > -0.15 && local < 1.15){
+        if(i === 0 && curP < sc.e){
+          op = local < 0.65 ? 1 : Math.max(0, 1 - (local - 0.65) / 0.35);
+          ty = -local * 38;
+          scv = 1 + local * 0.05;
+        }else if(i === scenes.length - 1 && curP > sc.s){
+          op = local < 0.3 ? Math.max(0, local / 0.3) : 1;
+          ty = (1 - Math.min(1, local / 0.3)) * 42;
+        }else{
+          // Smooth bell fade in (0..0.24), hold (0.24..0.76), fade out (0.76..1.0)
+          if(local < 0.24) op = Math.max(0, local / 0.24);
+          else if(local > 0.76) op = Math.max(0, (1 - local) / 0.24);
+          else op = 1;
+          ty = (0.5 - local) * 56;
+          scv = 0.94 + op * 0.06;
+        }
+      }
+      if(op > 0.45) activeCh = sc.ch;
+      sc.el.style.opacity = op.toFixed(3);
+      sc.el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
+      sc.el.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
+      var px = -mx * 10, py = -my * 8;
+      sc.el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + (ty + py).toFixed(1) + 'px,0) scale(' + scv.toFixed(4) + ')';
+    }
+
+    // Highlight right rail + header nav
+    qsa('[data-ch]').forEach(function(el){
+      el.classList.toggle('on', el.getAttribute('data-ch') === activeCh);
+    });
+    var scHint = qs('#scrollHint');
+    if(scHint) scHint.style.opacity = curP > 0.03 ? '0' : '1';
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  applyLang();
+  if(plainMode){
+    document.documentElement.classList.add('plain');
+  }else{
+    initGL();
+    bindScenes();
+    updateScroll();
+    // Snap initial scene immediately
+    curP = targetP;
+    requestAnimationFrame(renderLoop);
+  }
+})();
