@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-108';
+var VER = '20261227-110';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -995,7 +995,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-108) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-110) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1036,6 +1036,35 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
 .topbar{background:rgba(247,247,245,.88)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--border)!important}
 .fab{background:#06070A;color:#F5F4F0;border:1px solid rgba(245,244,240,.18)}
 .fab:hover{background:#D63D2E;border-color:#D63D2E}
+
+/* 12/27 重启战报卡 & 旧投客归档 */
+.rb-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.rb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rb-title{font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.rb-pill{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:rgba(214,61,46,.1);color:var(--accent)}
+.rb-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rb-btn{padding:5px 11px;border-radius:6px;border:1px solid var(--border-strong);background:var(--card);color:var(--text-2);font-size:11.5px;font-weight:600}
+.rb-btn:hover{border-color:var(--text);color:var(--text)}
+.rb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:720px){.rb-grid{grid-template-columns:repeat(2,1fr)}}
+.rb-k{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:10px 12px}
+.rb-k b{display:block;font-size:20px;font-weight:700;color:var(--text);line-height:1.2}
+.rb-k span{display:block;font-size:11px;color:var(--text-3);margin-top:3px}
+.lg-sec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:14px}
+.lg-sec h3{font-size:13.5px;font-weight:700;margin:0 0 10px;color:var(--text)}
+.lg-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.lg-tbl th,.lg-tbl td{padding:8px 10px;border-bottom:1px solid var(--border2);text-align:left;vertical-align:top}
+.lg-tbl th{font-size:11px;color:var(--text-3);font-weight:600;background:var(--bg)}
+
+
+.no-filters{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.no-filters select,.no-filters input{height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px}
+.no-badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.no-b-tob{background:#eff6ff;color:#1d4ed8}.no-b-toc{background:#fef3c7;color:#b45309}
+.no-b-human{background:#ecfdf5;color:#047857}.no-b-auto{background:#f3f4f6;color:#4b5563}.no-b-wait{background:#fef2f2;color:#b91c1c}
+.no-b-ammo{background:#f5f3ff;color:#6d28d9}
+.no-sel{height:26px;font-size:11px;border:1px solid var(--border);border-radius:5px;background:var(--bg);padding:0 4px}
+
 </style>
 </head>
 <body>
@@ -1084,6 +1113,8 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       <div role="button" tabindex="0" aria-label="工作台首页" class="sb-item on" data-page="home" onclick="goPage('home')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="sb-txt">工作台首页</span></div>
       <div role="button" tabindex="0" aria-label="获客线索" class="sb-item" data-page="leads" onclick="goPage('leads')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span class="sb-txt">获客线索</span><span class="sb-badge" id="sbLeadBadge" style="display:none">0</span></div>
       <div role="button" tabindex="0" aria-label="代理渠道" class="sb-item" data-page="agents" onclick="goPage('agents')"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.6"/><circle cx="4.8" cy="18" r="2.6"/><circle cx="19.2" cy="18" r="2.6"/><path d="M12 8.1v3.4M9.9 13.4L6.4 15.9M14.1 13.4l3.5 2.5"/></svg><span class="sb-txt">代理渠道</span><span class="sb-badge" id="sbAgentBadge" style="display:none">0</span></div>
+      <div role="button" tabindex="0" aria-label="新获客看板" class="sb-item" data-page="newops" onclick="goPage('newops')"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span class="sb-txt">新获客看板</span></div>
+      <div role="button" tabindex="0" aria-label="旧投客归档" class="sb-item" data-page="legacy" onclick="goPage('legacy')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span class="sb-txt">旧投客归档</span></div>
       <div role="button" tabindex="0" aria-label="客户管理" class="sb-item" data-page="clients" onclick="goPage('clients')"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="sb-txt">客户管理</span></div>
       <div role="button" tabindex="0" aria-label="分包商" class="sb-item" data-page="vendors" onclick="goPage('vendors')"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="sb-txt">分包商</span></div>
       <div role="button" tabindex="0" aria-label="作品与报价" class="sb-item" data-page="portfolio" onclick="goPage('portfolio')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="sb-txt">作品与报价</span></div>
@@ -1144,6 +1175,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       </div>
       <div class="banner-tag" id="bnrTag" style="background:var(--blue-50);color:var(--blue);border:1px solid var(--blue-100);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:650"></div>
     </div>
+    <div id="rebootCard" class="rb-card"></div>
     <div class="stat-grid" id="homeKpi"></div>
     <div class="panel" id="todoPanel" style="margin:0 0 18px">
       <div class="panel-hd">
@@ -1539,6 +1571,41 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
     <div id="notifList"></div>
   </div>
 
+  <!-- SUB: 12/27 新获客看板 -->
+  <div class="pg" id="pg-newops">
+    <div class="page-hdr">
+      <div>
+        <div class="page-hdr-title">12/27 新获客主看板（To B 代理表单 + To C 众筹/独立站）</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px">与旧池完全隔离：统一跟踪渠道、表单/IG入口、单品切入点、回复类型、复工日与破冰弹药状态。</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="rb-btn" onclick="openNewOpsModal()" style="background:#06070A;color:#F5F4F0;border-color:#06070A">+ 录入新客 / 代理</button>
+        <button type="button" class="rb-btn" onclick="goPage('legacy')">查看旧投客归档</button>
+      </div>
+    </div>
+    <div id="newOpsKpi" class="rb-grid" style="margin-bottom:14px"></div>
+    <div class="no-filters" id="newOpsFilters">
+      <select id="noFTrack" onchange="renderNewOps()"><option value="">全部线别</option><option value="ToB">To B 代理商</option><option value="ToC">To C 中小D2C</option></select>
+      <select id="noFReply" onchange="renderNewOps()"><option value="">全部回复类型</option><option value="人工回复">人工回复</option><option value="休假自动回复">休假自动回复</option><option value="待回音">待回音</option></select>
+      <select id="noFAmmo" onchange="renderNewOps()"><option value="">全部破冰弹药</option><option value="无">无弹药</option><option value="已出分镜">已出分镜</option><option value="已出预览">已出预览</option></select>
+      <select id="noFDue" onchange="renderNewOps()"><option value="">全部复工/跟进日</option><option value="due">今日及已超期</option><option value="has">已设复工/跟进日</option></select>
+      <input id="noFQ" type="search" placeholder="搜名称 / 渠道 / 切入点 / 回执..." oninput="renderNewOps()" style="flex:1;min-width:160px">
+    </div>
+    <div class="lg-sec" style="overflow-x:auto"><div id="newOpsTable"></div></div>
+  </div>
+
+  <!-- SUB: 旧投客归档 -->
+  <div class="pg" id="pg-legacy">
+    <div class="page-hdr">
+      <div>
+        <div class="page-hdr-title">旧投客归档（12/27 重启前）</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px">历史 Meta / 旧批次投客已独立归档，仅保留已投统计与有效回复记录，主工作区聚焦新打法。</div>
+      </div>
+      <button type="button" class="btn-sm" onclick="goPage('home')" style="padding:7px 14px;border-radius:6px;border:1px solid var(--border-strong);background:var(--card);font-size:12px;font-weight:600">返回首页</button>
+    </div>
+    <div id="legacyBody"></div>
+  </div>
+
     </main>
   </div>
 
@@ -1914,7 +1981,7 @@ function defaultData(){return {
     jiashuo:{name:'张佳硕',enName:'Jasper Zhang',nick:'佳硕',role:'创始人 · CEO',bio:'Connecting AI creativity with global business.',av:'硕',isOwner:true,color:'#1a1f2e',pwdHash:'pbkdf2$150000$UTKSojiMjpHw2lNcCeZnIw==$MV3FsjMWANUYuiYAXJVye7ZcWZQjRM+L/W6YaBQF/YY=',pwdAt:0},
     lingling:{name:'张灵灵',enName:'Lingling Zhang',nick:'灵灵',role:'联合创始人',bio:'专注交付与品质。',av:'灵',color:'#1a1f2e',pwdHash:'pbkdf2$150000$83CoR5l1Ad8/Njt7LoKaWg==$2cUPcP5WndRhvGQ+ECppVSSnSd3GuVIwh7u+ivXjb1s=',pwdAt:0}
   },
-  stage:1,clients:[],leads:[],webLeads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),
+  stage:1,clients:[],leads:[],webLeads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),newOps:[],
   roadmap:defaultRoadmap(),meetings:[],tasks:[],assignedTasks:[],memos:{},publicAccounts:defaultPubAccounts(),customModules:[],
   activities:[],gameAccounts:[],incomeRecords:[],notifications:[],tokens:[],
   settings:{goalMargin:25,goalRounds:2,goalRepurchase:3}
@@ -1930,7 +1997,7 @@ function getLocal(){try{
     if(!u.pwd&&!u.pwdHash){u.pwdHash=v.pwdHash;u.pwdAt=0;dirty=true;}});
   Object.keys(d.users||{}).forEach(k=>{const u=d.users[k];if(u&&u.pwdHash&&u.pwd){delete u.pwd;dirty=true;}});
   if(d.stage===undefined){d.stage=1;dirty=true;}
-  ['clients','leads','webLeads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
+  ['clients','leads','webLeads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens','newOps'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
   /* 代理渠道种子：首次升级补入已核实的 6 家入口，之后以用户删改后的为准 */
   if(!d._agentSeed){if(!Array.isArray(d.agents)||!d.agents.length)d.agents=seedAgents();d._agentSeed=true;dirty=true;}
   /* 代理渠道口径迁移（077）：状态「洽谈中/面谈中」统一成「面談中」，与下拉选项一致 */
@@ -2031,7 +2098,7 @@ async function ghPut(value,sha){
    解决旧版「谁后写谁覆盖」导致的互相覆盖、改稿丢失问题
    ══════════════════════════════════════════════════════════════ */
 const BASE_KEY='av_base';
-const SYNC_COLLECTIONS=['clients','leads','vendors','samples','quotes','checklist','roadmap','meetings','tasks','assignedTasks','gameAccounts','incomeRecords','publicAccounts','customModules','notifications','activities','tokens'];
+const SYNC_COLLECTIONS=['clients','leads','vendors','samples','quotes','checklist','roadmap','meetings','tasks','assignedTasks','gameAccounts','incomeRecords','publicAccounts','customModules','notifications','activities','tokens','newOps'];
 function clone(o){try{return o==null?null:JSON.parse(JSON.stringify(o));}catch(e){return null;}}
 /* 只要成员已有密码哈希，就绝不保留明文 pwd（旧设备合并/推送时兜底清理） */
 function scrubPwd(d){
@@ -2357,7 +2424,7 @@ let curPage='home';
 function toggleFab(force){const m=$('fabMenu'),o=$('fabOverlay');const show=force===undefined?!m.classList.contains('show'):force;
   if(show){const items=FAB_MENU[curPage]||[];if(!items.length){toast('当前页面无添加项');return;}m.innerHTML=items.map(i=>'<div class="fab-item" onclick="'+i[2]+'()"><span class="fi">'+i[0]+'</span>'+i[1]+'</div>').join('');m.classList.add('show');o.classList.add('show');}
   else{m.classList.remove('show');o.classList.remove('show');}}
-const SUB_PAGES=['profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','gameacc','notifications','leads','agents','docs','calc'];
+const SUB_PAGES=['profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','gameacc','notifications','leads','agents','docs','calc','legacy','newops'];
 function goPage(p){
   if((p==='gameacc')&&CU!==OWNER){toast('无权访问');return;}
   curPage=p;
@@ -2375,7 +2442,7 @@ function goPage(p){
   toggleFab(false);toggleMobileNav(false);window.scrollTo(0,0);renderPage(p);setTimeout(labelizeTables,60);
 }
 const PAGE_TITLES={home:'工作台首页',clients:'客户 · 订单',vendors:'分包商',portfolio:'作品 · 报价',compliance:'合规风控',
-  tasks:'任务中心',leads:'获客线索',agents:'代理渠道',meetings:'会议记录',notifications:'消息通知',publicAccounts:'公用账号',memo:'我的备忘录',
+  tasks:'任务中心',leads:'获客线索',agents:'代理渠道',meetings:'会议记录',notifications:'消息通知',legacy:'旧投客归档',newops:'12/27 新获客看板',publicAccounts:'公用账号',memo:'我的备忘录',
   roadmap:'创业路线',team:'团队介绍',profile:'个人设置',profileEdit:'编辑资料',gameacc:'游戏账号',docs:'文书模板中心',calc:'报价计算器'};
 
 /* ═══ LOGIN / PERM ═══ */
@@ -2661,11 +2728,11 @@ function initApp(){
 }
 function soupOfDay(){const a=['你卖的不是「生成视频」，而是策略、合规与稳定交付 —— 工具会被替代，流程与客户信任不会。','按「成片 + 包月」报价，不按小时、不按生成次数。预付 30–50%，绝不垫资。','免费改稿控制在 2 轮以内，超出按轮另收费 —— 改稿是毛利最大的敌人。','低价没有护城河。打包服务 + 垂直场景才能守住毛利。','拿到 10 单真实数据前，不注册公司、不租办公室、不招全职。','每一单都记录：报价、分包成本、改稿轮数、回款时间、客户反馈。数据说了算。'];const d=new Date();return a[Math.floor(d.getTime()/86400000)%a.length];}
 /* ═══ RENDER CORE ═══ */
-function renderAll(){['home','clients','agents','leads','vendors','portfolio','compliance','profile','profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','notifications','docs','calc'].forEach(p=>renderPage(p));if(CU===OWNER)renderPage('gameacc');updateBadges();}
+function renderAll(){['home','clients','agents','leads','vendors','portfolio','compliance','profile','profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','notifications','docs','calc','legacy','newops'].forEach(p=>renderPage(p));if(CU===OWNER)renderPage('gameacc');updateBadges();}
 function renderPage(p){
   const fn={home:renderHome,clients:renderClients,agents:renderAgents,leads:renderLeads,vendors:renderVendors,portfolio:renderPortfolio,compliance:renderCompliance,
     profile:renderProfileDynamic,profileEdit:renderProfileEdit,meetings:renderMeetings,roadmap:renderRoadmap,
-    tasks:renderTasks,publicAccounts:renderPubAcc,memo:renderMemo,team:renderTeam,gameacc:renderGameAcc,notifications:renderNotifications,docs:renderDocTemplates,calc:renderCalc}[p];
+    tasks:renderTasks,publicAccounts:renderPubAcc,memo:renderMemo,team:renderTeam,gameacc:renderGameAcc,notifications:renderNotifications,docs:renderDocTemplates,calc:renderCalc,legacy:renderLegacy,newops:renderNewOps}[p];
   if(fn)fn();
 }
 function calcMetrics(){const s=getLocal(),cs=s.clients;const reached=cs.length;const replied=cs.filter(c=>['已回复','试单','付费','复购'].includes(c.status)).length;const paid=cs.filter(c=>['付费','复购'].includes(c.status)).length;
@@ -2957,7 +3024,234 @@ function labelizeTables(){
 }
 window.addEventListener('resize',function(){clearTimeout(window._lzT);window._lzT=setTimeout(labelizeTables,300);});
 
+
+// ── 12/27 重启新打法统计 & 旧投客归档 ──
+const REBOOT_CUTOFF = '2026-12-27';
+function isNewClient(c){
+  const dt = String(c.createdAt || c.lastTouch || '');
+  const src = String(c.source || '');
+  if(dt >= REBOOT_CUTOFF) return true;
+  if(/Makuake|CAMPFIRE|BASE|Shopify|新打法|众筹|独立站|IG DM/i.test(src)) return true;
+  return false;
+}
+function isNewAgent(a){
+  const dt = String(a.updatedAt || a.createdAt || '');
+  const note = String(a.note || '');
+  return dt >= REBOOT_CUTOFF || note.indexOf('2026-12-27') !== -1;
+}
+function renderRebootCard(){
+  const box = $('rebootCard'); if(!box) return;
+  const s = getLocal(), cs = s.clients || [], ags = s.agents || [];
+  const newCs = cs.filter(isNewClient);
+  const newReplied = newCs.filter(c=>['已回复','试单','付费','复购'].includes(c.status)).length;
+  const newAgs = ags.filter(isNewAgent);
+  const hotAgs = ags.filter(a=>a.status === '面談中');
+  const legacyCs = cs.filter(c=>!isNewClient(c));
+  const legacySent = legacyCs.filter(c=>c.status !== '待首触').length;
+  box.innerHTML =
+    '<div class="rb-top">' +
+      '<div class="rb-title"><span class="rb-pill">12/27 新打法</span><span>重启后实时战报（旧池 ' + legacyCs.length + ' 家已单独归档）</span></div>' +
+      '<div class="rb-acts">' +
+        '<button type="button" class="rb-btn" style="background:#06070A;color:#F5F4F0;border-color:#06070A" onclick="goPage(\'newops\')">新获客看板（' + getNewOpsList().length + '）</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'agents\')">代理渠道（热 ' + hotAgs.length + '）</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'clients\')">客户管理</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'legacy\')">旧投客归档（已投 ' + legacySent + '）</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rb-grid">' +
+      '<div class="rb-k"><b>' + newCs.length + '</b><span>12/27+ 新渠道终端客户</span></div>' +
+      '<div class="rb-k"><b>' + newAgs.length + '</b><span>12/27+ 新投/更新代理商</span></div>' +
+      '<div class="rb-k"><b>' + hotAgs.length + '</b><span>活跃面谈中代理</span></div>' +
+      '<div class="rb-k"><b>' + newReplied + '</b><span>新打法终端已回复</span></div>' +
+    '</div>';
+}
+
+// ── 12/27 新获客主看板（字段对齐全团队需求） ──
+function getNewOpsList(){
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  return s.newOps;
+}
+function updateNewOpsField(id, field, val){
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  const item = s.newOps.find(x=>x.id===id);
+  if(!item) return;
+  item[field] = val;
+  item.updatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
+  setLocal(s);
+  pushLater();
+  renderNewOps();
+  try{renderRebootCard();}catch(e){}
+}
+function openNewOpsModal(editId){
+  const s = getLocal(), list = Array.isArray(s.newOps)?s.newOps:[];
+  const cur = editId ? list.find(x=>x.id===editId) : null;
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const html =
+    '<div style="display:grid;gap:10px">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">客户 / 代理商名称 *</div><input id="noName" class="finp" style="margin:0" value="' + e(cur&&cur.name) + '"></label>' +
+        '<label><div class="flabel">线别</div><select id="noTrack" class="finp" style="margin:0"><option value="ToB"' + (cur&&cur.track==='ToB'?' selected':'') + '>To B 代理商</option><option value="ToC"' + (cur&&cur.track==='ToC'?' selected':'') + '>To C 中小D2C</option></select></label>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">来源渠道</div><input id="noChannel" class="finp" style="margin:0" placeholder="Makuake / BASE / Shopify / SNS代运营" value="' + e(cur&&cur.channel) + '"></label>' +
+        '<label><div class="flabel">官网表单 / IG 入口 URL</div><input id="noEntry" class="finp" style="margin:0" placeholder="https://..." value="' + e(cur&&cur.entryUrl) + '"></label>' +
+      '</div>' +
+      '<label><div class="flabel">单品切入点 / 提案方向</div><input id="noHook" class="finp" style="margin:0" placeholder="例：户外钛杯微距15秒广告 / 白标SNS产能合作" value="' + e(cur&&cur.hook) + '"></label>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">投递状态</div><select id="noSubmit" class="finp" style="margin:0"><option value="待投递">待投递</option><option value="已投表单">已投表单</option><option value="已发IG/邮件">已发IG/邮件</option><option value="跳过">跳过</option></select></label>' +
+        '<label><div class="flabel">回复类型</div><select id="noReply" class="finp" style="margin:0"><option value="待回音">待回音</option><option value="人工回复">人工回复</option><option value="休假自动回复">休假自动回复</option></select></label>' +
+        '<label><div class="flabel">复工日 / 下次跟进日</div><input id="noDue" type="date" class="finp" style="margin:0" value="' + e(cur&&cur.returnDate) + '"></label>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">破冰弹药状态</div><select id="noAmmo" class="finp" style="margin:0"><option value="无">无</option><option value="已出分镜">已出分镜</option><option value="已出预览">已出预览</option></select></label>' +
+        '<label><div class="flabel">弹药文件链接 / 路径</div><input id="noAmmoUrl" class="finp" style="margin:0" placeholder="链接或共享路径" value="' + e(cur&&cur.ammoUrl) + '"></label>' +
+      '</div>' +
+      '<label><div class="flabel">投递回执 / 进展笔记</div><textarea id="noReceipt" class="finp" rows="3" style="margin:0;height:auto">' + e(cur&&cur.receipt) + '</textarea></label>' +
+      '<button type="button" class="lbtn" onclick="saveNewOpsItem(\'' + e(editId||'') + '\')">保存记录</button>' +
+    '</div>';
+  openSheet(editId ? '编辑新获客记录' : '录入新获客 / 代理投递', html);
+  if(cur){
+    if($('noSubmit')) $('noSubmit').value = cur.submitStatus || '待投递';
+    if($('noReply')) $('noReply').value = cur.replyType || '待回音';
+    if($('noAmmo')) $('noAmmo').value = cur.ammoStatus || '无';
+  }
+}
+function saveNewOpsItem(editId){
+  const name = ($('noName') && $('noName').value || '').trim();
+  if(!name){ toast('请填写名称'); return; }
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  const now = new Date().toISOString().slice(0,16).replace('T',' ');
+  const rec = {
+    id: editId || ('no-' + Date.now()),
+    name: name,
+    track: $('noTrack').value,
+    channel: ($('noChannel').value || '').trim(),
+    entryUrl: ($('noEntry').value || '').trim(),
+    hook: ($('noHook').value || '').trim(),
+    submitStatus: $('noSubmit').value,
+    replyType: $('noReply').value,
+    returnDate: ($('noDue').value || '').trim(),
+    ammoStatus: $('noAmmo').value,
+    ammoUrl: ($('noAmmoUrl').value || '').trim(),
+    receipt: ($('noReceipt').value || '').trim(),
+    updatedAt: now
+  };
+  if(editId){
+    const idx = s.newOps.findIndex(x=>x.id===editId);
+    if(idx !== -1){ rec.createdAt = s.newOps[idx].createdAt || now; s.newOps[idx] = rec; }
+    else { rec.createdAt = now; s.newOps.unshift(rec); }
+  }else{
+    rec.createdAt = now;
+    s.newOps.unshift(rec);
+  }
+  setLocal(s);
+  pushLater();
+  closeModal();
+  renderNewOps();
+  try{renderRebootCard();}catch(e){}
+  toast('已保存：' + name);
+}
+function renderNewOps(){
+  const list = getNewOpsList();
+  const today = new Date().toISOString().slice(0,10);
+  const fT = $('noFTrack') ? $('noFTrack').value : '';
+  const fR = $('noFReply') ? $('noFReply').value : '';
+  const fA = $('noFAmmo') ? $('noFAmmo').value : '';
+  const fD = $('noFDue') ? $('noFDue').value : '';
+  const fQ = ($('noFQ') ? $('noFQ').value : '').trim().toLowerCase();
+
+  const kpi = $('newOpsKpi');
+  if(kpi){
+    const sent = list.filter(x=>x.submitStatus==='已投表单'||x.submitStatus==='已发IG/邮件').length;
+    const human = list.filter(x=>x.replyType==='人工回复').length;
+    const autoR = list.filter(x=>x.replyType==='休假自动回复').length;
+    const ammo = list.filter(x=>x.ammoStatus==='已出分镜'||x.ammoStatus==='已出预览').length;
+    kpi.innerHTML =
+      '<div class="rb-k"><b>' + list.length + '</b><span>新打法总记录（已投 ' + sent + '）</span></div>' +
+      '<div class="rb-k"><b style="color:#047857">' + human + '</b><span>人工回复</span></div>' +
+      '<div class="rb-k"><b>' + autoR + '</b><span>休假自动回复</span></div>' +
+      '<div class="rb-k"><b style="color:#6d28d9">' + ammo + '</b><span>已备破冰弹药</span></div>';
+  }
+
+  const filtered = list.filter(x=>{
+    if(fT && x.track !== fT) return false;
+    if(fR && (x.replyType || '待回音') !== fR) return false;
+    if(fA && (x.ammoStatus || '无') !== fA) return false;
+    if(fD === 'due' && !(x.returnDate && x.returnDate <= today)) return false;
+    if(fD === 'has' && !x.returnDate) return false;
+    if(fQ){
+      const blob = [x.name,x.channel,x.hook,x.receipt,x.submitStatus].join(' ').toLowerCase();
+      if(blob.indexOf(fQ) === -1) return false;
+    }
+    return true;
+  });
+
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const host = $('newOpsTable');
+  if(!host) return;
+  if(!filtered.length){
+    host.innerHTML = '<div style="padding:28px 12px;text-align:center;color:var(--text-3);font-size:13px">暂无符合条件的新打法记录，点击右上角「+ 录入新客 / 代理」即可开始统计。</div>';
+    return;
+  }
+  const rows = filtered.map(x=>{
+    const tb = x.track === 'ToB' ? '<span class="no-badge no-b-tob">To B</span>' : '<span class="no-badge no-b-toc">To C</span>';
+    const entry = x.entryUrl && safeUrl(x.entryUrl) ? '<a href="' + safeUrl(x.entryUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">打开入口</a>' : '<span style="color:var(--text-3)">-</span>';
+    const ammoLink = x.ammoUrl && safeUrl(x.ammoUrl) ? ' · <a href="' + safeUrl(x.ammoUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#6d28d9;text-decoration:underline">文件</a>' : (x.ammoUrl ? ' · <span style="font-size:11px;color:var(--text-3)">' + e(x.ammoUrl.slice(0,24)) + '</span>' : '');
+    return '<tr>' +
+      '<td>' + tb + ' <b>' + e(x.name) + '</b><div style="font-size:11px;color:var(--text-3);margin-top:2px">' + e(x.channel||'-') + ' · ' + entry + '</div></td>' +
+      '<td><div>' + e(x.hook||'-') + '</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">' + e(x.submitStatus||'') + (x.receipt ? '：' + e(x.receipt.slice(0,60)) : '') + '</div></td>' +
+      '<td><select class="no-sel" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'replyType\',this.value)">' +
+        ['待回音','人工回复','休假自动回复'].map(v=>'<option value="'+v+'"'+((x.replyType||'待回音')===v?' selected':'')+'>'+v+'</option>').join('') +
+      '</select></td>' +
+      '<td><input type="date" class="no-sel" value="' + e(x.returnDate||'') + '" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'returnDate\',this.value)"></td>' +
+      '<td><select class="no-sel" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'ammoStatus\',this.value)">' +
+        ['无','已出分镜','已出预览'].map(v=>'<option value="'+v+'"'+((x.ammoStatus||'无')===v?' selected':'')+'>'+v+'</option>').join('') +
+      '</select>' + ammoLink + '</td>' +
+      '<td><button type="button" class="rb-btn" onclick="openNewOpsModal(\'' + e(x.id) + '\')">编辑</button></td>' +
+    '</tr>';
+  }).join('');
+  host.innerHTML = '<table class="lg-tbl"><thead><tr><th>名称 / 渠道 / 入口</th><th>切入点 / 投递回执</th><th>回复类型</th><th>复工 / 跟进日</th><th>破冰弹药</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function renderLegacy(){
+  const host = $('legacyBody'); if(!host) return;
+  const s = getLocal(), cs = s.clients || [], ags = s.agents || [];
+  const legacyCs = cs.filter(c=>!isNewClient(c));
+  const sentCs = legacyCs.filter(c=>c.status !== '待首触');
+  const repliedCs = legacyCs.filter(c=>['已回复','试单','付费','复购'].includes(c.status) || (c.devStage && c.devStage !== '初步接触'));
+  const oldAppliedAgs = ags.filter(a=>a.status === '已応募' && !isNewAgent(a));
+  const hotAgs = ags.filter(a=>a.status === '面談中');
+
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const repRows = repliedCs.map(c=>
+    '<tr><td><b>' + e(c.name) + '</b></td><td>' + e(c.status) + ' / ' + e(c.devStage||'') + '</td><td>' + e(c.lastTouch||c.createdAt||'-') + '</td><td>' + e((c.note||'').slice(0,120)) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" style="color:var(--text-3)">历史终端客户暂无有效人工回复</td></tr>';
+
+  const hotRows = hotAgs.map(a=>
+    '<tr><td><b>' + e(a.name) + '</b></td><td>' + e(a.type||'-') + '</td><td>' + e(a.updatedAt||'-') + '</td><td>' + e((a.note||'').slice(0,140)) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" style="color:var(--text-3)">暂无面谈中代理</td></tr>';
+
+  const sentRows = sentCs.slice(0, 80).map(c=>
+    '<tr><td>' + e(c.name) + '</td><td>' + e(c.status) + '</td><td>' + ((c.touches||[]).length) + ' 封</td><td>' + e(c.lastTouch||c.createdAt||'-') + '</td></tr>'
+  ).join('');
+
+  host.innerHTML =
+    '<div class="rb-grid">' +
+      '<div class="rb-k"><b>' + sentCs.length + '</b><span>历史已投终端客户（旧方式）</span></div>' +
+      '<div class="rb-k"><b>' + repliedCs.length + '</b><span>历史终端回复 / 阶段推进</span></div>' +
+      '<div class="rb-k"><b>' + oldAppliedAgs.length + '</b><span>历史已投代理渠道</span></div>' +
+      '<div class="rb-k"><b>' + hotAgs.length + '</b><span>留存热代理（面谈中）</span></div>' +
+    '</div>' +
+    '<div class="lg-sec"><h3>1. 留存热代理（面谈中 · 继续主线推进）</h3><table class="lg-tbl"><thead><tr><th>代理商</th><th>类型</th><th>最近更新</th><th>进展摘要</th></tr></thead><tbody>' + hotRows + '</tbody></table></div>' +
+    '<div class="lg-sec"><h3>2. 历史终端有回复 / 阶段变动记录</h3><table class="lg-tbl"><thead><tr><th>客户名</th><th>状态</th><th>时间</th><th>备注</th></tr></thead><tbody>' + repRows + '</tbody></table></div>' +
+    '<div class="lg-sec"><details><summary style="cursor:pointer;font-size:13px;font-weight:700">3. 历史已投终端客户清单（共 ' + sentCs.length + ' 家，展开查看前 80 条）</summary><div style="margin-top:10px;overflow-x:auto"><table class="lg-tbl"><thead><tr><th>客户名</th><th>状态</th><th>触达</th><th>最后触达</th></tr></thead><tbody>' + sentRows + '</tbody></table></div></details></div>';
+}
+
 function renderHome(){
+  try{renderRebootCard();}catch(e){}
   const s=getLocal(),m=calcMetrics();
   $('homeStage').innerHTML='<div class="stage-track">'+
     [1,2,3,4].map(i=>'<div class="stage-step '+(s.stage===i?'cur':(s.stage>i?'done':''))+'" onclick="setStage('+i+')"><span class="stage-num">阶段 '+i+'</span>'+['验证期','公司化','自建产能','日本法人化'][i-1]+'</div>').join('')+
