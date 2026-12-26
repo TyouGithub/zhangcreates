@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261225-104';
+var VER = '20261226-105';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1434,22 +1434,6 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
         <button class="mini-btn" onclick="syncNow()">立即同步</button>
       </div>
     </div>
-    <div class="card" id="tokenAdminCard" style="padding:16px;margin-top:12px;display:none">
-      <div class="team-sec" style="margin-top:0">令牌管理 <span class="badge gold" style="font-size:9px">仅 CEO</span></div>
-      <div style="font-size:11.5px;color:var(--text-3);line-height:1.75;margin-bottom:10px">
-        作废后，那台设备<b>只能查看、不能写入</b>；要让令牌彻底失效，还得去 GitHub 把它删掉（记录里的「GitHub 管理」直达）。台账只存令牌的 SHA-256 与后 6 位，不存明文。
-      </div>
-      <div id="tokenAdminList"></div>
-      <div class="fgrid" style="margin-top:12px">
-        <div class="frow"><label>登记令牌（粘贴发给成员的令牌）</label><input id="tk-reg" type="password" autocomplete="off" placeholder="github_pat_..."/></div>
-        <div class="frow"><label>归属成员</label><select id="tk-owner"></select></div>
-      </div>
-      <div class="frow"><label>备注（设备名，可空）</label><input id="tk-label" placeholder="例如：苏巧的 MacBook"/></div>
-      <div class="row-actions" style="gap:8px">
-        <button class="btn btn-o" style="width:auto;margin:0;padding:10px 18px" onclick="registerTokenFromUI()">登记令牌</button>
-        <a class="mini-btn" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">GitHub 管理 ↗</a>
-      </div>
-    </div>
   </div>
 
   <!-- SUB: 会议 -->
@@ -1599,12 +1583,11 @@ function openTokenDialog(){
    (has?'<button type="button" class="mini-btn" onclick="copyRestoreLink()">复制恢复链接</button>':'')+
    '</div>'+
    '<div style="font-size:11.5px;color:var(--text-3);line-height:1.8;background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0 14px">'+
-   '<b>成员拿到令牌后</b>：粘贴到上面 → 点「保存并同步」→ 系统按令牌自动认出是谁，直接进工作台，<b>不用再输密码</b>。<br>'+
-   '<b>CEO 发令牌</b>：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token<br>'+
-   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b>（云端同步客户/订单要用它；作品集只做核对，不用勾别的仓库）<br>'+
+   '<b>只需要配一次</b>（长期有效，不用再管）：<br>'+
+   '1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token<br>'+
+   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b><br>'+
    '3. Permissions → Repository permissions → <b>Contents: Read and write</b><br>'+
-   '4. Expiration 选 <b>No expiration</b>（长期有效），生成后复制<br>'+
-   '5. 回到「个人资料 → 令牌管理」登记归属，之后可随时作废。</div>'+
+   '4. Expiration 选 <b>No expiration</b>，生成后复制粘到上面 → 点「保存并同步」'+'</div>'+
    '<div class="row-actions" style="gap:8px;flex-wrap:wrap">'+
    '<button class="btn btn-p" style="width:auto;margin:0;padding:10px 18px" onclick="saveTokenFromUI()">保存并同步</button>'+
    (has?'<button class="mini-btn d" onclick="clearTokenUI()">断开云端</button><button class="mini-btn" onclick="stripTokenFromUrl()">从地址栏移除令牌</button>':'')+
@@ -4087,58 +4070,7 @@ function renderMemberList(){const s=getLocal(),el=$('memberList');if(!el)return;
   el.innerHTML=Object.entries(s.users).map(([id,u])=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border2)"><div class="hdr-av" style="width:34px;height:34px">'+(u.av||u.name.slice(-1))+'</div><div style="flex:1"><div style="font-size:12px;font-weight:700">'+esc(u.name)+(id===OWNER?' <span class="badge gold">CEO</span>':'')+'</div><div style="font-size:10px;color:var(--hint)">'+esc(u.role)+' · '+esc(id)+'</div></div><button class="mini-btn" onclick="openEditPwd(\''+id+'\')">改密码</button>'+(id!==OWNER?'<button class="mini-btn d" onclick="delMember(\''+id+'\')">删</button>':'')+'</div>').join('');}
 
 /* ═══ 令牌管理（CEO） ═══ */
-function renderTokenAdmin(){
-  const card=$('tokenAdminCard');if(!card)return;
-  if(!isOwner()){card.style.display='none';return;}
-  card.style.display='';
-  const s=getLocal(),sel=$('tk-owner');
-  if(sel){
-    const cur=sel.value;
-    sel.innerHTML=Object.entries(s.users).map(([id,u])=>'<option value="'+esc(id)+'">'+esc(u.name)+'（'+esc(id)+'）</option>').join('');
-    if(cur)sel.value=cur;
-  }
-  const el=$('tokenAdminList');if(!el)return;
-  const list=tokenReg(s).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  if(!list.length){el.innerHTML='<div class="empty" style="padding:16px 0">还没有登记任何令牌<br/><span style="font-size:11px">成员第一次粘贴令牌同步后会自动出现在这里</span></div>';return;}
-  const myTail=tokenTail(getToken());
-  el.innerHTML=list.map(t=>{
-    const isMe=!!(t.tail&&t.tail===myTail&&tokenReady());
-    const rev=t.status==='revoked';
-    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border2);flex-wrap:wrap">'+
-      '<div style="flex:1;min-width:170px">'+
-        '<div style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px">'+esc(tokOwnerName(t.owner))+
-          (isMe?'<span class="badge blue" style="font-size:9px">本机</span>':'')+
-          (rev?'<span class="badge red" style="font-size:9px">已作废</span>':'<span class="badge green" style="font-size:9px">可用</span>')+
-        '</div>'+
-        '<div style="font-size:10.5px;color:var(--hint);line-height:1.6">'+
-          '令牌 ••••'+esc(t.tail||'??????')+(t.label?' · '+esc(t.label):'')+'<br/>'+
-          '最后使用 '+fmtTokTime(t.lastUsedAt)+' · 登记 '+fmtTokTime(t.createdAt)+
-        '</div>'+
-      '</div>'+
-      '<div style="display:flex;gap:6px;align-items:center">'+
-        '<button class="mini-btn'+(rev?'':' d')+'" onclick="revokeToken(\''+esc(t.id)+'\','+(rev?'false':'true')+')">'+(rev?'恢复':'作废')+'</button>'+
-        '<button class="mini-btn" onclick="delTokenRec(\''+esc(t.id)+'\')">删记录</button>'+
-      '</div>'+
-    '</div>';
-  }).join('');
-}
-async function registerTokenFromUI(){
-  if(!isOwner()){toast('只有 CEO 能登记令牌');return;}
-  const v=($('tk-reg')&&$('tk-reg').value||'').trim();
-  if(v.length<20){toast('令牌格式看起来不对');return;}
-  const h=await sha256Hex(v);
-  if(!h){toast('当前浏览器不支持安全哈希，请用 Chrome / Safari 最新版');return;}
-  const owner=($('tk-owner')&&$('tk-owner').value)||CU;
-  const label=(($('tk-label')&&$('tk-label').value)||'').trim()||deviceLabel();
-  const s=getLocal();const reg=tokenReg(s);
-  const ex=findTokRec(reg,h,tokenTail(v));
-  if(ex){ex.owner=owner;ex.label=label;ex.status='active';ex.updatedAt=Date.now();ex.by=CU;}
-  else reg.push({id:'tk_'+Date.now().toString(36),hash:h,tail:tokenTail(v),owner,label,status:'active',createdAt:Date.now(),lastUsedAt:0,by:CU});
-  setLocal(s);pushLater();
-  if($('tk-reg'))$('tk-reg').value='';
-  if($('tk-label'))$('tk-label').value='';
-  renderTokenAdmin();toast('已登记 · 发给「'+tokOwnerName(owner)+'」的令牌可以用');
-}
+function renderTokenAdmin(){ if($('tokenAdminCard'))$('tokenAdminCard').style.display='none'; }
 function revokeToken(id,revoke){
   if(!isOwner())return;
   const s=getLocal(),t=tokenReg(s).find(x=>x.id===id);if(!t)return;
