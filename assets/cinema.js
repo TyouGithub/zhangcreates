@@ -16,6 +16,7 @@
   // Subtle ambient cinema light canvas (respects prefers-reduced-motion)
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var c = document.getElementById('cinemaCanvas');
+  if(reduced){var hv=document.querySelector('.hv-video');if(hv){try{hv.pause();}catch(e){}}}
   if(!c || reduced) return;
   var ctx = c.getContext('2d');
   if(!ctx) return;

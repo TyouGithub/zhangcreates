@@ -133,8 +133,8 @@ header.site.scrolled{
   position:absolute;inset:0;border-radius:3px;overflow:hidden;
   border:1px solid var(--line);background:#080A0E;cursor:pointer;display:block;
 }
-.hv-main img{width:100%;height:100%;object-fit:cover;filter:brightness(.86) contrast(1.04);transition:transform 1.1s var(--ease),filter .6s var(--ease)}
-.hv-main:hover img{transform:scale(1.035);filter:brightness(.96) contrast(1.06)}
+.hv-main img,.hv-main video{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.90) contrast(1.04);transition:transform 1.1s var(--ease),filter .6s var(--ease)}
+.hv-main:hover img,.hv-main:hover video{transform:scale(1.03);filter:brightness(1) contrast(1.06)}
 .hv-main .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,7,.15) 0%,rgba(4,5,7,.08) 45%,rgba(4,5,7,.78) 100%)}
 .hv-play{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
