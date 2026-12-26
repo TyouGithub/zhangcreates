@@ -23,7 +23,7 @@ img{display:block;max-width:100%}
 
 /* Fullscreen WebGL2 World + Scroll Track */
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-#track{height:1100vh;pointer-events:none}
+#track{height:1250vh;pointer-events:none}
 .pbar-wrap{position:fixed;top:0;left:0;right:0;height:2px;z-index:30}
 #pbar{display:block;height:100%;width:100%;background:var(--shu);transform:scaleX(0);transform-origin:0 50%}
 
@@ -198,3 +198,24 @@ header nav a:hover::after,header nav a.on::after{transform:scaleX(1)}
 .hero-bg-wrap::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 65% 45%,rgba(2,6,14,.32) 0%,rgba(2,6,14,.78) 68%,rgba(2,6,14,.94) 100%)}
 .hero-bg-vid{width:100%;height:100%;object-fit:cover;opacity:.52;filter:contrast(1.06) saturate(1.05)}
 .plain .hero-bg-wrap{display:none}
+
+/* Scene 06: FAQ Hairline Accordion */
+.fq-wrap{width:min(980px,100%);margin:0 auto;max-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.fq-head{margin-bottom:22px;flex:none}
+.fq-head h2{font-size:clamp(24px,3vw,40px);font-weight:700;letter-spacing:-.02em}
+.fq-list{overflow-y:auto;padding-right:8px;border-top:1px solid var(--line);overscroll-behavior:contain}
+.fq-item{border-bottom:1px solid rgba(243,245,247,.09)}
+.fq-q{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;
+  text-align:left;padding:16px 2px;font-size:clamp(14px,1.15vw,16px);font-weight:500;color:var(--tx);
+  transition:color .2s;
+}
+.fq-q:hover{color:#FFF}
+.fq-q i{font-style:normal;font-size:20px;font-weight:300;color:var(--tx3);transition:transform .3s var(--ease),color .2s;flex:none}
+.fq-item.open .fq-q i{transform:rotate(45deg);color:var(--shu)}
+.fq-a{display:none;padding:0 28px 18px 2px;font-size:13.5px;line-height:1.95;color:var(--tx2)}
+.fq-item.open .fq-a{display:block}
+
+/* Cinema Curtain Transition Veil (eliminates flash between / and /showcase/) */
+#veil{position:fixed;inset:0;z-index:80;background:#02060E;opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
+#veil.on{opacity:1;pointer-events:auto}

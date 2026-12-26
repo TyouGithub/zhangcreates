@@ -30,7 +30,8 @@
 
   var I18N = {
     ja: {
-      navWorks:'作品', navNumbers:'数字', navPricing:'料金', navContact:'相談する',
+      navWorks:'作品', navNumbers:'数字', navPricing:'料金', navFaq:'FAQ', navContact:'相談する',
+      faqTitle:'よくあるご質問',
       ctaTop:'無料相談', scrollHint:'SCROLL TO EXPLORE',
       h1a:'商品写真を、', h1b:'指が止まる広告に。',
       hDesc:'生成AIと編集技術で、既存の商品写真から日本向けSNS広告ショート動画を制作。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。',
@@ -51,7 +52,8 @@
       fOk:'送信しました。24時間以内にご返信いたします。', fErr:'送信に失敗しました。直接 jasper@zhangcreates.com までご連絡ください。'
     },
     en: {
-      navWorks:'Works', navNumbers:'Numbers', navPricing:'Pricing', navContact:'Contact',
+      navWorks:'Works', navNumbers:'Numbers', navPricing:'Pricing', navFaq:'FAQ', navContact:'Contact',
+      faqTitle:'Frequently asked questions',
       ctaTop:'Inquire', scrollHint:'SCROLL TO EXPLORE',
       h1a:'Product photos in.', h1b:'Cinema ads out.',
       hDesc:'Short-form social ad films built from your existing product photos — combining generative AI, editorial pacing, natural Japanese SRT subtitles and thumbnails.',
@@ -71,6 +73,30 @@
       fOpt1:'First-order 30s Trial (¥49,800+)', fOpt2:'STANDARD 30s (¥59,800+)', fOpt3:'LIGHT 15s (¥29,800+)', fOpt4:'Agency / Partner Collaboration',
       fOk:'Received. I will reply within 24 hours.', fErr:'Could not send. Please email jasper@zhangcreates.com directly.'
     }
+  };
+
+
+  var FAQ_DATA = {
+    ja: [
+        { q: '必要な素材は何ですか？', a: '高解像度の商品写真（白背景・利用シーンがあると尚可）、ロゴ、ブランドカラー、参考にしたい動画をご用意ください。実写の動画素材があれば表現の幅が広がります。撮影や商品の発送は不要です。' },
+        { q: 'すべてAIで作るのですか？人物は実在しますか？', a: '背景・演出・人物カットに生成AIを活用し、商品の質感は実写素材を優先するハイブリッド制作です。画面に登場する人物はすべて生成AIによるもので、実在の人物ではありません。' },
+        { q: '商品の色や形、ロゴが変わったりしませんか？', a: '変更しません。商品の形状・色・ロゴ・包装は忠実に保持し、変化を加えるのは背景・光・演出の範囲に限定します。' },
+        { q: '納期はどのくらいですか？', a: '絵コンテ確定後、初稿は7営業日、修正を含めた最終納品は10営業日程度が目安です。本数や構成の複雑さで前後するため、ご希望の納期がある場合は事前にお知らせください。短納期も可能な限り調整します。' },
+        { q: '修正回数と追加料金を教えてください。', a: 'プランごとに修正回数を明記しています（ライト1回、スタンダード2回など）。フィードバックはまとめて1回としてカウントします。所定回数を超える修正は本体価格の15% / 回（最低5,000円）、脚本や方向性の変更は別途お見積りとなります。' },
+        { q: '支払い方法と請求書について教えてください。', a: '発注時に50%、完成確認後に残金50%をお支払いいただきます。JPY・USDはWiseの送金リンク（受取人登録不要・30日間有効）またはSWIFT等の銀行送金に対応。日本の消費税は不課税で、適格請求書（インボイス）は発行できません。' },
+        { q: '日本のSNS運用に詳しくなくても大丈夫ですか？', a: '掲載媒体・ターゲット・商品の強みをヒアリングし、日本のSNS文脈に合う構成・コピー・字幕をご提案します。やり取りは日本語・英語・中国語に対応します。' },
+        { q: '商用利用や著作権はどうなりますか？', a: '納品動画は広告出稿・SNS投稿・ECページなどで商用利用いただけます。提供いただく商品素材・ロゴ・ブランドコンテンツの権利は、お客様側でご確認ください。BGMは商用利用可能な素材を使用します。AI生成コンテンツの権利は地域により異なり、第三者権利の完全な非侵害を保証するものではありません。' }
+      ],
+    en: [
+        { q: 'What materials do I need to provide?', a: 'High-resolution product photos (white-background plus lifestyle shots are ideal), your logo, brand colors and any reference videos. Existing live-action footage broadens the creative range. There is no need to ship the product or arrange a shoot.' },
+        { q: 'Is the whole video made by AI? Are the people real?', a: 'I use generative AI for backgrounds, staging and some people shots, while prioritizing the real texture of your product — a hybrid approach. Every person on screen is AI-generated, not a real individual.' },
+        { q: 'Will you change my product’s color, shape or logo?', a: 'No. Shape, color, logo and packaging are preserved exactly. Creative changes stay within backgrounds, lighting and staging.' },
+        { q: 'How long does production take?', a: 'The first cut is usually ready in seven business days after storyboard approval, with final delivery around ten business days including revisions. Volume and complexity can shift the schedule — tell me your deadline and I will do my best to accommodate a rush.' },
+        { q: 'How do revisions and extra charges work?', a: 'Each plan states its revision count (one for Light, two for Standard, and so on). Please consolidate feedback into a single round, which counts as one. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.' },
+        { q: 'How do I pay, and can I get an invoice?', a: '50% is due on order and the remaining 50% after you approve the final cut. For JPY and USD I accept Wise payment links (no payer registration, valid 30 days) and SWIFT/bank wire. Japanese consumption tax is not levied and a qualified Japanese invoice cannot be issued; a regular invoice is provided.' },
+        { q: 'We do not know Japanese social media well. Is that a problem?', a: 'Not at all. We first align on placement, audience and product strengths, then I propose structure, Japanese copy and subtitles tuned to local feeds. We can communicate throughout in Japanese, English or Chinese.' },
+        { q: 'Can I use the videos commercially? Who owns the rights?', a: 'Delivered films can be used for paid ads, social posts and e-commerce pages. Please make sure you own the rights to the product materials, logos and brand content you provide. Music comes from commercially usable libraries. AI copyright rules vary by region, and complete non-infringement of third-party rights cannot be guaranteed.' }
+      ]
   };
 
   var PLANS = {
@@ -126,7 +152,7 @@
             '<p>' + w.desc[lang] + '</p>' +
             '<div class="wk-acts">' +
               '<button type="button" class="link-u" data-vid="' + w.id + '">' + t.wPlay + ' →</button>' +
-              '<a class="link-m" href="./showcase/">' + t.wAll + '</a>' +
+              '<a class="link-m js-nav" href="./showcase/?lang=' + lang + '">' + t.wAll + '</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -143,6 +169,20 @@
         '<div class="pl-len">' + p.len + '</div>' +
         '<div class="pl-pr"><b>' + p.price + '</b><span>' + p.unit + '</span></div>' +
         '<p class="pl-desc">' + p.desc[lang] + '</p>' +
+      '</div>';
+    }).join('');
+  }
+
+
+  function escHtml(v){ return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function renderFaq(){
+    var host = qs('#faqList');
+    if(!host) return;
+    var items = FAQ_DATA[lang] || FAQ_DATA.ja;
+    host.innerHTML = items.map(function(f, idx){
+      return '<div class="fq-item">' +
+        '<button type="button" class="fq-q" aria-expanded="false"><span>' + escHtml(f.q) + '</span><i>+</i></button>' +
+        '<div class="fq-a"><p>' + escHtml(f.a) + '</p></div>' +
       '</div>';
     }).join('');
   }
@@ -168,6 +208,7 @@
     });
     renderWorks();
     renderPlans();
+    renderFaq();
     if(!plainMode) bindScenes();
   }
 
@@ -199,6 +240,13 @@
       cur = cb.dataset.cur;
       qsa('.cur-btn').forEach(function(b){ b.classList.toggle('on', b.dataset.cur === cur); });
       renderPlans();
+      return;
+    }
+    var fq = e.target.closest('.fq-q');
+    if(fq){
+      var item = fq.parentElement, open = item.classList.contains('open');
+      qsa('.fq-item.open').forEach(function(o){ o.classList.remove('open'); var b=o.querySelector('.fq-q'); if(b) b.setAttribute('aria-expanded','false'); });
+      if(!open){ item.classList.add('open'); fq.setAttribute('aria-expanded','true'); }
       return;
     }
     var jump = e.target.closest('[data-jump]');
@@ -263,8 +311,9 @@
       {sel:'[data-scene="w5"]',      s:0.61, e:0.68, ch:'works'},
       {sel:'[data-scene="n1"]',      s:0.67, e:0.74, ch:'numbers'},
       {sel:'[data-scene="n2"]',      s:0.73, e:0.80, ch:'numbers'},
-      {sel:'[data-scene="pricing"]', s:0.79, e:0.90, ch:'pricing'},
-      {sel:'[data-scene="contact"]', s:0.89, e:1.02, ch:'contact'}
+      {sel:'[data-scene="pricing"]', s:0.78, e:0.86, ch:'pricing'},
+      {sel:'[data-scene="faq"]',     s:0.85, e:0.93, ch:'faq'},
+      {sel:'[data-scene="contact"]', s:0.92, e:1.02, ch:'contact'}
     ];
     scenes = defs.map(function(d){ return {el: qs(d.sel), s:d.s, e:d.e, ch:d.ch}; }).filter(function(x){ return !!x.el; });
   }
@@ -417,12 +466,34 @@
     requestAnimationFrame(renderLoop);
   }
 
+
+  // Smooth curtain transition for cross-page navigation (/ <-> /showcase/)
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a.js-nav');
+    if(!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var v = qs('#veil');
+    if(v){ v.classList.add('on'); setTimeout(function(){ location.href = a.href; }, 220); }
+    else { location.href = a.href; }
+  });
+
+  function jumpInitialHash(){
+    var map = {'#works':0.33, '#numbers':0.70, '#pricing':0.82, '#faq':0.89, '#contact':0.97};
+    var p = map[location.hash];
+    if(p !== undefined){
+      var maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo(0, Math.round(p * maxY));
+      targetP = p; curP = p;
+    }
+  }
+
   applyLang();
   if(plainMode){
     document.documentElement.classList.add('plain');
   }else{
     initGL();
     bindScenes();
+    jumpInitialHash();
     updateScroll();
     // Snap initial scene immediately
     curP = targetP;
