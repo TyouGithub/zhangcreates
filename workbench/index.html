@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261226-105';
+var VER = '20261226-106';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <style>
@@ -1215,7 +1215,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
       </div>
       <select id="clientCountryFilter" onchange="window._clientCountry=this.value;clientPage=1;renderClients()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;outline:none;background:var(--card)"></select>
       <select id="clientOwnerFilter" onchange="renderClients()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;outline:none;background:var(--card)"></select>
-      <input id="clientSearch" placeholder="搜索客户/联系人..." oninput="renderClients()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;width:190px;outline:none;background:var(--card)"/>
+      <input id="clientSearch" placeholder="搜索客户/联系人..." oninput="debouncedRenderClients()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;width:190px;outline:none;background:var(--card)"/>
     </div>
     <div id="clientList"></div>
   </div>
@@ -1256,7 +1256,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
     <div class="quick-stats" id="leadStats" style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px"></div>
     <div class="fbar" id="leadCountryBar" style="margin-bottom:12px"></div>
     <div id="leadSrc" style="margin-bottom:14px"></div>
-    <div style="margin-bottom:14px"><input id="leadSearch" placeholder="搜索品牌/官网/品类..." oninput="renderLeads()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;width:260px;outline:none;background:var(--card)"/></div>
+    <div style="margin-bottom:14px"><input id="leadSearch" placeholder="搜索品牌/官网/品类..." oninput="debouncedRenderLeads()" style="padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12.5px;width:260px;outline:none;background:var(--card)"/></div>
     <div id="leadList"></div>
   </div>
 
@@ -1923,7 +1923,13 @@ function getLocal(){try{
   if(dirty)localStorage.setItem(SYNC_KEY,JSON.stringify(d));
   return applyTombstones(d);
 }catch(e){return defaultData();}}
-function setLocal(d){localStorage.setItem(SYNC_KEY,JSON.stringify(d));}
+function setLocal(d){
+  const raw=JSON.stringify(d);
+  try{localStorage.setItem(SYNC_KEY,raw);}catch(e){
+    try{localStorage.removeItem(ANLY_CACHE_KEY);localStorage.setItem(SYNC_KEY,raw);}
+    catch(e2){console.error('[AIVISTA] localStorage 写入失败',e2);try{toast('本地存储空间不足，请导出备份或清理缓存');}catch(_){}}
+  }
+}
 function save(){pushLater();}
 
 /* ═══ SYNC (GitHub 主 + Supabase 辅) ═══ */
@@ -1950,9 +1956,16 @@ async function ghFetch(){
     try{
       let txt='';
       if(j.content && j.encoding==='base64'){txt=unb64utf8(j.content);}
-      else if(j.download_url){const rr=await fetch(j.download_url,{cache:'no-store',signal:c.signal});if(rr.ok)txt=await rr.text();}
-      value=txt?JSON.parse(txt):null;
-    }catch(e){value=null;}
+      else if(j.download_url){
+        const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),20000);
+        try{
+          const rr=await fetch(j.download_url,{cache:'no-store',signal:c2.signal});
+          if(!rr.ok)return 'error';
+          txt=await rr.text();
+        }finally{clearTimeout(t2);}
+      }
+      if(txt && txt.trim()){value=JSON.parse(txt);}
+    }catch(e){return 'error';}
     return {value,sha:j.sha||null};
   }catch(e){return 'timeout';}
 }
@@ -2222,9 +2235,14 @@ function toggleColl(id){const b=$(id+'-body'),a=$(id+'-arrow');if(!b)return;b.cl
 function safeUrl(u){
   const s=String(u||'').trim();
   if(!s)return '';
-  if(/^https?:\/\//i.test(s))return s;
-  if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(s))return 'https://'+s;
-  return '';
+  let cand='';
+  if(/^https?:\/\//i.test(s))cand=s;
+  else if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(s))cand='https://'+s;
+  else return '';
+  try{
+    const parsed=new URL(cand);
+    return (parsed.protocol==='http:'||parsed.protocol==='https:')?parsed.href:'';
+  }catch(e){return '';}
 }
 function fmtMoney(n){return '¥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
 function openSheet(title,html){
@@ -2237,7 +2255,7 @@ function openSheet(title,html){
 }
 function closeModal(){$('modal').classList.remove('show');document.body.style.overflow='';$('sheetBody').innerHTML='';}
 // 全局：Esc 关闭弹窗/确认框/搜索，遮罩点击关闭（Q-08）
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('confirmDialog').classList.contains('show')){closeCd();return;}if($('modal').classList.contains('show')){closeModal();return;}toggleFab(false);}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('confirmDialog').classList.contains('show')){if(cdResolve){const fn=cdResolve;cdResolve=null;fn(false);}closeCd();return;}if($('modal').classList.contains('show')){closeModal();return;}toggleFab(false);}});
 document.addEventListener('click',function(e){if(e.target.id==='modal')closeModal();});
 /* 弹层内 Tab 循环，避免焦点跑到背景页面 */
 document.addEventListener('keydown',function(e){
@@ -3084,8 +3102,10 @@ function wlSave(fn){const s=getLocal();if(!Array.isArray(s.webLeads))s.webLeads=
 function loadLeads(quiet){
   if(!tokenReady()){_wlState='noauth';_wlNote='未连接云端，读不到线索。点右上角连接后会自动带上。';return Promise.resolve(_wlState);}
   _wlState='loading';
-  return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store'})
-    .then(function(r){return r.json();})
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
+  return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(j){
       if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
       const got=Array.isArray(j.leads)?j.leads:[];let added=0;
@@ -3145,9 +3165,11 @@ function wlDel(email){
   const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
   if(!tokenReady()){toast('先连接云端，才能删干净');return;}
   if(!window.confirm('删除「'+(L.company||L.email)+'」这条线索？中转那边也会一起清掉，刷新不会回来。'))return;
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
   fetch(LEADS_API+'/delete?gh='+encodeURIComponent(getToken()),
-    {method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:L.email})})
-    .then(function(r){return r.json();})
+    {method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:L.email}),signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(j){
       if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
       wlSave(function(s){s.webLeads=s.webLeads.filter(function(x){return String(x.email||'').toLowerCase()!==String(email).toLowerCase();});});
@@ -3591,14 +3613,20 @@ function dirLoad(cb){
   try{raw=sessionStorage.getItem(DIR_CK);ts=Number(sessionStorage.getItem(DIR_CK+'_t')||0);}catch(e){}
   if(raw){try{DIR=JSON.parse(raw);DIR_INDEX=null;got=true;cb&&cb();}catch(e){DIR=null;}}
   if(got&&Date.now()-ts<DIR_TTL)return;
-  fetch(DIR_URL+'?dt='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
+  if(dirLoad._busy)return;
+  dirLoad._busy=true;
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
+  fetch(DIR_URL+'?dt='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(j){
       DIR=j;DIR_INDEX=null;
       try{sessionStorage.setItem(DIR_CK,JSON.stringify(j));sessionStorage.setItem(DIR_CK+'_t',String(Date.now()));}catch(e){}
       if(!got){cb&&cb();}
       else if(typeof curPage!=='undefined'&&curPage==='agents'){renderAgents();}
     })
-    .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);if(!got){DIR={err:1,list:[]};cb&&cb();}});
+    .catch(function(e){console.warn('[AIVISTA] 名录加载失败',e);if(!got){DIR={err:1,list:[]};cb&&cb();}})
+    .finally(function(){if(tm)clearTimeout(tm);dirLoad._busy=false;});
 }
 function dirHost(u){return String(u||'').replace(/^https?:\/\//,'').split('/')[0].replace(/^www\./,'');}
 function dirIndexBuild(){
@@ -3656,7 +3684,11 @@ function myMark(id,st){
   setLocal(s);pushLater();renderAgents();toast('已标为「'+st+'」');
 }
 function dirSetTier(k){DIR_TIER=k;DIR_PAGE=1;renderAgents();}
-function dirSearchGo(v){DIR_Q=String(v||'').trim();DIR_PAGE=1;renderAgents();}
+function avDebounce(fn,ms){let t=null;return function(){const a=arguments,self=this;clearTimeout(t);t=setTimeout(()=>fn.apply(self,a),ms);};}
+const debouncedRenderClients=avDebounce(()=>renderClients(),160);
+const debouncedRenderLeads=avDebounce(()=>renderLeads(),160);
+const _dirSearchApply=avDebounce(function(v){DIR_Q=String(v||'').trim();DIR_PAGE=1;renderAgents();},160);
+function dirSearchGo(v){_dirSearchApply(v);}
 function dirGoPage(n){DIR_PAGE=n;renderAgents();var el=$('agentList');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});}
 function dirAdd(i){
   var rec=(DIR&&DIR.list||[])[i];if(!rec)return;
@@ -4069,29 +4101,6 @@ function renderOwnerSection(){const el=$('ownerSection');if(!el)return;
 function renderMemberList(){const s=getLocal(),el=$('memberList');if(!el)return;
   el.innerHTML=Object.entries(s.users).map(([id,u])=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border2)"><div class="hdr-av" style="width:34px;height:34px">'+(u.av||u.name.slice(-1))+'</div><div style="flex:1"><div style="font-size:12px;font-weight:700">'+esc(u.name)+(id===OWNER?' <span class="badge gold">CEO</span>':'')+'</div><div style="font-size:10px;color:var(--hint)">'+esc(u.role)+' · '+esc(id)+'</div></div><button class="mini-btn" onclick="openEditPwd(\''+id+'\')">改密码</button>'+(id!==OWNER?'<button class="mini-btn d" onclick="delMember(\''+id+'\')">删</button>':'')+'</div>').join('');}
 
-/* ═══ 令牌管理（CEO） ═══ */
-function renderTokenAdmin(){ if($('tokenAdminCard'))$('tokenAdminCard').style.display='none'; }
-function revokeToken(id,revoke){
-  if(!isOwner())return;
-  const s=getLocal(),t=tokenReg(s).find(x=>x.id===id);if(!t)return;
-  showConfirm(revoke?'作废这个令牌？':'恢复这个令牌？',
-    (revoke?'「':'「')+tokOwnerName(t.owner)+'」那台设备将'+(revoke?'只能查看、不能写入。要让令牌彻底失效，作废后请点「GitHub 管理」把它删掉。':'恢复正常同步。'))
-  .then(ok=>{
-    if(!ok)return;
-    t.status=revoke?'revoked':'active';t.updatedAt=Date.now();t.by=CU;
-    setLocal(s);pushLater();renderTokenAdmin();
-    toast(revoke?'已作废，该设备下次同步会被拦下':'已恢复');
-  });
-}
-function delTokenRec(id){
-  if(!isOwner())return;
-  const s=getLocal(),reg=tokenReg(s),i=reg.findIndex(x=>x.id===id);if(i<0)return;
-  showConfirm('删除这条记录？','删掉后这台设备会被当成新令牌重新自动登记，作废状态也会丢失。一般建议保留作废记录。').then(ok=>{
-    if(!ok)return;
-    reg.splice(i,1);setLocal(s);pushLater();renderTokenAdmin();toast('记录已删除');
-  });
-}
-
 function renderCustomModules(){const el=$('customModules');if(!el)return;const s=getLocal();
   const mine=s.customModules.filter(m=>m.shared||m.by===CU);
   el.innerHTML=mine.length?'<div class="team-sec">自定义模块</div>'+mine.map(m=>'<div class="coll-card"><div class="coll-hdr" onclick="toggleColl(\'cm-'+m.id+'\')"><div class="coll-title">'+esc(m.icon||'◆')+' '+esc(m.title)+(m.shared?' <span class="badge blue" style="font-size:9px">共享</span>':'')+'</div><div class="coll-actions"><span class="coll-arrow" id="cm-'+m.id+'-arrow">▼</span></div></div><div class="coll-body" id="cm-'+m.id+'-body"><div style="font-size:12px;color:var(--sub);line-height:1.7;white-space:pre-wrap">'+esc(m.content||'')+'</div>'+(m.url?'<div style="margin-top:8px"><a href="'+safeUrl(m.url)+'" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;font-size:12px">打开链接 ↗</a></div>':'')+'<div class="row-actions"><button class="mini-btn" onclick="openEditCustom(\''+m.id+'\')">编辑</button>'+(m.by===CU?'<button class="mini-btn d" onclick="delCustom(\''+m.id+'\')">删除</button>':'')+'</div></div></div>').join(''):'';
@@ -4101,7 +4110,7 @@ function renderCustomModules(){const el=$('customModules');if(!el)return;const s
 function renderProfileEdit(){const u=getLocal().users[CU];
   $('editAv').textContent=u.av||u.name.slice(-1);$('editEnPre').textContent=u.enName||'';$('editCnPre').innerHTML='<em>'+esc(u.name)+'</em>';$('editRolePre').textContent='◆ '+(u.role||'');
   $('ed-cn').value=u.name||'';$('ed-en').value=u.enName||'';$('ed-nick').value=u.nick||'';$('ed-role').value=u.role||'';$('ed-bio').value=u.bio||'';$('ed-av').value=u.av||'';
-  renderTokenAdmin();updateSyncUI();
+  updateSyncUI();
 }
 function saveProfile(){const s=getLocal(),u=s.users[CU];
   u.name=$('ed-cn').value.trim()||u.name;u.enName=$('ed-en').value.trim();u.nick=$('ed-nick').value.trim()||u.name;u.role=$('ed-role').value.trim();u.bio=$('ed-bio').value.trim();u.av=$('ed-av').value.trim()||u.name.slice(-1);
@@ -4113,7 +4122,8 @@ function renderMeetings(){const s=getLocal(),ms=s.meetings.slice().sort((a,b)=>{
   });
   $('meetingList').innerHTML=ms.length?ms.map(m=>{
     const c=meetingCountdown(m),past=c.secs<0;
-    const join=(m.link&&!past)?'<a class="mini-btn join" href="'+esc(m.link)+'" target="_blank" rel="noopener">▶ 加入会议</a>':'';
+    const joinUrl=safeUrl(m.link);
+    const join=(joinUrl&&!past)?'<a class="mini-btn join" href="'+esc(joinUrl)+'" target="_blank" rel="noopener noreferrer">▶ 加入会议</a>':'';
     const cn=mtClientName(m);
     return '<div class="item'+(past?' item-past':'')+'"><div class="item-top"><div><div class="item-title">'+esc(mtCleanTitle(m.title,cn))+'</div><div class="item-meta">'+(cn?'<b style="color:var(--text-2)">'+esc(cn)+'</b> · ':'')+esc(m.date||'')+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(past?'gray':c.secs<=30*60*1000?'gold':'blue')+'">'+(past?'已结束':c.label)+'</span></div>'+
     (m.remind===false?'':'<div class="item-note" style="color:var(--gold)">'+icoBell()+'会前 '+(m.remindBefore||30)+' 分钟提醒</div>')+
@@ -4179,7 +4189,8 @@ function renderUpcomingMeetings(){
   if(!list.length){el.innerHTML='<div class="empty" style="padding:14px">近期没有会议安排<br/>在「会议」页新增并设置提醒</div>';return;}
   el.innerHTML=list.map(({m,c})=>{
     const urgent=c.secs<=30*60*1000&&c.secs>0;
-    const join=m.link?'<div class="row-actions" style="margin-top:9px"><a class="mini-btn join" href="'+esc(m.link)+'" target="_blank" rel="noopener">▶ 加入会议</a></div>':'';
+    const joinUrl=safeUrl(m.link);
+    const join=joinUrl?'<div class="row-actions" style="margin-top:9px"><a class="mini-btn join" href="'+esc(joinUrl)+'" target="_blank" rel="noopener noreferrer">▶ 加入会议</a></div>':'';
     const cn=mtClientName(m);
     return '<div class="item" style="'+(urgent?'border-color:rgba(212,175,55,.4);background:rgba(212,175,55,.06)':'')+'"><div class="item-top"><div><div class="item-title">'+esc(mtCleanTitle(m.title,cn))+'</div><div class="item-meta">'+(cn?'<b style="color:var(--text-2)">'+esc(cn)+'</b> · ':'')+esc(m.date)+(m.duration?' · '+esc(m.duration):'')+(m.platform?' · '+esc(m.platform):'')+'</div></div><span class="badge '+(c.secs<0?'gray':urgent?'gold':'blue')+'">'+(c.secs<0?'已结束':c.label)+'</span></div>'+
       (m.remind===false?'':'<div class="item-note" style="color:var(--gold)">'+icoBell()+'已开启提前 '+(m.remindBefore||30)+' 分钟提醒</div>')+join+'</div>';

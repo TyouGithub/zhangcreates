@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/site.css?v=20261226b">
 </head>
 <body data-page="showcase">
 
@@ -33,7 +33,7 @@
 
 <div class="promo">
   <span class="p-badge" data-i18n="promoBadge">初回限定</span>
-  <span data-i18n="promoText">30秒お試しプラン 49,800円〜（税別）</span>
+  <span data-i18n="promoText">30秒お試しプラン 49,800円〜（不課税）</span>
   <a class="p-cta" href="#pricing" data-i18n="promoCta">料金を見る →</a>
 </div>
 
@@ -55,8 +55,15 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
       <a class="btn btn-gold cta-top js-mail" href="mailto:jasper@zhangcreates.com" data-i18n="ctaTop">無料相談</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" aria-hidden="true">
+    <a href="../" data-i18n="navHome">ホーム</a>
+    <a href="#works" data-i18n="navWorks">制作サンプル</a>
+    <a href="#pricing" data-i18n="navPricing">料金</a>
+    <a href="#contact" data-i18n="navContact">お問い合わせ</a>
+  </nav>
 </header>
 
 <main>
@@ -99,7 +106,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div class="sec-kicker"><span class="sec-num">02</span><span data-i18n="priceKicker">PRICE</span></div>
-        <h2 class="sec-title" id="priceTitle">制作料金の目安（税別）</h2>
+        <h2 class="sec-title" id="priceTitle">制作料金の目安（消費税不課税）</h2>
         <p class="sec-sub" data-i18n="priceSub">尺・本数・構成・素材により価格は変わります。以下は目安です。ご希望を確認のうえ、正式なお見積りをご提示します。</p>
       </div>
       <div class="mkt-bar">
@@ -130,6 +137,24 @@
             </a>
           </div>
           <p class="contact-meta" data-i18n="contactMeta">日本語・English・中文 対応 ｜ 中国・上海よりオンラインで完結</p>
+          <form class="lead-form" id="leadForm" novalidate>
+            <div class="lf-hd" data-i18n="lfTitle">3項目だけで、そのまま相談できます</div>
+            <div class="lf-row">
+              <label class="lf-f"><span data-i18n="lfCompany">会社名・屋号</span>
+                <input type="text" name="company" maxlength="120" autocomplete="organization" placeholder="株式会社○○">
+              </label>
+              <label class="lf-f"><span data-i18n="lfEmail">メールアドレス <i>*</i></span>
+                <input type="email" name="email" maxlength="120" autocomplete="email" required placeholder="you@example.co.jp">
+              </label>
+            </div>
+            <label class="lf-f"><span data-i18n="lfWant">作りたい動画</span>
+              <select name="want" id="lfWant"></select>
+            </label>
+            <input class="lf-hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn btn-gold lf-submit" type="submit" data-i18n="lfSubmit">この内容で相談する</button>
+            <p class="lf-priv" data-i18n="lfPriv">入力内容はお見積りのご連絡にのみ使用します。営業リストへの転用や第三者提供はしません。</p>
+            <div class="lf-msg" id="lfMsg" role="status" aria-live="polite"></div>
+          </form>
         </div>
         <div class="contact-card">
           <h4 data-i18n="contactCardTitle">メールに書くとスムーズな内容</h4>
@@ -176,11 +201,11 @@
 </footer>
 
 <div class="m-bar" id="mBar">
-  <div class="m-price" id="mbarPrice"><b>初回 ¥49,800〜</b>30秒お試し・税別</div>
+  <div class="m-price" id="mbarPrice"><b>初回 ¥49,800〜</b>30秒お試し・不課税</div>
   <a class="btn btn-gold js-mail" href="mailto:jasper@zhangcreates.com" id="mbarCta">無料相談</a>
 </div>
 
-<div class="modal" id="vidModal" role="dialog" aria-modal="true" aria-label="Video player">
+<div class="modal" id="vidModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Video player">
   <button class="modal-close" id="vidClose" type="button" aria-label="Close">✕</button>
   <div class="modal-box">
     <div class="modal-frame" id="vidBox"></div>
@@ -200,8 +225,8 @@
     <div class="mail-subject" id="mailSubjectPreview" style="display:none"></div>
     <div class="mail-actions">
       <a class="btn btn-gold" id="mailAppBtn" href="mailto:jasper@zhangcreates.com" data-i18n="mailMApp">メールアプリで開く</a>
-      <a class="btn btn-line" id="mailGmailBtn" href="#" target="_blank" rel="noopener" data-i18n="mailMGmail">Gmail で開く</a>
-      <a class="btn btn-line" id="mailOutlookBtn" href="#" target="_blank" rel="noopener" data-i18n="mailMOutlook">Outlook.com で開く</a>
+      <a class="btn btn-line" id="mailGmailBtn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="mailMGmail">Gmail で開く</a>
+      <a class="btn btn-line" id="mailOutlookBtn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="mailMOutlook">Outlook.com で開く</a>
     </div>
     <p class="mail-note" data-i18n="mailMNote">Gmail / Outlook はブラウザでログイン中のアカウントで開きます。</p>
   </div>
@@ -210,7 +235,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><div style="padding:40px;text-align:center;font-family:sans-serif">AIVISTA — jasper@zhangcreates.com<br>JavaScriptを有効にすると、制作サンプル・料金・お問い合わせが表示されます。</div></noscript>
-<script src="../assets/track.js"></script>
-<script src="../assets/site.js"></script>
+<script src="../assets/track.js?v=20261226b"></script>
+<script src="../assets/site.js?v=20261226b"></script>
 </body>
 </html>

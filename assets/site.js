@@ -65,18 +65,18 @@
   var PRICE = {
     JPY: { sym: '¥', curLabel: 'JPY',
       amount: { LIGHT: '29,800', FIRST: '49,800', STANDARD: '59,800', PREMIUM: '98,000', MONTHLY: '248,000' },
-      unitPlan: { ja: '円〜（税別）', en: 'JPY+ (excl. tax)' },
-      unitMonth: { ja: '円〜 / 月（税別）', en: 'JPY+ / month (excl. tax)' } },
+      unitPlan: { ja: '円〜（不課税）', en: 'JPY+ (no JP tax)' },
+      unitMonth: { ja: '円〜 / 月（不課税）', en: 'JPY+ / month (no JP tax)' } },
     USD: { sym: '$', curLabel: 'USD',
       amount: { LIGHT: '229', FIRST: '379', STANDARD: '449', PREMIUM: '799', MONTHLY: '1,899' },
-      unitPlan: { ja: '米ドル〜（税別）', en: 'USD+ (excl. tax)' },
-      unitMonth: { ja: '米ドル / 月（税別）', en: 'USD+ / month (excl. tax)' } }
+      unitPlan: { ja: '米ドル〜（不課税）', en: 'USD+ (no JP tax)' },
+      unitMonth: { ja: '米ドル / 月（不課税）', en: 'USD+ / month (no JP tax)' } }
   };
 
   var NOTES = {
     ja: {
       JPY: [
-        '※ 料金は税別です。中国国内からの役務提供のため日本の消費税は不課税となり、適格請求書（インボイス）は発行できません。',
+        '※ 中国国内からの役務提供のため日本の消費税は不課税（消費税の加算なし）となり、適格請求書（インボイス）は発行できません。',
         '※ 初回お試し49,800円は、初回発注の1本のみに適用されます。2本目以降はスタンダード価格となります。',
         '※ 修正は各プラン所定の回数まで。追加修正は本体価格の15% / 回（最低5,000円）を申し受けます。脚本・方向性の変更は別途お見積りです。',
         '※ お見積りの有効期限は14日間。お支払いは発注時50%・完成確認後50%です。Wiseの送金リンク（受取人登録不要・30日間有効）または銀行送金（SWIFT）をご利用いただけます。銀行送金の手数料はお客様負担となります。',
@@ -92,7 +92,7 @@
     },
     en: {
       JPY: [
-        'Prices are in JPY and exclude tax. Services are delivered from China; Japanese consumption tax is not levied and a qualified Japanese invoice number cannot be issued.',
+        'Prices are in JPY with no Japanese consumption tax added. Services are delivered from China (tax-exempt overseas service), so a qualified Japanese invoice number cannot be issued.',
         'The ¥49,800 first-order trial applies to one video on your first order only. Standard pricing applies from the second video onward.',
         'Revisions are limited to the count in each plan. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.',
         'Quotes are valid for 14 days. Payment is 50% on order and 50% after final approval, via a Wise payment link (no payer registration needed; valid 30 days) or SWIFT bank transfer. Bank wire fees are borne by the client.',
@@ -115,7 +115,7 @@
       metaDesc: '商品写真と実写素材から、Instagram・TikTok・YouTube Shorts向けのショート動画を制作。生成AI×実写、15秒〜。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。15秒29,800円〜、初回お試し30秒49,800円〜。',
       ogTitle: 'Zhang Creates / AIVISTA — 商品写真を、指が止まるショート動画に。',
       ogDesc: '生成AIと実写素材でつくる、日本のSNS広告向けショート動画。自主制作サンプルと料金はこちら。',
-      promoBadge: '初回限定', promoText: '30秒お試しプラン 49,800円〜（税別）', promoCta: '料金を見る →',
+      promoBadge: '初回限定', promoText: '30秒お試しプラン 49,800円〜（不課税）', promoCta: '料金を見る →',
       navWorks: '制作サンプル', navServices: '制作内容', navWhy: '強み', navFlow: '制作の流れ', navPricing: '料金', navFaq: 'FAQ', navContact: 'お問い合わせ', navHome: 'ホーム', ctaTop: '無料相談',
       heroBadge: '日本のSNS広告向け AIショート動画制作',
       heroTitle: '商品写真を、<span class="hl">指が止まる広告</span>に。',
@@ -157,7 +157,7 @@
         { t: 'フィードバック・修正', d: 'プラン所定の回数内で修正。集中フィードバック1回を1カウントとします。' },
         { t: '納品', d: '本編・日本語SRT字幕・サムネイルを各媒体サイズで納品。継続発注も歓迎です。' }
       ],
-      priceKicker: 'PRICE', priceTitle: '制作料金の目安（税別）',
+      priceKicker: 'PRICE', priceTitle: '制作料金の目安（消費税不課税）',
       priceSub: '尺・本数・構成・素材により価格は変わります。以下は目安です。ご希望を確認のうえ、正式なお見積りをご提示します。',
       curLabel: '表示通貨',
       plans: [
@@ -189,7 +189,7 @@
       footSample: '掲載されている映像は、すべて自主制作の制作サンプルです。',
       footAi: '生成AIは、背景・演出に加えて人物のカットにも必要に応じて使用します（実在の人物ではなく、生成した人物です）。商品の形状・色・ロゴ・包装は変更しません。',
       privacyNote: '当サイトではアクセス状況を匿名で集計するため Google Analytics を使用しています。個人を特定する情報は保存しません。',
-      mbarPrice: '<b>初回 ¥49,800〜</b>30秒お試し・税別', mbarCta: '無料相談',
+      mbarPrice: '<b>初回 ¥49,800〜</b>30秒お試し・不課税', mbarCta: '無料相談',
       lfTitle: '3項目だけで、そのまま相談できます',
       lfCompany: '会社名・屋号', lfEmail: 'メールアドレス', lfWant: '作りたい動画',
       lfSubmit: 'この内容で相談する', lfSending: '送信中…',
@@ -215,7 +215,7 @@
       metaDesc: 'Short-form video ads for Instagram, TikTok and YouTube Shorts, built from your product photos and real footage with generative AI. Concept, edit, Japanese subtitles (SRT) and thumbnail included. 15s from JPY 29,800 / $229; first-order 30s trial JPY 49,800 / $379.',
       ogTitle: 'Zhang Creates / AIVISTA — Product photos in. Ads people watch out.',
       ogDesc: 'Short social ads built from real product footage and generative AI. Watch the self-initiated samples and see transparent pricing.',
-      promoBadge: 'First order', promoText: '30-second trial from $379 (excl. tax)', promoCta: 'See pricing →',
+      promoBadge: 'First order', promoText: '30-second trial from $379 (no JP tax)', promoCta: 'See pricing →',
       navWorks: 'Samples', navServices: 'Services', navWhy: 'Why me', navFlow: 'Process', navPricing: 'Pricing', navFaq: 'FAQ', navContact: 'Contact', navHome: 'Home', ctaTop: 'Get a quote',
       heroBadge: 'SHORT-FORM VIDEO FOR SOCIAL ADS — JAPAN & BEYOND',
       heroTitle: 'Product photos in. <span class="hl">Ads people watch.</span>',
@@ -257,7 +257,7 @@
         { t: 'Feedback & revisions', d: 'Revisions within your plan; one consolidated round of feedback counts as one.' },
         { t: 'Delivery', d: 'Final film, Japanese SRT subtitles and thumbnail, exported at the size each platform needs.' }
       ],
-      priceKicker: 'PRICE', priceTitle: 'Pricing guide (excl. tax)',
+      priceKicker: 'PRICE', priceTitle: 'Pricing guide (no JP tax)',
       priceSub: 'The final figure moves with length, volume, structure and source material. These are guide prices; you get a firm quote once I understand the brief.',
       curLabel: 'Currency',
       plans: [
@@ -289,7 +289,7 @@
       footSample: 'All videos on this site are self-initiated production samples.',
       footAi: 'Generative AI is used as needed for backgrounds, staging and people shots; the people shown are AI-generated, not real individuals. Product shape, color, logo and packaging are never altered.',
       privacyNote: 'This site uses Google Analytics to collect anonymous usage statistics. No personally identifiable information is stored.',
-      mbarPrice: '<b>Trial from $379</b>30s · excl. tax', mbarCta: 'Get a quote',
+      mbarPrice: '<b>Trial from $379</b>30s · no JP tax', mbarCta: 'Get a quote',
       lfTitle: 'Three fields and you are done',
       lfCompany: 'Company', lfEmail: 'Email', lfWant: 'What you need',
       lfSubmit: 'Send request', lfSending: 'Sending…',
@@ -515,7 +515,7 @@
     var d = t(), book = PRICE[CUR];
     var title = $('#priceTitle'); if (title) title.textContent = d.priceTitle;
     var cl = $('#curLabel'); if (cl) cl.textContent = d.curLabel;
-    $$('#curSwitch button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-cur') === CUR); });
+    $$('#curSwitch button').forEach(function (b) { var on = b.getAttribute('data-cur') === CUR; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var pg = $('#priceGrid'); if (pg) pg.innerHTML = d.plans.map(planCard).join('');
     var m = d.monthly, mu = book.unitMonth[LANG];
     var pm = $('#priceMonthly');
@@ -553,19 +553,25 @@
   }
 
   /* ---------- video modal ---------- */
-  var modal, vidBox, vidTitle, vidDesc;
+  var modal, vidBox, vidTitle, vidDesc, vidLast = null;
   function openVideo(id) {
+    if (!modal || !vidBox || !/^\d+$/.test(String(id || ''))) return;
     var w = null;
     for (var i = 0; i < WORKS.length; i++) if (WORKS[i].id === String(id)) { w = WORKS[i]; break; }
     if (!w) return;
-    vidBox.innerHTML = '<iframe title="' + esc(w.title[LANG]) + '" src="https://player.vimeo.com/video/' + id + '?autoplay=1&title=0&byline=0&portrait=0&dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    vidLast = document.activeElement || null;
+    vidBox.innerHTML = '<iframe title="' + esc(w.title[LANG]) + '" src="https://player.vimeo.com/video/' + encodeURIComponent(w.id) + '?autoplay=1&title=0&byline=0&portrait=0&dnt=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     vidTitle.textContent = w.title[LANG];
     vidDesc.textContent = w.cat[LANG] + ' · ' + w.catch[LANG];
-    modal.classList.add('show'); document.body.style.overflow = 'hidden';
+    modal.classList.add('show'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    var vc = $('#vidClose'); if (vc) try { vc.focus({ preventScroll: true }); } catch (e) { vc.focus(); }
     if (window.ZCTrack) window.ZCTrack.play(w.id, w.title.ja || w.title.en || '');
   }
   function closeVideo() {
-    modal.classList.remove('show'); vidBox.innerHTML = ''; document.body.style.overflow = '';
+    if (!modal) return;
+    modal.classList.remove('show'); modal.setAttribute('aria-hidden', 'true'); vidBox.innerHTML = '';
+    if (!mailModal || !mailModal.classList.contains('show')) document.body.style.overflow = '';
+    if (vidLast && typeof vidLast.focus === 'function') { try { vidLast.focus({ preventScroll: true }); } catch (e) {} vidLast = null; }
   }
   function bindCardClicks() {
     $$('[data-vid]').forEach(function (el) {
@@ -600,12 +606,16 @@
     var q = function (k, v) { return k + '=' + encodeURIComponent(v); };
     $('#mailGmailBtn').href = 'https://mail.google.com/mail/?view=cm&fs=1&' + q('to', to) + '&' + q('su', subject) + '&' + q('body', body);
     $('#mailOutlookBtn').href = 'https://outlook.live.com/mail/0/deeplink/compose?' + q('to', to) + '&' + q('subject', subject) + '&' + q('body', body);
+    if (!mailModal) return;
     mailModal.classList.add('show'); mailModal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    var mc = $('#mailClose'); if (mc) try { mc.focus({ preventScroll: true }); } catch (e) { mc.focus(); }
     if (window.ZCTrack) window.ZCTrack.event('mail_open', { to: to, page: (document.body.getAttribute('data-page') || '') });
   }
   function closeMailModal() {
+    if (!mailModal) return;
     mailModal.classList.remove('show'); mailModal.setAttribute('aria-hidden', 'true');
-    if (!modal.classList.contains('show')) document.body.style.overflow = '';
+    if (!modal || !modal.classList.contains('show')) document.body.style.overflow = '';
+    if (mailLast && typeof mailLast.focus === 'function') { try { mailLast.focus({ preventScroll: true }); } catch (e) {} mailLast = null; }
   }
   function showToast(msg) {
     var tEl = $('#toast'); tEl.textContent = msg; tEl.classList.add('show');
@@ -659,6 +669,11 @@
     }
     sel.innerHTML = html;
     if (cur) sel.value = cur;
+    var f = $('#leadForm');
+    if (f) {
+      if (f.company) f.company.placeholder = LANG === 'en' ? 'Your brand / company' : '株式会社○○';
+      if (f.email) f.email.placeholder = LANG === 'en' ? 'you@company.com' : 'you@example.co.jp';
+    }
   }
   function lfMsg(txt, kind) {
     var m = $('#lfMsg'); if (!m) return;
@@ -670,28 +685,34 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var d = t(), btn = f.querySelector('.lf-submit');
+      if (btn && btn.disabled) return;
       var email = (f.email.value || '').trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { lfMsg(d.lfErrEmail, 'err'); f.email.focus(); return; }
+      var wantText = (f.want && f.want.options && f.want.selectedIndex >= 0) ? f.want.options[f.want.selectedIndex].textContent : f.want.value;
       var payload = {
         company: (f.company.value || '').trim(), email: email, want: f.want.value,
-        hp: (f.hp.value || ''), page: 'home', lang: LANG, ref: (document.referrer || '').slice(0, 80)
+        hp: (f.hp.value || ''), page: page || 'home', lang: LANG, ref: (document.referrer || '').slice(0, 80)
       };
-      btn.disabled = true; lfMsg(d.lfSending, 'wait');
-      fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json(); })
+      if (btn) btn.disabled = true;
+      lfMsg(d.lfSending, 'wait');
+      var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var tm = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
+      fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) { return !!(j && j.lead === true); })
         .catch(function () { return false; })
         .then(function (ok) {
-          btn.disabled = false;
+          if (tm) clearTimeout(tm);
+          if (btn) btn.disabled = false;
           if (ok) {
             var want = payload.want;
             f.reset(); renderLeadForm(); lfMsg(d.lfOk, 'ok');
-            if (window.ZCTrack) window.ZCTrack.event('lead_submit', { want: want });
+            if (window.ZCTrack) window.ZCTrack.event('lead_submit', { want: want, page: payload.page });
           } else {
             /* 没被真正接收就绝不报成功：退回到已预填的邮件草稿 */
             lfMsg(d.lfFallback, 'err');
             var b = payload.company ? ('会社名 / Company: ' + payload.company + '\n') : '';
-            b += 'Email: ' + payload.email + '\n' + 'Want: ' + payload.want;
+            b += 'Email: ' + payload.email + '\n' + 'Want: ' + wantText;
             openMailModal('mailto:' + EMAIL + '?subject=' + encodeURIComponent(d.mail.subject) + '&body=' + encodeURIComponent(b), btn);
           }
         });
@@ -706,8 +727,26 @@
         if (l !== LANG) { LANG = l; CUR = LANG === 'en' ? 'USD' : 'JPY'; saveState(); renderAll(); if (window.ZCTrack) window.ZCTrack.event('lang_switch', { to: l }); }
         return;
       }
+      var navBtn = e.target.closest('#navToggle');
+      if (navBtn) {
+        var mn = $('#mobileNav');
+        if (mn) {
+          var open = !mn.classList.contains('open');
+          mn.classList.toggle('open', open); mn.setAttribute('aria-hidden', open ? 'false' : 'true');
+          navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        return;
+      }
+      if (e.target.closest('#mobileNav a')) {
+        var mn2 = $('#mobileNav'), nb2 = $('#navToggle');
+        if (mn2) { mn2.classList.remove('open'); mn2.setAttribute('aria-hidden', 'true'); }
+        if (nb2) nb2.setAttribute('aria-expanded', 'false');
+      } else if (!e.target.closest('header.site')) {
+        var mn3 = $('#mobileNav'), nb3 = $('#navToggle');
+        if (mn3 && mn3.classList.contains('open')) { mn3.classList.remove('open'); mn3.setAttribute('aria-hidden', 'true'); if (nb3) nb3.setAttribute('aria-expanded', 'false'); }
+      }
       var curBtn = e.target.closest('#curSwitch button');
-      if (curBtn) { CUR = curBtn.getAttribute('data-cur'); saveState(); renderPricing(); syncMailLinks(); if (window.ZCTrack) window.ZCTrack.event('cur_switch', { to: CUR }); return; }
+      if (curBtn) { var nextCur = curBtn.getAttribute('data-cur'); if (nextCur && nextCur !== CUR) { CUR = nextCur; saveState(); renderPricing(); syncMailLinks(); if (window.ZCTrack) window.ZCTrack.event('cur_switch', { to: CUR }); } return; }
 
       var faqQ = e.target.closest('.faq-q');
       if (faqQ) {
@@ -742,7 +781,12 @@
       }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { if (modal.classList.contains('show')) closeVideo(); if (mailModal.classList.contains('show')) closeMailModal(); }
+      if (e.key === 'Escape') {
+        if (modal && modal.classList.contains('show')) closeVideo();
+        if (mailModal && mailModal.classList.contains('show')) closeMailModal();
+        var mn = $('#mobileNav'), nb = $('#navToggle');
+        if (mn && mn.classList.contains('open')) { mn.classList.remove('open'); mn.setAttribute('aria-hidden', 'true'); if (nb) { nb.setAttribute('aria-expanded', 'false'); nb.focus(); } }
+      }
     });
   }
 
@@ -771,7 +815,6 @@
       renderAll();
       initEvents();
       initLeadForm();
-      renderLeadForm();
       initChrome();
       saveState();
     } catch (err) {
