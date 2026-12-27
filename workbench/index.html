@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-108';
+var VER = '20261227-112';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,15 @@ a{color:inherit;text-decoration:none}
 .tb-tip.show{display:inline-flex}
 .tb-tip:hover{color:var(--text);border-color:var(--border2)}
 @media(max-width:1100px){.tb-tip{display:none!important}}
+.cloud-notice{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 18px;background:#fff7ed;border-bottom:1px solid #fdba74;color:#9a3412;font-size:12.5px;font-weight:650;line-height:1.45}
+.cloud-notice.show{display:flex}
+.cloud-notice.err{background:#fef2f2;border-bottom-color:#fca5a5;color:#991b1b}
+.cloud-notice-txt{flex:1;min-width:200px}
+.cloud-notice-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cloud-notice-acts button{padding:6px 11px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;font-weight:700}
+.cloud-notice-acts .cloud-notice-pri{background:#9a3412;border-color:#9a3412;color:#fff}
+.cloud-notice.err .cloud-notice-acts .cloud-notice-pri{background:#991b1b;border-color:#991b1b}
+.cloud-notice-x{border:0!important;padding:4px 8px!important;font-size:16px!important;line-height:1}
 
 /* ============ LOGIN ============ */
 #loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;overflow:hidden;background:var(--bg)}
@@ -809,7 +818,7 @@ body{letter-spacing:0;text-rendering:optimizeLegibility}
 }
 
 /* 打印 */
-@media print{.sidebar,.topbar,.fab,.sync-bar,.toast{display:none!important}}
+@media print{.sidebar,.topbar,.fab,.sync-bar,.toast,.cloud-notice{display:none!important}}
 
 /* 减少动态效果 */
 @media (prefers-reduced-motion:reduce){
@@ -995,7 +1004,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-108) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-112) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1036,6 +1045,50 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
 .topbar{background:rgba(247,247,245,.88)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--border)!important}
 .fab{background:#06070A;color:#F5F4F0;border:1px solid rgba(245,244,240,.18)}
 .fab:hover{background:#D63D2E;border-color:#D63D2E}
+
+/* 12/27 重启战报卡 & 旧投客归档 */
+.rb-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-xs)}
+.rb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rb-title{font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.rb-pill{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:rgba(214,61,46,.1);color:var(--accent)}
+.rb-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rb-btn{padding:5px 11px;border-radius:6px;border:1px solid var(--border-strong);background:var(--card);color:var(--text-2);font-size:11.5px;font-weight:600}
+.rb-btn:hover{border-color:var(--text);color:var(--text)}
+.rb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:720px){.rb-grid{grid-template-columns:repeat(2,1fr)}}
+.rb-k{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:10px 12px}
+.rb-k b{display:block;font-size:20px;font-weight:700;color:var(--text);line-height:1.2}
+.rb-k span{display:block;font-size:11px;color:var(--text-3);margin-top:3px}
+.lg-sec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:14px}
+.lg-sec h3{font-size:13.5px;font-weight:700;margin:0 0 10px;color:var(--text)}
+.lg-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.lg-tbl th,.lg-tbl td{padding:8px 10px;border-bottom:1px solid var(--border2);text-align:left;vertical-align:top}
+.lg-tbl th{font-size:11px;color:var(--text-3);font-weight:600;background:var(--bg)}
+
+
+.no-filters{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.no-filters select,.no-filters input{height:32px;padding:0 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px}
+.no-badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.no-b-tob{background:#eff6ff;color:#1d4ed8}.no-b-toc{background:#fef3c7;color:#b45309}
+.no-b-human{background:#ecfdf5;color:#047857}.no-b-auto{background:#f3f4f6;color:#4b5563}.no-b-wait{background:#fef2f2;color:#b91c1c}
+.no-b-ammo{background:#f5f3ff;color:#6d28d9}
+.no-sel{height:26px;font-size:11px;border:1px solid var(--border);border-radius:5px;background:var(--bg);padding:0 4px}
+.nh-sec{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.nh-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.nh-hd h3{font-size:13.5px;font-weight:700;margin:0;color:var(--text)}
+.nh-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:720px){.nh-list{grid-template-columns:1fr}}
+.nh-card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:11px 12px;cursor:pointer;color:inherit}
+.nh-card:hover{border-color:var(--border-strong)}
+.nh-card.hold{opacity:.92}
+.nh-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.nh-name{font-size:13px;font-weight:700;color:var(--text)}
+.nh-meta{font-size:11px;color:var(--text-3);margin-top:2px}
+.nh-note{font-size:12px;color:var(--text-2);margin-top:6px;line-height:1.45}
+.no-b-hot{background:rgba(214,61,46,.1);color:var(--accent)}
+.no-b-hold{background:#f3f4f6;color:#4b5563}
+#sbGameGroup{position:relative;z-index:2}
+
 </style>
 </head>
 <body>
@@ -1057,7 +1110,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       <input class="finp" id="pwdIn" type="password" placeholder="输入密码" autocomplete="current-password" aria-label="密码" required/>
       <label class="lremember"><input type="checkbox" id="rememberMe" checked/> 记住登录（公用电脑请取消）</label>
       <button class="lbtn" type="submit">进入工作台</button>
-      <div class="lcloud"><button type="button" class="llink" onclick="openTokenDialog()">掉登录了？粘贴链接直接进</button> · <button type="button" class="llink" onclick="loginDiag()">登录不进去？点这里体检</button></div>
+      <div class="lcloud"><button type="button" class="llink" onclick="loginDiag()">登录不进去？点这里体检</button></div>
       <div class="lerr" id="lerr" role="alert" aria-live="polite"></div>
       <div class="lhint" id="lstatus"></div>
       <div class="lhint">仅限 AIVISTA 授权成员使用 · 30 分钟无操作自动锁定</div>
@@ -1084,6 +1137,8 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       <div role="button" tabindex="0" aria-label="工作台首页" class="sb-item on" data-page="home" onclick="goPage('home')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="sb-txt">工作台首页</span></div>
       <div role="button" tabindex="0" aria-label="获客线索" class="sb-item" data-page="leads" onclick="goPage('leads')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span class="sb-txt">获客线索</span><span class="sb-badge" id="sbLeadBadge" style="display:none">0</span></div>
       <div role="button" tabindex="0" aria-label="代理渠道" class="sb-item" data-page="agents" onclick="goPage('agents')"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.6"/><circle cx="4.8" cy="18" r="2.6"/><circle cx="19.2" cy="18" r="2.6"/><path d="M12 8.1v3.4M9.9 13.4L6.4 15.9M14.1 13.4l3.5 2.5"/></svg><span class="sb-txt">代理渠道</span><span class="sb-badge" id="sbAgentBadge" style="display:none">0</span></div>
+      <div role="button" tabindex="0" aria-label="新获客看板" class="sb-item" data-page="newops" onclick="goPage('newops')"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span class="sb-txt">新获客看板</span></div>
+      <div role="button" tabindex="0" aria-label="旧投客归档" class="sb-item" data-page="legacy" onclick="goPage('legacy')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span class="sb-txt">旧投客归档</span></div>
       <div role="button" tabindex="0" aria-label="客户管理" class="sb-item" data-page="clients" onclick="goPage('clients')"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="sb-txt">客户管理</span></div>
       <div role="button" tabindex="0" aria-label="分包商" class="sb-item" data-page="vendors" onclick="goPage('vendors')"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="sb-txt">分包商</span></div>
       <div role="button" tabindex="0" aria-label="作品与报价" class="sb-item" data-page="portfolio" onclick="goPage('portfolio')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="sb-txt">作品与报价</span></div>
@@ -1121,7 +1176,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
         <kbd>⌘ K</kbd>
       </div>
       <div class="tb-right">
-        <button class="tb-tip" id="offlineTip" type="button" onclick="openTokenDialog()" title="未连接云端 · 点一下配置">未连接云端</button>
+        <button class="tb-tip" id="offlineTip" type="button" onclick="promptRelogin()" title="登录已过期 · 点一下重新登录">未连接云端</button>
         <span class="tb-icon" id="themeToggle" onclick="toggleTheme()" title="切换深浅主题" role="button" tabindex="0" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
         <span class="tb-icon" id="syncIcon" onclick="onSyncClick()" onkeydown="if(event.key==='Enter')onSyncClick()" title="同步云端" role="button" tabindex="0" aria-label="同步云端数据"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5M3 12a9 9 0 0 1 15-6.7l3 2.7m0-5v5h-5"/></svg></span>
         <span class="tb-icon" onclick="goPage('notifications')" title="消息" role="button" tabindex="0" aria-label="消息通知"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-dot" id="bellDot" style="display:none"></span></span>
@@ -1131,6 +1186,14 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
         </div>
       </div>
     </header>
+    <div id="cloudNotice" class="cloud-notice" role="status" aria-live="polite">
+      <div class="cloud-notice-txt" id="cloudNoticeTxt"></div>
+      <div class="cloud-notice-acts">
+        <button type="button" id="cloudNoticeRetry" onclick="retryCloudSync()">重试</button>
+        <button type="button" class="cloud-notice-pri" id="cloudNoticeToken" onclick="promptRelogin()">重新登录</button>
+        <button type="button" class="cloud-notice-x" id="cloudNoticeClose" onclick="dismissCloudNotice()" aria-label="关闭提示">×</button>
+      </div>
+    </div>
     <main class="content">
       <h1 id="pageH1" class="sr-only">工作台首页</h1>
 
@@ -1144,6 +1207,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       </div>
       <div class="banner-tag" id="bnrTag" style="background:var(--blue-50);color:var(--blue);border:1px solid var(--blue-100);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:650"></div>
     </div>
+    <div id="rebootCard" class="rb-card"></div>
     <div class="stat-grid" id="homeKpi"></div>
     <div class="panel" id="todoPanel" style="margin:0 0 18px">
       <div class="panel-hd">
@@ -1470,10 +1534,9 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
     </div>
     <div class="card" style="padding:16px;margin-top:12px">
       <div class="team-sec" style="margin-top:0">云端同步</div>
-      <div class="item-meta" style="line-height:1.9">数据仓库 <b>TyouGithub/aivista-data</b>（私有）<br/>连接状态 <span id="cloudState">—</span></div>
-      <div style="font-size:11px;color:var(--text-3);line-height:1.7;margin-top:8px">令牌只保存在本机浏览器，不写入网页源码。换设备时重新粘贴一次即可。</div>
+      <div class="item-meta" style="line-height:1.9">数据仓库 <b>TyouGithub/aivista-data</b>（私有）<br/>连接状态 <span id="cloudState">云端代理 · 自动同步</span></div>
+      <div style="font-size:11px;color:var(--text-3);line-height:1.7;margin-top:8px">登录后由云端代理自动同步，无需在浏览器里配置 GitHub 令牌。</div>
       <div class="row-actions" style="margin-top:12px">
-        <button class="mini-btn" onclick="openTokenDialog()">配置访问令牌</button>
         <button class="mini-btn" onclick="syncNow()">立即同步</button>
       </div>
     </div>
@@ -1539,6 +1602,42 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
     <div id="notifList"></div>
   </div>
 
+  <!-- SUB: 12/27 新获客看板 -->
+  <div class="pg" id="pg-newops">
+    <div class="page-hdr">
+      <div>
+        <div class="page-hdr-title">12/27 新获客主看板（To B 代理表单 + To C 众筹/独立站）</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px">与旧池完全隔离：统一跟踪渠道、表单/IG入口、单品切入点、回复类型、复工日与破冰弹药状态。</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="rb-btn" onclick="openNewOpsModal()" style="background:#06070A;color:#F5F4F0;border-color:#06070A">+ 录入新客 / 代理</button>
+        <button type="button" class="rb-btn" onclick="goPage('legacy')">查看旧投客归档</button>
+      </div>
+    </div>
+    <div id="newOpsKpi" class="rb-grid" style="margin-bottom:14px"></div>
+    <div id="newOpsHotAgents" class="nh-sec"></div>
+    <div class="no-filters" id="newOpsFilters">
+      <select id="noFTrack" onchange="renderNewOps()"><option value="">全部线别</option><option value="ToB">To B 代理商</option><option value="ToC">To C 中小D2C</option></select>
+      <select id="noFReply" onchange="renderNewOps()"><option value="">全部回复类型</option><option value="人工回复">人工回复</option><option value="休假自动回复">休假自动回复</option><option value="待回音">待回音</option></select>
+      <select id="noFAmmo" onchange="renderNewOps()"><option value="">全部破冰弹药</option><option value="无">无弹药</option><option value="已出分镜">已出分镜</option><option value="已出预览">已出预览</option></select>
+      <select id="noFDue" onchange="renderNewOps()"><option value="">全部复工/跟进日</option><option value="due">今日及已超期</option><option value="has">已设复工/跟进日</option></select>
+      <input id="noFQ" type="search" placeholder="搜名称 / 渠道 / 切入点 / 回执..." oninput="renderNewOps()" style="flex:1;min-width:160px">
+    </div>
+    <div class="lg-sec" style="overflow-x:auto"><div id="newOpsTable"></div></div>
+  </div>
+
+  <!-- SUB: 旧投客归档 -->
+  <div class="pg" id="pg-legacy">
+    <div class="page-hdr">
+      <div>
+        <div class="page-hdr-title">旧投客归档（12/27 重启前）</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:4px">历史 Meta / 旧批次投客已独立归档，仅保留已投统计与有效回复记录，主工作区聚焦新打法。</div>
+      </div>
+      <button type="button" class="btn-sm" onclick="goPage('home')" style="padding:7px 14px;border-radius:6px;border:1px solid var(--border-strong);background:var(--card);font-size:12px;font-weight:600">返回首页</button>
+    </div>
+    <div id="legacyBody"></div>
+  </div>
+
     </main>
   </div>
 
@@ -1579,22 +1678,38 @@ const ICONS={users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a
 const GH_OWNER='TyouGithub', GH_REPO='aivista-data', GH_FILE='data.json';
 const GH_API='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
 const SHOWCASE_API='https://api.github.com/repos/'+GH_OWNER+'/startuplog/contents/showcase-data.json';
-const TOKEN_KEY='av_gh_token';
+const WB_API_URL='https://aivista-wb-api.aivista.workers.dev';
+const WB_SESSION_TOKEN_KEY='av_wb_session_token';
 /* 展示站访问统计中转（Cloudflare Workers）；未回填占位地址时不请求。 */
 const ANALYTICS_URL='https://aivista-analytics.aivista.workers.dev';
 const LEADS_API=ANALYTICS_URL+'/leads';
-/* 安全说明：访问令牌只保存在本机浏览器（localStorage），
-   绝不写进网页源码或仓库，避免公开页面泄露团队数据写权限。 */
-function getToken(){try{return (localStorage.getItem(TOKEN_KEY)||'').trim();}catch(e){return '';}}
-function tokenReady(){return getToken().length>=20;}
+/* 浏览器只保存云端代理签发的会话令牌，GitHub PAT 只放在 Worker 密钥里。 */
+function getSessionToken(){try{return (localStorage.getItem(WB_SESSION_TOKEN_KEY)||'').trim();}catch(e){return '';}}
+function setSessionToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(WB_SESSION_TOKEN_KEY,v);else localStorage.removeItem(WB_SESSION_TOKEN_KEY);}catch(e){}}
+function getToken(){return getSessionToken();}
+function tokenReady(){return getSessionToken().length>=20;}
 /* 手机输入法常见坑：全角数字/字母、首尾空格、零宽字符、换行——统一抹平后再校验 */
 function normInput(s){
   let v=String(s==null?'':s);
   try{v=v.normalize('NFKC');}catch(e){}
   return v.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\r\n\t]/g,' ').trim();
 }
-function setToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(TOKEN_KEY,v);else localStorage.removeItem(TOKEN_KEY);}catch(e){}}
-function ghHdr(){return {'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json','Content-Type':'application/json'};}
+function setToken(t){setSessionToken(t);}
+function wbHdr(){return {'Authorization':'Bearer '+getSessionToken(),'Content-Type':'application/json'};}
+function promptRelogin(msg){
+  expireSession(msg||'登录已过期，请重新登录');
+}
+function expireSession(msg){
+  setSessionToken('');
+  try{localStorage.removeItem(SESSION_KEY);}catch(e){}
+  TOKEN_REVOKED=false;
+  CU=null;
+  if($('app'))$('app').style.display='none';
+  if($('loginPage'))$('loginPage').style.display='flex';
+  if($('lerr'))$('lerr').textContent=msg||'登录已过期，请重新登录';
+  try{updateLoginStatus();}catch(e){}
+  try{updateSyncUI();}catch(e){}
+}
 
 /* UTF-8 安全的 Base64（替代已废弃的 unescape/escape） */
 function b64utf8(str){
@@ -1612,100 +1727,91 @@ function unb64utf8(b64){
 function _b64bytes(buf){let bin='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
 function _unb64bytes(str){const bin=atob(String(str||'').replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
 
-/* ═══ 云端连接配置弹层 ═══ */
-function openTokenDialog(){
-  const has=tokenReady();
-  openSheet('云端同步设置',
-   '<div style="font-size:12.5px;color:var(--text-2);line-height:1.75;margin-bottom:12px">'+
-   '团队数据存放在私有仓库 <b>'+GH_OWNER+'/'+GH_REPO+'</b>。'+
-   '为了不让公开网页泄露写权限，访问令牌只存在这台设备的浏览器里。</div>'+
-   '<div class="frow"><label>令牌 或 恢复链接（两种都可以）</label>'+
-   '<input id="tk-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_… 或 https://…/#t=…" value=""></div>'+
-   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px">'+
-   '<button type="button" class="mini-btn" onclick="readClipToken()">从剪贴板读取</button>'+
-   (has?'<button type="button" class="mini-btn" onclick="copyRestoreLink()">复制恢复链接</button>':'')+
-   '</div>'+
-   '<div style="font-size:11.5px;color:var(--text-3);line-height:1.8;background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0 14px">'+
-   '<b>只需要配一次</b>（长期有效，不用再管）：<br>'+
-   '1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token<br>'+
-   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b><br>'+
-   '3. Permissions → Repository permissions → <b>Contents: Read and write</b><br>'+
-   '4. Expiration 选 <b>No expiration</b>，生成后复制粘到上面 → 点「保存并同步」'+'</div>'+
-   '<div class="row-actions" style="gap:8px;flex-wrap:wrap">'+
-   '<button class="btn btn-p" style="width:auto;margin:0;padding:10px 18px" onclick="saveTokenFromUI()">保存并同步</button>'+
-   (has?'<button class="mini-btn d" onclick="clearTokenUI()">断开云端</button><button class="mini-btn" onclick="stripTokenFromUrl()">从地址栏移除令牌</button>':'')+
-   '</div>'+
-   '<div style="font-size:11px;color:var(--hint);margin-top:12px">当前状态：'+(has?'已连接 · 令牌 ••••'+tokenTail(getToken()):'未连接，数据只保存在本机')+' · 运行方式：'+(isStandalone()?'主屏 App':'浏览器标签')+
-   '<br>链接里的令牌：'+(((location.hash||'').includes('t='))?'<b>已写入地址栏</b>（点图标打开也能自动登录，建议保持）':'未写入（掉登录后需要重新粘贴）')+'</div>');
+function onSyncClick(){if(!tokenReady()){promptRelogin();return;}syncNow();}
+let _cloudSyncErr='';
+let _cloudErrToast='';
+let _cloudNoticeDismissed='';
+function isGhFail(r){return !r||typeof r==='string';}
+function cloudFailMessage(code){
+  if(code==='unauthorized'||code==='forbidden'||code==='noauth')return '登录已过期，请重新登录';
+  if(code==='notfound')return '仓库/文件不可访问（404）';
+  if(code==='timeout')return '请求超时';
+  if(code==='network'||code==='neterr')return '无法连接云端登录服务，请检查网络后重试';
+  if(code==='revoked')return '登录已过期，请重新登录';
+  if(code==='conflict')return '云端有冲突，稍后自动重试';
+  return '云端同步失败，请检查网络后重试';
 }
-/* 允许粘贴三种东西：① 纯令牌 github_pat_xxx ② 恢复链接 https://…/#t=xxx ③ 带 ?t= 的查询串 */
-function extractToken(raw){
-  let v=(raw||'').trim();
-  if(!v)return '';
-  const m=v.match(/[#?&]t=([^&\s"'<>]+)/);
-  if(m)v=m[1];
-  try{v=decodeURIComponent(v);}catch(e){}
-  return v.replace(/^["'<>]+|["'<>]+$/g,'').trim();
-}
-/* 一键从剪贴板读取绑定链接（iOS 需要用户手势，点按钮即可） */
-async function readClipToken(){
+function stopStuckLoaders(){
   try{
-    const t=await navigator.clipboard.readText();
-    const v=extractToken(t);
-    if(v.length<20){toast('剪贴板里没有可用的令牌或绑定链接');return;}
-    const inp=$('tk-in');if(inp)inp.value=v;
-    toast('已读取，点「保存并同步」完成绑定');
-  }catch(e){toast('读不到剪贴板：请长按输入框手动粘贴');}
-}
-/* 可选：把令牌从地址栏移除（本机仍保留，只是链接不再自带令牌） */
-function stripTokenFromUrl(){
-  try{history.replaceState(null,'',location.pathname);}catch(e){}
-  localStorage.setItem('av_keep_hash','0');
-  toast('已从地址栏移除令牌；本机仍保留，不影响本次使用');
-}
-async function saveTokenFromUI(){
-  const raw=($('tk-in')&&$('tk-in').value||'').trim();
-  const v=extractToken(raw);
-  if(v.length<20){toast('看不清令牌：应为 github_pat_ 开头，或含 #t= 的整条链接');return;}
-  setToken(v);TOKEN_REVOKED=false;
-  /* 绑定成功后把令牌写回地址栏：以后从主屏幕图标/书签打开，URL 本身就能证明身份 */
-  pinUrlToken(null);
-  if(typeof CU!=='undefined'&&CU){closeModal();toast('已连接云端，正在同步…');updateSyncUI();syncNow();return;}
-  // 未登录：先按令牌在台账里认人，认到就直接登录
-  toast('正在校验令牌…');
-  try{
-    const r=await ghFetch();
-    if(r&&r.value){
-      const h=await myTokenHash(),rec=findTokRec(r.value.tokens,h,tokenTail(v));
-      if(rec&&rec.status==='revoked'){
-        closeModal();TOKEN_REVOKED=true;updateSyncUI();
-        toast('这个令牌已被管理员作废，请联系 CEO 重新发一个');return;
-      }
-      const owner=rec&&rec.owner&&r.value.users&&r.value.users[rec.owner]?rec.owner:null;
-      if(owner){
-        mergeRemoteIntoLocal(r.value);
-        closeModal();
-        toast('已用令牌登录：'+(r.value.users[owner].nick||r.value.users[owner].name));
-        localStorage.setItem('av_remember','1');
-        enterApp(owner);
-        return;
-      }
+    if(typeof _wlState!=='undefined'&&_wlState==='loading'){
+      try{if(_wlAbort)_wlAbort.abort();}catch(_){}
+      _wlState=tokenReady()?'err':'noauth';
+      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'登录已过期，读不到线索。';
     }
-  }catch(e){console.warn('[AIVISTA] 令牌校验失败',e);}
-  closeModal();
-  toast('已连接云端，请继续登录');
+  }catch(e){}
+  try{if(typeof _anlyBusy!=='undefined')_anlyBusy=false;}catch(e){}
+  const mailBtn=$('syncMailBtn');
+  if(mailBtn&&mailBtn.disabled){mailBtn.disabled=false;mailBtn.textContent='↻ 更新邮件';}
 }
-function clearTokenUI(){
-  showConfirm('断开云端','断开后数据只保存在本机，确定吗？').then(ok=>{
-    if(!ok)return;setToken('');closeModal();localStorage.removeItem(GH_SHA_KEY);setSyncBar('local');updateSyncUI();toast('已断开云端');
-  });
+function renderCloudNotice(){
+  const box=$('cloudNotice'),txt=$('cloudNoticeTxt'),retry=$('cloudNoticeRetry'),closeBtn=$('cloudNoticeClose'),tokenBtn=$('cloudNoticeToken');
+  if(!box)return;
+  if(!CU){box.classList.remove('show','err');return;}
+  const disconnected=!tokenReady()||TOKEN_REVOKED;
+  if(disconnected){
+    box.classList.add('show');box.classList.remove('err');
+    if(txt)txt.textContent='登录已过期，请重新登录后同步云端数据';
+    if(retry)retry.style.display='none';
+    if(closeBtn)closeBtn.style.display='none';
+    if(tokenBtn)tokenBtn.textContent='重新登录';
+    stopStuckLoaders();
+    return;
+  }
+  if(_cloudSyncErr&&_cloudNoticeDismissed!==_cloudSyncErr){
+    box.classList.add('show','err');
+    if(txt)txt.textContent=cloudFailMessage(_cloudSyncErr);
+    if(retry)retry.style.display='';
+    if(closeBtn)closeBtn.style.display='';
+    if(tokenBtn)tokenBtn.textContent='重新登录';
+    return;
+  }
+  box.classList.remove('show','err');
 }
-function onSyncClick(){if(!tokenReady()){openTokenDialog();return;}syncNow();}
+function dismissCloudNotice(){
+  if(_cloudSyncErr)_cloudNoticeDismissed=_cloudSyncErr;
+  renderCloudNotice();
+}
+function retryCloudSync(){
+  _cloudNoticeDismissed='';
+  if(!tokenReady()||TOKEN_REVOKED){promptRelogin();return;}
+  syncNow();
+}
+function showCloudSyncError(code,quiet){
+  _cloudSyncErr=code||'error';
+  _cloudNoticeDismissed='';
+  stopStuckLoaders();
+  setSyncBar(code==='revoked'?'revoked':'error');
+  if(!quiet||_cloudErrToast!==_cloudSyncErr){
+    toast(cloudFailMessage(_cloudSyncErr));
+    _cloudErrToast=_cloudSyncErr;
+  }
+  updateSyncUI();
+  try{if(CU)refreshViews();}catch(e){}
+  stopStuckLoaders();
+}
+function clearCloudSyncError(){
+  const had=_cloudSyncErr;
+  _cloudSyncErr='';
+  _cloudErrToast='';
+  _cloudNoticeDismissed='';
+  renderCloudNotice();
+  if(had){try{if(CU)refreshViews();}catch(e){}}
+}
 function updateSyncUI(){
   const tip=$('offlineTip'),ic=$('syncIcon');
   if(!tokenReady()){
-    if(tip)tip.classList.toggle('show',!!CU);
-    if(ic)ic.title='未连接云端 · 点一下配置';
+    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='登录已过期';}
+    if(ic)ic.title='登录已过期 · 点一下重新登录';
   }else if(TOKEN_REVOKED){
     if(tip){tip.classList.toggle('show',!!CU);tip.textContent='令牌已作废 · 只能查看';}
     if(ic)ic.title='令牌已被管理员作废，只能查看';
@@ -1714,7 +1820,8 @@ function updateSyncUI(){
     if(ic)ic.title='已连接云端 · 点击立即同步';
   }
   const foot=$('cloudState');
-  if(foot){foot.textContent=!tokenReady()?'未连接（本机保存）':(TOKEN_REVOKED?'令牌已作废 · 只能查看':('已连接 · '+(localStorage.getItem(LAST_SYNC_AT)||'等待首次同步')));}
+  if(foot){foot.textContent=!tokenReady()?'未登录（请重新登录）':('云端代理 · 自动同步'+(localStorage.getItem(LAST_SYNC_AT)?(' · '+localStorage.getItem(LAST_SYNC_AT)):''));}
+  renderCloudNotice();
 }
 
 /* ═══ 令牌台账：CEO 统一登记 / 作废成员令牌 ═══
@@ -1914,7 +2021,7 @@ function defaultData(){return {
     jiashuo:{name:'张佳硕',enName:'Jasper Zhang',nick:'佳硕',role:'创始人 · CEO',bio:'Connecting AI creativity with global business.',av:'硕',isOwner:true,color:'#1a1f2e',pwdHash:'pbkdf2$150000$UTKSojiMjpHw2lNcCeZnIw==$MV3FsjMWANUYuiYAXJVye7ZcWZQjRM+L/W6YaBQF/YY=',pwdAt:0},
     lingling:{name:'张灵灵',enName:'Lingling Zhang',nick:'灵灵',role:'联合创始人',bio:'专注交付与品质。',av:'灵',color:'#1a1f2e',pwdHash:'pbkdf2$150000$83CoR5l1Ad8/Njt7LoKaWg==$2cUPcP5WndRhvGQ+ECppVSSnSd3GuVIwh7u+ivXjb1s=',pwdAt:0}
   },
-  stage:1,clients:[],leads:[],webLeads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),
+  stage:1,clients:[],leads:[],webLeads:[],vendors:[],agents:seedAgents(),samples:[],quotes:[],checklist:defaultChecklist(),newOps:[],
   roadmap:defaultRoadmap(),meetings:[],tasks:[],assignedTasks:[],memos:{},publicAccounts:defaultPubAccounts(),customModules:[],
   activities:[],gameAccounts:[],incomeRecords:[],notifications:[],tokens:[],
   settings:{goalMargin:25,goalRounds:2,goalRepurchase:3}
@@ -1930,7 +2037,7 @@ function getLocal(){try{
     if(!u.pwd&&!u.pwdHash){u.pwdHash=v.pwdHash;u.pwdAt=0;dirty=true;}});
   Object.keys(d.users||{}).forEach(k=>{const u=d.users[k];if(u&&u.pwdHash&&u.pwd){delete u.pwd;dirty=true;}});
   if(d.stage===undefined){d.stage=1;dirty=true;}
-  ['clients','leads','webLeads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
+  ['clients','leads','webLeads','vendors','agents','samples','quotes','tasks','assignedTasks','activities','gameAccounts','incomeRecords','publicAccounts','customModules','roadmap','meetings','notifications','tokens','newOps'].forEach(k=>{if(!Array.isArray(d[k])){d[k]=def[k]||[];dirty=true;}});
   /* 代理渠道种子：首次升级补入已核实的 6 家入口，之后以用户删改后的为准 */
   if(!d._agentSeed){if(!Array.isArray(d.agents)||!d.agents.length)d.agents=seedAgents();d._agentSeed=true;dirty=true;}
   /* 代理渠道口径迁移（077）：状态「洽谈中/面谈中」统一成「面談中」，与下拉选项一致 */
@@ -1984,45 +2091,38 @@ function setSyncBar(s){const b=$('syncBar');b.className='sync-bar'+(s?' '+s:'');
   else if(s==='revoked')$('syncIcon').title='令牌已作废 · 只能查看';
   else if(s==='local')$('syncIcon').title='未连接云端 · 点击配置';}
 
-// —— GitHub Contents API：读取云端 data.json ——
+// —— 云端代理：读取 / 写入 data.json ——
 async function ghFetch(){
   if(!tokenReady())return 'noauth';
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-    const r=await fetch(GH_API+'?t='+Date.now(),{headers:ghHdr(),cache:'no-store',signal:c.signal});
-    clearTimeout(t);
-    if(r.status===404)return {value:null,sha:null};
-    if(r.status===401||r.status===403)return 'noauth';
+    let r;
+    try{r=await fetch(WB_API_URL+'/api/data?t='+Date.now(),{headers:wbHdr(),cache:'no-store',signal:c.signal});}
+    finally{clearTimeout(t);}
+    if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
+    if(r.status===404)return 'notfound';
     if(!r.ok)return 'error';
     const j=await r.json();
-    let value=null;
-    try{
-      let txt='';
-      if(j.content && j.encoding==='base64'){txt=unb64utf8(j.content);}
-      else if(j.download_url){
-        const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),20000);
-        try{
-          const rr=await fetch(j.download_url,{cache:'no-store',signal:c2.signal});
-          if(!rr.ok)return 'error';
-          txt=await rr.text();
-        }finally{clearTimeout(t2);}
-      }
-      if(txt && txt.trim()){value=JSON.parse(txt);}
-    }catch(e){return 'error';}
-    return {value,sha:j.sha||null};
-  }catch(e){return 'timeout';}
+    if(!j||j.ok!==true)return 'error';
+    return {value:j.value||null,sha:j.sha||null};
+  }catch(e){
+    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return 'timeout';
+    return 'network';
+  }
 }
 async function ghPut(value,sha){
+  if(!tokenReady())return 'unauthorized';
   try{
-    const body={message:'sync aivista data '+nowStr(),content:b64utf8(JSON.stringify(value))};
-    if(sha)body.sha=sha;
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-    const r=await fetch(GH_API,{method:'PUT',headers:ghHdr(),body:JSON.stringify(body),signal:c.signal});
-    clearTimeout(t);
-    if(r.ok||r.status===201){const j=await r.json().catch(()=>null);return (j&&j.content&&j.content.sha)||'ok';}
-    if(r.status===401||r.status===403)return 'forbidden';
+    let r;
+    try{
+      r=await fetch(WB_API_URL+'/api/data',{method:'PUT',headers:wbHdr(),body:JSON.stringify({value:value,sha:sha||null,message:'sync aivista data '+nowStr()}),signal:c.signal});
+    }finally{clearTimeout(t);}
+    if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
     if(r.status===409||r.status===422)return 'conflict';
-    return false;
+    if(!r.ok)return false;
+    const j=await r.json().catch(()=>null);
+    return (j&&j.sha)||'ok';
   }catch(e){return false;}
 }
 
@@ -2031,7 +2131,7 @@ async function ghPut(value,sha){
    解决旧版「谁后写谁覆盖」导致的互相覆盖、改稿丢失问题
    ══════════════════════════════════════════════════════════════ */
 const BASE_KEY='av_base';
-const SYNC_COLLECTIONS=['clients','leads','vendors','samples','quotes','checklist','roadmap','meetings','tasks','assignedTasks','gameAccounts','incomeRecords','publicAccounts','customModules','notifications','activities','tokens'];
+const SYNC_COLLECTIONS=['clients','leads','vendors','samples','quotes','checklist','roadmap','meetings','tasks','assignedTasks','gameAccounts','incomeRecords','publicAccounts','customModules','notifications','activities','tokens','newOps'];
 function clone(o){try{return o==null?null:JSON.parse(JSON.stringify(o));}catch(e){return null;}}
 /* 只要成员已有密码哈希，就绝不保留明文 pwd（旧设备合并/推送时兜底清理） */
 function scrubPwd(d){
@@ -2139,44 +2239,16 @@ async function pushOnce(){
   for(let attempt=0;attempt<2;attempt++){
     const cur=await ghFetch();
     if(cur==='noauth')return 'noauth';
-    if(cur==='timeout'||cur==='error')return 'neterr';
+    if(cur==='unauthorized')return 'unauthorized';
+    if(cur==='notfound'||cur==='timeout'||cur==='network'||cur==='error')return cur;
     const base=readBase(),local=getLocal();
     let value=local;
     if(cur.value){
       value=base?mergeData(base,local,cur.value):adoptRemote(local,cur.value);
       if(!same(value,local))setLocal(value);
     }
-    // —— 令牌台账闸门：云端标记作废的令牌一律不允许写入 ——
-    const myHash=await myTokenHash(), myTail=tokenTail(getToken());
-    if(cur.value){
-      const rec=findTokRec(cur.value.tokens,myHash,myTail);
-      if(rec&&rec.status==='revoked'){TOKEN_REVOKED=true;return 'revoked';}
-      TOKEN_REVOKED=false;
-    }
-    // 台账登记：首次带令牌同步时自动登记；之后只刷新最后使用时间
-    const reg=tokenReg(value);
-    let mine=findTokRec(reg,myHash,myTail);
-    if(!mine&&myHash){
-      mine={id:'tk_'+Date.now().toString(36),hash:myHash,tail:myTail,owner:CU||OWNER,label:deviceLabel(),status:'active',createdAt:Date.now(),lastUsedAt:0,by:CU||OWNER};
-      reg.push(mine);
-    }
-    if(mine&&!mine.status)mine.status='active';
-    if(mine&&(!mine.lastUsedAt||Date.now()-Number(mine.lastUsedAt)>6*3600*1000)){mine.lastUsedAt=Date.now();}
-    if(!same(value,local))setLocal(value);
-    // 同一令牌被多台设备自动登记时，按哈希去重；作废状态优先
-    if(Array.isArray(value.tokens)){
-      const seen={},out=[];
-      value.tokens.forEach(t=>{
-        if(!t)return;
-        const k=t.hash||('id:'+t.id),p=seen[k];
-        if(!p){seen[k]=t;out.push(t);return;}
-        if(p.status==='revoked'||t.status==='revoked')p.status='revoked';
-        p.lastUsedAt=Math.max(Number(p.lastUsedAt||0),Number(t.lastUsedAt||0));
-        if(!p.label&&t.label)p.label=t.label;
-      });
-      value.tokens=out;
-    }
-    setLocal(value);   // 台账变更（新登记 / 刷新最后使用时间）需要落到本地，否则本机列表看不到
+    // 会话由云端代理签发，不再把浏览器令牌写入 GitHub 台账
+    TOKEN_REVOKED=false;
     const res=await ghPut(scrubPwd(value),cur.sha||null);
     if(res==='conflict')continue;
     if(res==='forbidden')return 'forbidden';
@@ -2188,12 +2260,12 @@ async function pushOnce(){
   return 'conflict';
 }
 function afterPush(r){
-  if(r==='ok'){setSyncBar('ok');updateSyncUI();return true;}
+  if(r==='ok'){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return true;}
   if(r==='noauth'){setSyncBar('local');updateSyncUI();return false;}
-  if(r==='revoked'){setSyncBar('revoked');updateSyncUI();toast('这台设备的令牌已被管理员作废，只能查看');return false;}
-  if(r==='forbidden'){setSyncBar('error');toast('令牌没有写入权限，请重新配置');return false;}
-  if(r==='conflict'){setSyncBar('error');pendingSync=true;toast('云端有冲突，稍后自动重试');return false;}
-  setSyncBar('error');pendingSync=true;return false;
+  if(r==='revoked'){TOKEN_REVOKED=true;showCloudSyncError('revoked');return false;}
+  if(r==='forbidden'||r==='unauthorized'){promptRelogin('登录已过期，请重新登录');return false;}
+  if(r==='conflict'){pendingSync=true;showCloudSyncError('conflict');return false;}
+  pendingSync=true;showCloudSyncError(r||'error');return false;
 }
 async function forcePush(){
   if(!tokenReady()){setSyncBar('local');updateSyncUI();return;}
@@ -2201,23 +2273,24 @@ async function forcePush(){
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
   try{ afterPush(await pushOnce()); }
-  catch(e){console.warn('[AIVISTA] 同步失败，数据已存本地',e);setSyncBar('error');pendingSync=true;}
-  finally{isSyncing=false;}
+  catch(e){console.warn('[AIVISTA] 同步失败，数据已存本地',e);pendingSync=true;showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 async function syncNow(){
-  if(!tokenReady()){openTokenDialog();return;}
-  if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');return;}
+  if(!tokenReady()){promptRelogin();updateSyncUI();return;}
+  if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');showCloudSyncError('network');return;}
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
   const before=JSON.stringify(getLocal());
   try{
     const r=await pushOnce();
     if(afterPush(r)){refreshViews();toast(before===JSON.stringify(getLocal())?'已是最新数据':'已合并并同步云端改动');}
-  }catch(e){console.warn('[AIVISTA] syncNow',e);setSyncBar('error');}
-  finally{isSyncing=false;}
+  }catch(e){console.warn('[AIVISTA] syncNow',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 /* 登录后确保本机令牌在台账里有记录（没有就补一次推送自动登记） */
 async function ensureTokenRegistered(){
+  return;
   if(!tokenReady()||!CU)return;
   const h=await myTokenHash();if(!h)return;
   const tail=tokenTail(getToken());
@@ -2226,22 +2299,24 @@ async function ensureTokenRegistered(){
   if(r&&r.value&&findTokRec(r.value.tokens,h,tail))return;
   pushLater();
 }
-async function pollCloud(){  if(!isOnline||isSyncing||document.hidden||!tokenReady())return;
+async function pollCloud(){  if(!isOnline||isSyncing||document.hidden||!tokenReady()){if(CU)updateSyncUI();return;}
   const r=await ghFetch();
-  if(!r||r==='noauth'||r==='timeout'||r==='error'||!r.value||!r.sha)return;
-  if(r.sha===localStorage.getItem(GH_SHA_KEY))return;
+  if(r==='noauth'||r==='unauthorized'){return;}
+  if(isGhFail(r)){showCloudSyncError(r,true);return;}
+  if(!r.value||!r.sha){showCloudSyncError('error',true);return;}
+  if(r.sha===localStorage.getItem(GH_SHA_KEY)){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return;}
   isSyncing=true;
   try{
     const base=readBase(),local=getLocal();
     const merged=base?mergeData(base,local,r.value):adoptRemote(local,r.value);
     const before=newUnreadCount(local);
     setLocal(merged);localStorage.setItem(GH_SHA_KEY,r.sha);saveBase(r.value);
-    refreshViews();setSyncBar('ok');
+    refreshViews();clearCloudSyncError();setSyncBar('ok');updateSyncUI();
     const after=newUnreadCount(merged);
     if(after>before)showNotifyToast(after);
     if(!same(merged,r.value))await pushOnce();  // 本地还有未推送改动，补推
-  }catch(e){console.warn('[AIVISTA] poll',e);}
-  finally{isSyncing=false;}
+  }catch(e){console.warn('[AIVISTA] poll',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'error',true);}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 function refreshViews(){
   if($('modal')&&$('modal').classList.contains('show')){updateBadges();return;}
@@ -2357,7 +2432,7 @@ let curPage='home';
 function toggleFab(force){const m=$('fabMenu'),o=$('fabOverlay');const show=force===undefined?!m.classList.contains('show'):force;
   if(show){const items=FAB_MENU[curPage]||[];if(!items.length){toast('当前页面无添加项');return;}m.innerHTML=items.map(i=>'<div class="fab-item" onclick="'+i[2]+'()"><span class="fi">'+i[0]+'</span>'+i[1]+'</div>').join('');m.classList.add('show');o.classList.add('show');}
   else{m.classList.remove('show');o.classList.remove('show');}}
-const SUB_PAGES=['profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','gameacc','notifications','leads','agents','docs','calc'];
+const SUB_PAGES=['profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','gameacc','notifications','leads','agents','docs','calc','legacy','newops'];
 function goPage(p){
   if((p==='gameacc')&&CU!==OWNER){toast('无权访问');return;}
   curPage=p;
@@ -2375,7 +2450,7 @@ function goPage(p){
   toggleFab(false);toggleMobileNav(false);window.scrollTo(0,0);renderPage(p);setTimeout(labelizeTables,60);
 }
 const PAGE_TITLES={home:'工作台首页',clients:'客户 · 订单',vendors:'分包商',portfolio:'作品 · 报价',compliance:'合规风控',
-  tasks:'任务中心',leads:'获客线索',agents:'代理渠道',meetings:'会议记录',notifications:'消息通知',publicAccounts:'公用账号',memo:'我的备忘录',
+  tasks:'任务中心',leads:'获客线索',agents:'代理渠道',meetings:'会议记录',notifications:'消息通知',legacy:'旧投客归档',newops:'12/27 新获客看板',publicAccounts:'公用账号',memo:'我的备忘录',
   roadmap:'创业路线',team:'团队介绍',profile:'个人设置',profileEdit:'编辑资料',gameacc:'游戏账号',docs:'文书模板中心',calc:'报价计算器'};
 
 /* ═══ LOGIN / PERM ═══ */
@@ -2393,10 +2468,7 @@ function localNameList(){
   try{const us=getLocal().users||{};return Object.keys(us).map(k=>(us[k].nick||us[k].name||k)).slice(0,6).join('、');}catch(e){return '';}
 }
 function noUserMsg(){
-  const names=localNameList();
-  if(!tokenReady())
-    return '这台手机没有绑定令牌，密码无法联网校验。请扫 CEO 给的二维码，或点上面「掉登录了？粘贴链接直接进」'+(names?('（本机已有：'+names+'）'):'');
-  return '用户名不存在，请检查输入（可用中/英姓名或昵称）';
+  return '用户名或密码错误';
 }
 let _loginPending=false;
 /* 登录：PBKDF2 校验 + 失败限流 + 自动升级旧明文密码 */
@@ -2404,103 +2476,44 @@ async function login(){
   if(_loginPending)return;
   const pw=normInput($('pwdIn').value);
   const name=normInput($('userIn').value);
-  // 空密码 + 空姓名 + 本机已有登记过的令牌 → 直接用令牌认人进入
-  if(!pw&&!name&&tokenReady()){
-    /* 链接里带了账号提示（#t=…&u=jiashuo）：直接认出是谁，弱网/无网也能一键进 */
-    let hint='';try{hint=localStorage.getItem('av_tok_hint')||'';}catch(e){}
-    if(hint&&getLocal().users[hint]){
-      const u=getLocal().users[hint];
-      localStorage.setItem(SESSION_KEY,hint);localStorage.setItem('av_remember','1');
-      $('lerr').textContent='';toast('已用链接里的令牌进入：'+(u.nick||u.name));
-      enterApp(hint);return;
-    }
-    _loginPending=true;
-    try{
-      const r=await ghFetch();
-      if(r&&r.value){
-        const h=await myTokenHash(),rec=findTokRec(r.value.tokens,h,tokenTail(getToken()));
-        if(rec&&rec.status==='revoked'){TOKEN_REVOKED=true;$('lerr').textContent='本机令牌已被管理员作废，请联系 CEO';return;}
-        if(rec&&rec.owner&&r.value.users&&r.value.users[rec.owner]){
-          mergeRemoteIntoLocal(r.value);
-          localStorage.setItem(SESSION_KEY,rec.owner);localStorage.setItem('av_remember','1');
-          $('lerr').textContent='';
-          toast('已用本机令牌进入：'+(r.value.users[rec.owner].nick||r.value.users[rec.owner].name));
-          enterApp(rec.owner);return;
-        }
-      }
-    }catch(e){console.warn('[AIVISTA] 令牌登录失败',e);}
-    finally{_loginPending=false;}
-    $('lerr').textContent='请填姓名和密码，或先粘贴令牌';return;
-  }
-  let uid=findUid(name);
-  if(!uid){
-    if(!tokenReady()){$('lerr').textContent=noUserMsg();return;}
-    const b0=document.querySelector('.lbtn');if(b0){b0.disabled=true;b0.style.opacity='.7';}
-    let netTry='';
-    try{
-      const r=await ghFetch();
-      if(r==='timeout'||r==='error'||r==='noauth'){netTry='fail';}
-      else if(r&&r.value&&r.value.users){const key=findUidIn(r.value.users,name);
-        if(key){mergeRemoteIntoLocal(r.value);uid=key;}}
-    }catch(e){netTry='fail';console.warn('[AIVISTA] 新设备校验失败',e);}
-    finally{if(b0){b0.disabled=false;b0.style.opacity='1';}}
-    if(!uid){
-      if(netTry==='fail'){
-        $('lerr').textContent='读不到云端名单（网络或令牌问题）。请连网后重试，或点「掉登录了？粘贴链接直接进」。';
-        return;
-      }
-      let rn='';try{const us=getLocal().users||{};rn=Object.keys(us).map(k=>(us[k].nick||us[k].name||k)).slice(0,8).join('、');}catch(e){}
-      $('lerr').textContent='用户名不存在。'+(rn?('云端可选：'+rn):'')+'（中/英姓名、昵称都认）';
-      return;
-    }
-  }
-  const wait=lockSeconds(uid);
-  if(wait){$('lerr').textContent='尝试次数过多，请 '+wait+' 秒后再试';return;}
+  if(!name||!pw){$('lerr').textContent='请填写姓名和密码';return;}
   const btn=document.querySelector('.lbtn');
   _loginPending=true;$('lerr').textContent='';
   if(btn){btn.disabled=true;btn.style.opacity='.7';}
   try{
-    let store=getLocal(),user=store.users[uid];
-    let ok=await verifyPassword(user,pw);
-    let netTry='';
-    if(!ok&&tokenReady()){
-      // 本地密码不对：再从云端校验（其他设备可能改过密码）
-      const r=await ghFetch();
-      if(r==='timeout'||r==='error'||r==='noauth'){netTry='fail';}
-      else{
-        const remoteUser=(r&&r.value&&r.value.users)?r.value.users[uid]:null;
-        if(remoteUser&&await verifyPassword(remoteUser,pw)){
-          ok=true;mergeRemoteIntoLocal(r.value);store=getLocal();user=store.users[uid];
-        }else netTry='ok';
-      }
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+    let res;
+    try{
+      res=await fetch(WB_API_URL+'/api/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:name,password:pw}),
+        signal:c.signal
+      });
+    }finally{clearTimeout(tm);}
+    let data=null;
+    try{data=await res.json();}catch(e){data=null;}
+    if(res.status===401){
+      $('lerr').textContent='用户名或密码错误';
+      $('pwdIn').value='';
+      return;
     }
-    if(!ok){
-      noteFail(uid);
-      const noPwd=!user||(!user.pwd&&!user.pwdHash);
-      let msg;
-      if(noPwd){
-        msg=(netTry==='fail')
-          ?'这台手机没有该账号的密码记录，云端也读不到（网络问题）。请连网后重试，或点「掉登录了？粘贴链接直接进」。'
-          :'这台手机没有该账号的密码记录。请点「掉登录了？粘贴链接直接进」，或让 CEO 重新发一次二维码。';
-      }else if(netTry==='fail'){
-        msg='密码与本机记录不一致，云端此刻也读不到（网络问题）。请连网重试，或点「掉登录了？粘贴链接直接进」。';
-      }else{
-        msg='密码错误，请重试';
-      }
-      $('lerr').textContent=msg;
-      $('pwdIn').value='';return;
+    if(!res.ok||!data||data.ok!==true||!data.token||!data.uid||!data.value){
+      $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
+      return;
     }
-    noteSuccess(uid);
-    // 旧明文密码：登录成功后立刻升级为 PBKDF2 哈希
-    if(!user.pwdHash){
-      const h=await hashPassword(pw);
-      if(h){const s2=getLocal();s2.users[uid].pwdHash=h;delete s2.users[uid].pwd;s2.users[uid].pwdAt=Date.now();setLocal(s2);pushLater();}
-    }
-    localStorage.setItem(SESSION_KEY,uid);
+    setSessionToken(data.token);
+    if(data.sha)localStorage.setItem(GH_SHA_KEY,data.sha);
+    setLocal(data.value);
+    saveBase(data.value);
+    localStorage.setItem(LAST_SYNC_AT,nowStr());
+    localStorage.setItem(SESSION_KEY,data.uid);
+    localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
     $('pwdIn').value='';$('lerr').textContent='';
-    enterApp(uid);
+    enterApp(data.uid);
   }catch(e){
-    console.error('[AIVISTA] 登录异常',e);$('lerr').textContent='登录失败，请重试';
+    console.error('[AIVISTA] 登录异常',e);
+    $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
   }finally{
     _loginPending=false;
     if(btn){btn.disabled=false;btn.style.opacity='1';}
@@ -2515,20 +2528,25 @@ async function loginDiag(){
   L.push('UA: '+navigator.userAgent);
   L.push('安全上下文(https): '+(window.isSecureContext?'是':'否'));
   L.push('WebCrypto: '+((window.crypto&&crypto.subtle&&crypto.subtle.importKey)?'可用':'不可用（走 JS 兜底）'));
-  const t=getToken();
-  L.push('本机令牌: '+(t?('有，尾号 '+tokenTail(t)):'无'));
+  const t=getSessionToken();
+  L.push('本机会话: '+(t?'有':'无'));
   L.push('运行方式: '+(isStandalone()?'主屏 App':'浏览器标签（iOS 7 天不访问会清理存储）'));
   let us={};try{us=getLocal().users||{};}catch(e){}
   const ks=Object.keys(us);
   L.push('本机账号: '+(ks.length?ks.map(k=>k+'('+(us[k].pwdHash?'有哈希':(us[k].pwd?'有明文':'无密码'))+')').join(', '):'空'));
   let ms=0,txt='';
-  if(t){
+  {
     const t0=Date.now();
-    try{const r=await ghFetch();ms=Date.now()-t0;
-      if(r==='timeout'||r==='error'||r==='noauth')txt='失败('+r+')';
-      else txt='成功，云端账号 '+(r&&r.value&&r.value.users?Object.keys(r.value.users).join('/'):'无数据');
-    }catch(e){ms=Date.now()-t0;txt='异常 '+e.message;}
-  }else txt='无令牌，未测试';
+    try{
+      const hr=await fetch(WB_API_URL+'/api/health',{cache:'no-store'});
+      ms=Date.now()-t0;
+      txt=hr.ok?'登录服务可用':'登录服务异常('+hr.status+')';
+      if(t){
+        const r=await ghFetch();
+        txt+=' · 数据'+(isGhFail(r)?('失败('+r+')'):'可读');
+      }
+    }catch(e){ms=Date.now()-t0;txt='无法连接云端登录服务';}
+  }
   L.push('云端连通: '+txt+' · 耗时 '+ms+'ms');
   L.push('上次提示: '+(($('lerr')&&$('lerr').textContent)||'—'));
   const text=L.join('\n');
@@ -2562,20 +2580,10 @@ async function loginDiag(){
 /* 登录页顶部状态：一眼看出这台浏览器到底有没有令牌——没有令牌就不可能联网校验密码 */
 function updateLoginStatus(){
   const el=$('lstatus');if(!el)return;
-  const t=getToken();
-  let n=0;try{n=Object.keys(getLocal().users||{}).length;}catch(e){}
-  if(t){
-    el.innerHTML='本机令牌：已绑定（尾号 <b>'+tokenTail(t)+'</b>）· 本机账号 '+n+' 个';
-    el.style.color='';
-  }else if(isStandalone()){
-    el.innerHTML='你现在是用<b>主屏幕图标</b>打开的，主屏 App 和 Safari 是两个独立存储，所以这里还没有令牌。<br>一次解决：在 Safari 里打开工作台 →「云端同步设置」→「复制恢复链接」→ 回到这里点「掉登录了？粘贴链接直接进」→「从剪贴板读取」→「保存并同步」。<b>只做一次</b>，以后点图标直接进。';
-    el.style.color='#b45309';
-  }else{
-    el.innerHTML='本机<b>未绑定令牌</b>：密码登录需要令牌联网校验。请扫二维码，或点「掉登录了？粘贴链接直接进」粘贴恢复链接。<br>绑好后地址栏会带 <b>#t=</b>，这时再「添加到主屏幕」，图标本身就带令牌，掉登录几乎不会再发生。';
-    el.style.color='#b45309';
-  }
+  el.innerHTML='使用姓名和密码登录。云端数据由代理自动同步，无需配置 GitHub 令牌。';
+  el.style.color='';
 }
-function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
+function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);setSessionToken('');if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
 async function changeMyPwd(){
   const o=normInput($('oldPwd').value),n=normInput($('newPwd').value),n2=normInput($('newPwd2').value),s=getLocal(),u=s.users[CU];
   if(!await verifyPassword(u,o)){toast('当前密码错误');return;}
@@ -2591,21 +2599,8 @@ async function changeMyPwd(){
    把带令牌的链接「添加到主屏幕」后以独立 App 方式运行，可长期保住登录状态。 */
 function isStandalone(){return !!(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches);}
 /* 把令牌（和可选的账号提示）钉在地址栏里：点主屏图标/书签打开也能自动认出是谁 */
-function pinUrlToken(uid){
-  const t=getToken();if(!t)return;
-  try{if(localStorage.getItem('av_keep_hash')==='0')return;}catch(e){}
-  try{
-    const h='#t='+encodeURIComponent(t)+(uid?('&u='+encodeURIComponent(uid)):'');
-    if((location.hash||'')!==h)history.replaceState(null,'',location.pathname+(location.search||'')+h);
-  }catch(e){}
-}
-function copyRestoreLink(){
-  const t=getToken();if(!t){toast('本机没有令牌，无法生成恢复链接');return;}
-  const link=location.origin+location.pathname+'#t='+t+(typeof CU!=='undefined'&&CU?('&u='+encodeURIComponent(CU)):'');
-  const done=()=>toast('恢复链接已复制，存到备忘录里，换机或掉登录时粘贴即可');
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done).catch(()=>{prompt('长按复制这个恢复链接：',link);});}
-  else prompt('长按复制这个恢复链接：',link);
-}
+function pinUrlToken(uid){}
+function copyRestoreLink(){toast('现在用姓名和密码登录即可，无需恢复链接');}
 function maybeShowInstallHint(){
   try{
     if(isStandalone())return;                       // 已经是主屏 App
@@ -2615,27 +2610,27 @@ function maybeShowInstallHint(){
     const ov=document.createElement('div');
     ov.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99998;background:#111827;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:13px;line-height:1.7';
     ov.innerHTML='<div style="font-weight:700;margin-bottom:4px">把工作台加到主屏幕，登录就不会再掉</div>'
-      +'<div style="color:#cbd5e1">iPhone：底部「分享」→「添加到主屏幕」；安卓：右上角菜单 →「添加到主屏幕」。<br>加好后<b>从图标打开</b>：若提示未绑定令牌（图标和 Safari 存储是分开的），点「掉登录了？粘贴链接直接进」→「从剪贴板读取」一次即可，之后永久有效。</div>'
+      +'<div style="color:#cbd5e1">iPhone：底部「分享」→「添加到主屏幕」；安卓：右上角菜单 →「添加到主屏幕」。<br>加好后<b>从图标打开</b>，再用姓名和密码登录即可。</div>'
       +'<div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">'
       +'<button type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #374151;background:transparent;color:#cbd5e1">稍后</button>'
-      +'<button type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#fff;color:#111827;font-weight:600">复制恢复链接</button></div>';
+      +'<button type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#fff;color:#111827;font-weight:600">知道了</button></div>';
     document.body.appendChild(ov);
     const bs=ov.querySelectorAll('button');
     bs[0].onclick=()=>{localStorage.setItem('av_hint_install','1');ov.remove();};
-    bs[1].onclick=()=>copyRestoreLink();
+    bs[1].onclick=()=>{localStorage.setItem('av_hint_install','1');ov.remove();};
   }catch(e){}
 }
 async function enterApp(uid){
   CU=uid;$('loginPage').style.display='none';$('app').style.display='block';
-  pinUrlToken(uid);
   const rm=$('rememberMe');localStorage.setItem('av_remember',(rm&&rm.checked)?'1':'0');
   initApp();startAutoSync();resetIdle();updateSyncUI();
+  updateSyncUI();
   if(tokenReady()){
     // 静默合并云端共享数据（多人协作核心），失败不打断进入
-    try{await pollCloud();}catch(e){console.warn('[AIVISTA] 首次拉取失败',e);}
+    try{await pollCloud();}catch(e){console.warn('[AIVISTA] 首次拉取失败',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
     ensureTokenRegistered().catch(()=>{});
   }else{
-    setTimeout(()=>{if(CU)toast('提示：点击右上角同步图标，连接团队云端数据');},900);
+    renderCloudNotice();
   }
   setTimeout(maybeShowInstallHint,1500);
 }
@@ -2644,6 +2639,7 @@ function addActivity(text,target){const s=target||getLocal();s.activities=s.acti
 
 function initApp(){
   const s=getLocal(),u=s.users[CU];
+  if(!u){promptRelogin('登录已过期，请重新登录');return;}
   const d=new Date(),days=['周日','周一','周二','周三','周四','周五','周六'];
   $('hdrDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+days[d.getDay()];
   $('hdrNm').textContent=u.nick||u.name;$('hdrNmSub').textContent=isOwner()?'CEO':(u.role||'联合创始人');
@@ -2661,11 +2657,11 @@ function initApp(){
 }
 function soupOfDay(){const a=['你卖的不是「生成视频」，而是策略、合规与稳定交付 —— 工具会被替代，流程与客户信任不会。','按「成片 + 包月」报价，不按小时、不按生成次数。预付 30–50%，绝不垫资。','免费改稿控制在 2 轮以内，超出按轮另收费 —— 改稿是毛利最大的敌人。','低价没有护城河。打包服务 + 垂直场景才能守住毛利。','拿到 10 单真实数据前，不注册公司、不租办公室、不招全职。','每一单都记录：报价、分包成本、改稿轮数、回款时间、客户反馈。数据说了算。'];const d=new Date();return a[Math.floor(d.getTime()/86400000)%a.length];}
 /* ═══ RENDER CORE ═══ */
-function renderAll(){['home','clients','agents','leads','vendors','portfolio','compliance','profile','profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','notifications','docs','calc'].forEach(p=>renderPage(p));if(CU===OWNER)renderPage('gameacc');updateBadges();}
+function renderAll(){['home','clients','agents','leads','vendors','portfolio','compliance','profile','profileEdit','meetings','roadmap','tasks','publicAccounts','memo','team','notifications','docs','calc','legacy','newops'].forEach(p=>renderPage(p));if(CU===OWNER)renderPage('gameacc');updateBadges();}
 function renderPage(p){
   const fn={home:renderHome,clients:renderClients,agents:renderAgents,leads:renderLeads,vendors:renderVendors,portfolio:renderPortfolio,compliance:renderCompliance,
     profile:renderProfileDynamic,profileEdit:renderProfileEdit,meetings:renderMeetings,roadmap:renderRoadmap,
-    tasks:renderTasks,publicAccounts:renderPubAcc,memo:renderMemo,team:renderTeam,gameacc:renderGameAcc,notifications:renderNotifications,docs:renderDocTemplates,calc:renderCalc}[p];
+    tasks:renderTasks,publicAccounts:renderPubAcc,memo:renderMemo,team:renderTeam,gameacc:renderGameAcc,notifications:renderNotifications,docs:renderDocTemplates,calc:renderCalc,legacy:renderLegacy,newops:renderNewOps}[p];
   if(fn)fn();
 }
 function calcMetrics(){const s=getLocal(),cs=s.clients;const reached=cs.length;const replied=cs.filter(c=>['已回复','试单','付费','复购'].includes(c.status)).length;const paid=cs.filter(c=>['付费','复购'].includes(c.status)).length;
@@ -2957,7 +2953,278 @@ function labelizeTables(){
 }
 window.addEventListener('resize',function(){clearTimeout(window._lzT);window._lzT=setTimeout(labelizeTables,300);});
 
+
+// ── 12/27 重启新打法统计 & 旧投客归档 ──
+const REBOOT_CUTOFF = '2026-12-27';
+function isNewClient(c){
+  const dt = String(c.createdAt || c.lastTouch || '');
+  const src = String(c.source || '');
+  if(dt >= REBOOT_CUTOFF) return true;
+  if(/Makuake|CAMPFIRE|BASE|Shopify|新打法|众筹|独立站|IG DM/i.test(src)) return true;
+  return false;
+}
+function isNewAgent(a){
+  const dt = String(a.updatedAt || a.createdAt || '');
+  const note = String(a.note || '');
+  return dt >= REBOOT_CUTOFF || note.indexOf('2026-12-27') !== -1;
+}
+function renderRebootCard(){
+  const box = $('rebootCard'); if(!box) return;
+  const s = getLocal(), cs = s.clients || [], ags = s.agents || [];
+  const newCs = cs.filter(isNewClient);
+  const newReplied = newCs.filter(c=>['已回复','试单','付费','复购'].includes(c.status)).length;
+  const newAgs = ags.filter(isNewAgent);
+  const hotAgs = ags.filter(a=>a.status === '面談中');
+  const legacyCs = cs.filter(c=>!isNewClient(c));
+  const legacySent = legacyCs.filter(c=>c.status !== '待首触').length;
+  box.innerHTML =
+    '<div class="rb-top">' +
+      '<div class="rb-title"><span class="rb-pill">12/27 新打法</span><span>重启后实时战报（旧池 ' + legacyCs.length + ' 家已单独归档）</span></div>' +
+      '<div class="rb-acts">' +
+        '<button type="button" class="rb-btn" style="background:#06070A;color:#F5F4F0;border-color:#06070A" onclick="goPage(\'newops\')">新获客看板（' + getNewOpsList().length + '）</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'agents\')">代理渠道（热 ' + hotAgs.length + '）</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'clients\')">客户管理</button>' +
+        '<button type="button" class="rb-btn" onclick="goPage(\'legacy\')">旧投客归档（已投 ' + legacySent + '）</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rb-grid">' +
+      '<div class="rb-k"><b>' + newCs.length + '</b><span>12/27+ 新渠道终端客户</span></div>' +
+      '<div class="rb-k"><b>' + newAgs.length + '</b><span>12/27+ 新投/更新代理商</span></div>' +
+      '<div class="rb-k"><b>' + hotAgs.length + '</b><span>活跃面谈中代理</span></div>' +
+      '<div class="rb-k"><b>' + newReplied + '</b><span>新打法终端已回复</span></div>' +
+    '</div>';
+}
+
+// ── 12/27 新获客主看板（字段对齐全团队需求） ──
+function getNewOpsList(){
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  return s.newOps;
+}
+function updateNewOpsField(id, field, val){
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  const item = s.newOps.find(x=>x.id===id);
+  if(!item) return;
+  item[field] = val;
+  item.updatedAt = new Date().toISOString().slice(0,16).replace('T',' ');
+  setLocal(s);
+  pushLater();
+  renderNewOps();
+  try{renderRebootCard();}catch(e){}
+}
+function openNewOpsModal(editId){
+  const s = getLocal(), list = Array.isArray(s.newOps)?s.newOps:[];
+  const cur = editId ? list.find(x=>x.id===editId) : null;
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const html =
+    '<div style="display:grid;gap:10px">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">客户 / 代理商名称 *</div><input id="noName" class="finp" style="margin:0" value="' + e(cur&&cur.name) + '"></label>' +
+        '<label><div class="flabel">线别</div><select id="noTrack" class="finp" style="margin:0"><option value="ToB"' + (cur&&cur.track==='ToB'?' selected':'') + '>To B 代理商</option><option value="ToC"' + (cur&&cur.track==='ToC'?' selected':'') + '>To C 中小D2C</option></select></label>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">来源渠道</div><input id="noChannel" class="finp" style="margin:0" placeholder="Makuake / BASE / Shopify / SNS代运营" value="' + e(cur&&cur.channel) + '"></label>' +
+        '<label><div class="flabel">官网表单 / IG 入口 URL</div><input id="noEntry" class="finp" style="margin:0" placeholder="https://..." value="' + e(cur&&cur.entryUrl) + '"></label>' +
+      '</div>' +
+      '<label><div class="flabel">单品切入点 / 提案方向</div><input id="noHook" class="finp" style="margin:0" placeholder="例：户外钛杯微距15秒广告 / 白标SNS产能合作" value="' + e(cur&&cur.hook) + '"></label>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">投递状态</div><select id="noSubmit" class="finp" style="margin:0"><option value="待投递">待投递</option><option value="已投表单">已投表单</option><option value="已发IG/邮件">已发IG/邮件</option><option value="跳过">跳过</option></select></label>' +
+        '<label><div class="flabel">回复类型</div><select id="noReply" class="finp" style="margin:0"><option value="待回音">待回音</option><option value="人工回复">人工回复</option><option value="休假自动回复">休假自动回复</option></select></label>' +
+        '<label><div class="flabel">复工日 / 下次跟进日</div><input id="noDue" type="date" class="finp" style="margin:0" value="' + e(cur&&cur.returnDate) + '"></label>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label><div class="flabel">破冰弹药状态</div><select id="noAmmo" class="finp" style="margin:0"><option value="无">无</option><option value="已出分镜">已出分镜</option><option value="已出预览">已出预览</option></select></label>' +
+        '<label><div class="flabel">弹药文件链接 / 路径</div><input id="noAmmoUrl" class="finp" style="margin:0" placeholder="链接或共享路径" value="' + e(cur&&cur.ammoUrl) + '"></label>' +
+      '</div>' +
+      '<label><div class="flabel">投递回执 / 进展笔记</div><textarea id="noReceipt" class="finp" rows="3" style="margin:0;height:auto">' + e(cur&&cur.receipt) + '</textarea></label>' +
+      '<button type="button" class="lbtn" onclick="saveNewOpsItem(\'' + e(editId||'') + '\')">保存记录</button>' +
+    '</div>';
+  openSheet(editId ? '编辑新获客记录' : '录入新获客 / 代理投递', html);
+  if(cur){
+    if($('noSubmit')) $('noSubmit').value = cur.submitStatus || '待投递';
+    if($('noReply')) $('noReply').value = cur.replyType || '待回音';
+    if($('noAmmo')) $('noAmmo').value = cur.ammoStatus || '无';
+  }
+}
+function saveNewOpsItem(editId){
+  const name = ($('noName') && $('noName').value || '').trim();
+  if(!name){ toast('请填写名称'); return; }
+  const s = getLocal();
+  if(!Array.isArray(s.newOps)) s.newOps = [];
+  const now = new Date().toISOString().slice(0,16).replace('T',' ');
+  const rec = {
+    id: editId || ('no-' + Date.now()),
+    name: name,
+    track: $('noTrack').value,
+    channel: ($('noChannel').value || '').trim(),
+    entryUrl: ($('noEntry').value || '').trim(),
+    hook: ($('noHook').value || '').trim(),
+    submitStatus: $('noSubmit').value,
+    replyType: $('noReply').value,
+    returnDate: ($('noDue').value || '').trim(),
+    ammoStatus: $('noAmmo').value,
+    ammoUrl: ($('noAmmoUrl').value || '').trim(),
+    receipt: ($('noReceipt').value || '').trim(),
+    updatedAt: now
+  };
+  if(editId){
+    const idx = s.newOps.findIndex(x=>x.id===editId);
+    if(idx !== -1){ rec.createdAt = s.newOps[idx].createdAt || now; s.newOps[idx] = rec; }
+    else { rec.createdAt = now; s.newOps.unshift(rec); }
+  }else{
+    rec.createdAt = now;
+    s.newOps.unshift(rec);
+  }
+  setLocal(s);
+  pushLater();
+  closeModal();
+  renderNewOps();
+  try{renderRebootCard();}catch(e){}
+  toast('已保存：' + name);
+}
+function hotAgentKind(name){
+  const n = String(name||'');
+  if(/NOKTOA/i.test(n)) return 'primary';
+  if(n.indexOf('クロステリア') !== -1) return 'primary';
+  if(n.indexOf('百道浜') !== -1) return 'primary';
+  if(n.indexOf('むびる') !== -1 || /MOVIERU/i.test(n)) return 'hold';
+  return '';
+}
+function hotAgentRank(a){
+  const n = String(a && a.name || '');
+  if(/NOKTOA/i.test(n)) return 0;
+  if(n.indexOf('クロステリア') !== -1) return 1;
+  if(n.indexOf('百道浜') !== -1) return 2;
+  if(n.indexOf('むびる') !== -1 || /MOVIERU/i.test(n)) return 3;
+  return 10;
+}
+function collectHotAgents(ags){
+  return (ags||[]).filter(a => a && (a.status === '面談中' || hotAgentKind(a.name))).sort((x,y)=>hotAgentRank(x)-hotAgentRank(y) || String(x.name||'').localeCompare(String(y.name||''),'ja'));
+}
+function openHotAgent(id){
+  goPage('agents');
+  setTimeout(function(){ if(id) openAgentForm(id); }, 40);
+}
+function renderNewOpsHotAgents(){
+  const host = $('newOpsHotAgents'); if(!host) return;
+  const list = collectHotAgents(getLocal().agents || []);
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const cards = list.map(a=>{
+    const kind = hotAgentKind(a.name);
+    const badge = kind === 'primary'
+      ? '<span class="no-badge no-b-hot">主推重点</span>'
+      : (kind === 'hold' ? '<span class="no-badge no-b-hold">仅支持 Stripe · 暂缓</span>' : '<span class="no-badge no-b-human">面談中</span>');
+    const note = String(a.note||'').trim();
+    return '<button type="button" class="nh-card' + (kind==='hold'?' hold':'') + '" onclick="openHotAgent(\'' + e(a.id) + '\')">' +
+      '<div class="nh-top"><span class="nh-name">' + e(a.name) + '</span>' + badge + '</div>' +
+      '<div class="nh-meta">' + e(a.status||'-') + ' · 最近更新 ' + e(a.updatedAt||a.createdAt||'-') + '</div>' +
+      '<div class="nh-note">' + e(note ? note.slice(0,90) : '暂无备注摘要') + '</div>' +
+    '</button>';
+  }).join('');
+  host.innerHTML =
+    '<div class="nh-hd"><h3>重点跟进 · 4 家已回复热代理</h3><span style="font-size:11px;color:var(--text-3)">来自代理渠道 · 点击打开详情/编辑</span></div>' +
+    (cards ? '<div class="nh-list">' + cards + '</div>' : '<div style="padding:8px 2px;color:var(--text-3);font-size:12.5px">当前台账里还没有匹配到 NOKTOA / クロステリア / 百道浜 / むびる，也没有面談中代理。</div>');
+}
+function renderNewOps(){
+  const list = getNewOpsList();
+  try{renderNewOpsHotAgents();}catch(err){}
+  const today = new Date().toISOString().slice(0,10);
+  const fT = $('noFTrack') ? $('noFTrack').value : '';
+  const fR = $('noFReply') ? $('noFReply').value : '';
+  const fA = $('noFAmmo') ? $('noFAmmo').value : '';
+  const fD = $('noFDue') ? $('noFDue').value : '';
+  const fQ = ($('noFQ') ? $('noFQ').value : '').trim().toLowerCase();
+
+  const kpi = $('newOpsKpi');
+  if(kpi){
+    const sent = list.filter(x=>x.submitStatus==='已投表单'||x.submitStatus==='已发IG/邮件').length;
+    const human = list.filter(x=>x.replyType==='人工回复').length;
+    const autoR = list.filter(x=>x.replyType==='休假自动回复').length;
+    const ammo = list.filter(x=>x.ammoStatus==='已出分镜'||x.ammoStatus==='已出预览').length;
+    kpi.innerHTML =
+      '<div class="rb-k"><b>' + list.length + '</b><span>新打法总记录（已投 ' + sent + '）</span></div>' +
+      '<div class="rb-k"><b style="color:#047857">' + human + '</b><span>人工回复</span></div>' +
+      '<div class="rb-k"><b>' + autoR + '</b><span>休假自动回复</span></div>' +
+      '<div class="rb-k"><b style="color:#6d28d9">' + ammo + '</b><span>已备破冰弹药</span></div>';
+  }
+
+  const filtered = list.filter(x=>{
+    if(fT && x.track !== fT) return false;
+    if(fR && (x.replyType || '待回音') !== fR) return false;
+    if(fA && (x.ammoStatus || '无') !== fA) return false;
+    if(fD === 'due' && !(x.returnDate && x.returnDate <= today)) return false;
+    if(fD === 'has' && !x.returnDate) return false;
+    if(fQ){
+      const blob = [x.name,x.channel,x.hook,x.receipt,x.submitStatus].join(' ').toLowerCase();
+      if(blob.indexOf(fQ) === -1) return false;
+    }
+    return true;
+  });
+
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const host = $('newOpsTable');
+  if(!host) return;
+  if(!filtered.length){
+    host.innerHTML = '<div style="padding:28px 12px;text-align:center;color:var(--text-3);font-size:13px">暂无符合条件的新打法记录，点击右上角「+ 录入新客 / 代理」即可开始统计。</div>';
+    return;
+  }
+  const rows = filtered.map(x=>{
+    const tb = x.track === 'ToB' ? '<span class="no-badge no-b-tob">To B</span>' : '<span class="no-badge no-b-toc">To C</span>';
+    const entry = x.entryUrl && safeUrl(x.entryUrl) ? '<a href="' + safeUrl(x.entryUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">打开入口</a>' : '<span style="color:var(--text-3)">-</span>';
+    const ammoLink = x.ammoUrl && safeUrl(x.ammoUrl) ? ' · <a href="' + safeUrl(x.ammoUrl) + '" target="_blank" rel="noopener noreferrer" style="color:#6d28d9;text-decoration:underline">文件</a>' : (x.ammoUrl ? ' · <span style="font-size:11px;color:var(--text-3)">' + e(x.ammoUrl.slice(0,24)) + '</span>' : '');
+    return '<tr>' +
+      '<td>' + tb + ' <b>' + e(x.name) + '</b><div style="font-size:11px;color:var(--text-3);margin-top:2px">' + e(x.channel||'-') + ' · ' + entry + '</div></td>' +
+      '<td><div>' + e(x.hook||'-') + '</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">' + e(x.submitStatus||'') + (x.receipt ? '：' + e(x.receipt.slice(0,60)) : '') + '</div></td>' +
+      '<td><select class="no-sel" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'replyType\',this.value)">' +
+        ['待回音','人工回复','休假自动回复'].map(v=>'<option value="'+v+'"'+((x.replyType||'待回音')===v?' selected':'')+'>'+v+'</option>').join('') +
+      '</select></td>' +
+      '<td><input type="date" class="no-sel" value="' + e(x.returnDate||'') + '" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'returnDate\',this.value)"></td>' +
+      '<td><select class="no-sel" onchange="updateNewOpsField(\'' + e(x.id) + '\',\'ammoStatus\',this.value)">' +
+        ['无','已出分镜','已出预览'].map(v=>'<option value="'+v+'"'+((x.ammoStatus||'无')===v?' selected':'')+'>'+v+'</option>').join('') +
+      '</select>' + ammoLink + '</td>' +
+      '<td><button type="button" class="rb-btn" onclick="openNewOpsModal(\'' + e(x.id) + '\')">编辑</button></td>' +
+    '</tr>';
+  }).join('');
+  host.innerHTML = '<table class="lg-tbl"><thead><tr><th>名称 / 渠道 / 入口</th><th>切入点 / 投递回执</th><th>回复类型</th><th>复工 / 跟进日</th><th>破冰弹药</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function renderLegacy(){
+  const host = $('legacyBody'); if(!host) return;
+  const s = getLocal(), cs = s.clients || [], ags = s.agents || [];
+  const legacyCs = cs.filter(c=>!isNewClient(c));
+  const sentCs = legacyCs.filter(c=>c.status !== '待首触');
+  const repliedCs = legacyCs.filter(c=>['已回复','试单','付费','复购'].includes(c.status) || (c.devStage && c.devStage !== '初步接触'));
+  const oldAppliedAgs = ags.filter(a=>a.status === '已応募' && !isNewAgent(a));
+  const hotAgs = ags.filter(a=>a.status === '面談中');
+
+  const e = v => String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const repRows = repliedCs.map(c=>
+    '<tr><td><b>' + e(c.name) + '</b></td><td>' + e(c.status) + ' / ' + e(c.devStage||'') + '</td><td>' + e(c.lastTouch||c.createdAt||'-') + '</td><td>' + e((c.note||'').slice(0,120)) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" style="color:var(--text-3)">历史终端客户暂无有效人工回复</td></tr>';
+
+  const hotRows = hotAgs.map(a=>
+    '<tr><td><b>' + e(a.name) + '</b></td><td>' + e(a.type||'-') + '</td><td>' + e(a.updatedAt||'-') + '</td><td>' + e((a.note||'').slice(0,140)) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" style="color:var(--text-3)">暂无面谈中代理</td></tr>';
+
+  const sentRows = sentCs.slice(0, 80).map(c=>
+    '<tr><td>' + e(c.name) + '</td><td>' + e(c.status) + '</td><td>' + ((c.touches||[]).length) + ' 封</td><td>' + e(c.lastTouch||c.createdAt||'-') + '</td></tr>'
+  ).join('');
+
+  host.innerHTML =
+    '<div class="rb-grid">' +
+      '<div class="rb-k"><b>' + sentCs.length + '</b><span>历史已投终端客户（旧方式）</span></div>' +
+      '<div class="rb-k"><b>' + repliedCs.length + '</b><span>历史终端回复 / 阶段推进</span></div>' +
+      '<div class="rb-k"><b>' + oldAppliedAgs.length + '</b><span>历史已投代理渠道</span></div>' +
+      '<div class="rb-k"><b>' + hotAgs.length + '</b><span>留存热代理（面谈中）</span></div>' +
+    '</div>' +
+    '<div class="lg-sec"><h3>1. 留存热代理（面谈中 · 继续主线推进）</h3><table class="lg-tbl"><thead><tr><th>代理商</th><th>类型</th><th>最近更新</th><th>进展摘要</th></tr></thead><tbody>' + hotRows + '</tbody></table></div>' +
+    '<div class="lg-sec"><h3>2. 历史终端有回复 / 阶段变动记录</h3><table class="lg-tbl"><thead><tr><th>客户名</th><th>状态</th><th>时间</th><th>备注</th></tr></thead><tbody>' + repRows + '</tbody></table></div>' +
+    '<div class="lg-sec"><details><summary style="cursor:pointer;font-size:13px;font-weight:700">3. 历史已投终端客户清单（共 ' + sentCs.length + ' 家，展开查看前 80 条）</summary><div style="margin-top:10px;overflow-x:auto"><table class="lg-tbl"><thead><tr><th>客户名</th><th>状态</th><th>触达</th><th>最后触达</th></tr></thead><tbody>' + sentRows + '</tbody></table></div></details></div>';
+}
+
 function renderHome(){
+  try{renderRebootCard();}catch(e){}
   const s=getLocal(),m=calcMetrics();
   $('homeStage').innerHTML='<div class="stage-track">'+
     [1,2,3,4].map(i=>'<div class="stage-step '+(s.stage===i?'cur':(s.stage>i?'done':''))+'" onclick="setStage('+i+')"><span class="stage-num">阶段 '+i+'</span>'+['验证期','公司化','自建产能','日本法人化'][i-1]+'</div>').join('')+
@@ -3142,10 +3409,20 @@ function wlWhen(ts){if(!ts)return '时间未记';const t=new Date(ts);if(isNaN(t
   return t.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' '+t.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
 function wlSave(fn){const s=getLocal();if(!Array.isArray(s.webLeads))s.webLeads=[];fn(s);
   s.webLeads.sort(function(a,b){return String(b.ts||'').localeCompare(String(a.ts||''));});setLocal(s);pushLater();}
+let _wlLoadAt=0,_wlAbort=null;
 function loadLeads(quiet){
-  if(!tokenReady()){_wlState='noauth';_wlNote='未连接云端，读不到线索。点右上角连接后会自动带上。';return Promise.resolve(_wlState);}
-  _wlState='loading';
+  if(!tokenReady()){
+    try{if(_wlAbort)_wlAbort.abort();}catch(e){}
+    _wlState='noauth';_wlNote='登录已过期，读不到线索。请重新登录。';
+    return Promise.resolve(_wlState);
+  }
+  if(_wlState==='loading'&&_wlLoadAt&&Date.now()-_wlLoadAt>20000){
+    try{if(_wlAbort)_wlAbort.abort();}catch(e){}
+    _wlState='err';
+  }
+  _wlState='loading';_wlLoadAt=Date.now();
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  _wlAbort=ctl;
   const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
   return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store',signal:ctl?ctl.signal:undefined})
     .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
@@ -3165,7 +3442,12 @@ function loadLeads(quiet){
       if(added&&!quiet)toast('官网来了 '+added+' 条留邮箱线索');
       return _wlState;
     })
-    .catch(function(){_wlState='err';_wlNote='中转连不上，先用本机记录的线索；下次刷新会自动补上。';return _wlState;});
+    .catch(function(e){
+      if(tm)clearTimeout(tm);
+      _wlState='err';
+      _wlNote=(e&&(e.name==='AbortError'||e.name==='TimeoutError'))?'读取官网线索超时，已停止转圈；可稍后重试。':'中转连不上，先用本机记录的线索；下次刷新会自动补上。';
+      return _wlState;
+    });
 }
 function openLeadBox(keepScroll){
   const ls=wlList();
@@ -3206,7 +3488,7 @@ function wlSkip(email,undo){
 /* 真删：中转那边也一起清掉，否则下次刷新又被补回来 */
 function wlDel(email){
   const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
-  if(!tokenReady()){toast('先连接云端，才能删干净');return;}
+  if(!tokenReady()){toast('请重新登录后再删除');return;}
   if(!window.confirm('删除「'+(L.company||L.email)+'」这条线索？中转那边也会一起清掉，刷新不会回来。'))return;
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
   const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
@@ -3846,7 +4128,8 @@ function renderAgents(){
   var box=$('agentList');
   if(!box)return;
   if(!show.length){
-    box.innerHTML='<div class="ag-empty">这一档还没有记录<br/><span>换个等级看看，或清空搜索词</span></div>';
+    const cloudHint=!tokenReady()?'<br/><span>登录已过期。<a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
+    box.innerHTML='<div class="ag-empty">这一档还没有记录'+cloudHint+'</div>';
     if($('agentPager'))$('agentPager').innerHTML='';
     return;
   }
@@ -4919,8 +5202,11 @@ function renderLeads(){
     '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);flex-wrap:wrap"><span class="badge red">P0 '+p0n+'</span><span class="badge gold">今天 '+todayN+'</span><span class="badge blue">7 天内 '+weekN+'</span><span>按最近动作倒序'+(activeTags.length?' · <a href="javascript:clearLeadFilters()" style="color:var(--blue);text-decoration:underline">清除筛选</a>':'')+'</span></div></div>'+
     (activeTags.length?'<div style="padding:0 14px 6px;font-size:11px;color:var(--text-3)">当前筛选：'+esc(activeTags.join(' ＋ '))+' → '+rows.length+' 家</div>':'');
   if(!rows.length){
+    const cloudHint=!tokenReady()
+      ?'<br/>登录已过期，请重新登录后同步云端数据。<div style="margin-top:12px"><button class="mini-btn p" onclick="promptRelogin()">重新登录</button></div>'
+      :(_cloudSyncErr?'<br/>'+esc(cloudFailMessage(_cloudSyncErr))+'<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudSync()">重试</button> <button class="mini-btn" onclick="promptRelogin()">重新登录</button></div>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」');
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
-      (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」')+'</div></div>';
+      (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':cloudHint)+'</div></div>';
     return;}
   window._pageIds_leads=rowsPage.map(function(l){return l.id;});
   el.innerHTML=headHtml+delBarHTML('leads')+
@@ -4953,8 +5239,8 @@ async function waitCloudSync(before,ms){
   while(Date.now()-t0<(ms||150000)){
     await new Promise(r=>setTimeout(r,5000));
     const cur=await ghFetch();
-    if(cur==='noauth')return 'noauth';
-    if(cur==='timeout'||cur==='error')continue;
+    if(cur==='noauth'||cur==='unauthorized')return cur;
+    if(isGhFail(cur))continue;
     const at=cur.value&&cur.value.lastSync;
     if(at&&at!==before)return 'changed';
   }
@@ -4971,8 +5257,8 @@ async function syncMailNow(){
   const before=((getLocal()||{}).lastSync)||'';
   if(btn){btn.disabled=true;btn.textContent='↻ 同步中…';}
   const finish=async(r)=>{
-    if(r==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');return;}
-    if(r==='neterr'||r==='timeout'){toast('网络不通，稍后再试（数据未变）');return;}
+    if(r==='noauth'){promptRelogin('请重新登录后再同步');return;}
+    if(r==='unauthorized'||r==='forbidden'||r==='notfound'||r==='network'||r==='neterr'||r==='timeout'||r==='error'){showCloudSyncError(r);return;}
     if(r==='revoked'){toast('这台设备的令牌已作废，去「设置 → 同步令牌」重新登记');return;}
     const d=getLocal();
     if(typeof renderHome==='function')renderHome();
@@ -4988,7 +5274,7 @@ async function syncMailNow(){
       toast('已唤起本机同步，正在抓 Gmail…约 40–90 秒，抓到会自动刷新');
       const got=await waitCloudSync(before,150000);
       if(got==='changed'){await finish(await pushOnce());return;}
-      if(got==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');return;}
+      if(got==='noauth'||got==='unauthorized'){promptRelogin('登录已过期，请重新登录');return;}
       toast('本机同步 150 秒没回音，先显示云端现有数据（可再点一次）');
     }else{
       // ② 手机 / 其他设备：直接取云端最新（同步由本机每 10 分钟自动跑）
@@ -5004,6 +5290,8 @@ async function syncMailNow(){
 function leadSyncLine(){
   const d=getLocal(),at=d.lastSync;
   const el=$('leadSyncAt');if(!el)return;
+  if(!tokenReady()){el.innerHTML='登录已过期 · <a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a>';return;}
+  if(_cloudSyncErr){el.innerHTML=esc(cloudFailMessage(_cloudSyncErr))+' · <a href="javascript:retryCloudSync()" style="color:var(--blue);text-decoration:underline">重试</a>';return;}
   if(!at){el.innerHTML='还没同步过 · 点右上「↻ 更新邮件」拉最新';return;}
   const st=d.lastSyncStats||{};
   el.innerHTML='邮件同步 '+esc(at)+(st.sent!==undefined?' · 今日发 '+st.sent+(st.reply!==undefined?' / 回 '+st.reply:''):'');
@@ -5515,36 +5803,14 @@ function boot(){
     localStorage.setItem('av_last_active',String(Date.now()));
   });
   updateSyncUI();
-  /* 扫码/点链接一次性导入令牌：#t=... 或 ?t=...（换机、手机存储被清理时恢复用） */
-  let tkImported=false;
-  try{
-    const m=(location.hash||'').match(/[#&]t=([^&]+)/)||(location.search||'').match(/[?&]t=([^&]+)/);
-    if(m){const tk=decodeURIComponent(m[1]).trim();
-      if(tk.length>=20){
-        setToken(tk);tkImported=true;
-        const mu=(location.hash||'').match(/[#&]u=([^&]+)/)||(location.search||'').match(/[?&]u=([^&]+)/);
-        const hint=mu?decodeURIComponent(mu[1]).trim():'';
-        if(hint){try{localStorage.setItem('av_tok_hint',hint);}catch(e){}}
-        /* 关键（036）：不再把 #t= 从地址栏抹掉。URL 就是这台设备的身份证——
-           「添加到主屏幕」/存书签会把整条链接记住，即使 iOS 清空了网页本地存储，
-           点图标打开时也能凭链接里的令牌自动恢复，不会再报"用户名不存在/密码错误"。 */
-        try{
-          if(localStorage.getItem('av_keep_hash')!=='0'&&!(location.hash||'').includes('t=')){
-            pinUrlToken(hint||null);
-          }
-        }catch(e){}
-      }}
-  }catch(e){}
   const saved=localStorage.getItem(SESSION_KEY);
   const remember=localStorage.getItem('av_remember');
-  if(saved&&remember==='0')localStorage.removeItem(SESSION_KEY);
-  if(saved&&remember!=='0'&&getLocal().users[saved]){
+  if(saved&&remember==='0'){localStorage.removeItem(SESSION_KEY);setSessionToken('');}
+  if(saved&&remember!=='0'&&tokenReady()&&getLocal().users&&getLocal().users[saved]){
     enterApp(saved);
-  }else if(tkImported){
-    const e=$('lerr');if(e)e.textContent='已从链接读到令牌（尾号 '+tokenTail(getToken())+'），正在自动进入…';
-    login();
-  }else{
-    if(!getLocal().users||!Object.keys(getLocal().users).length)toast('数据为空，请检查云端连接');
+  }else if(saved&&!tokenReady()){
+    localStorage.removeItem(SESSION_KEY);
+    const e=$('lerr');if(e)e.textContent='登录已过期，请重新登录';
   }
   updateLoginStatus();
 }
