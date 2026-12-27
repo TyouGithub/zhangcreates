@@ -12,6 +12,7 @@ function corsHeaders(request, env) {
   const headers = {
     'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
+    'Access-Control-Expose-Headers': 'X-Data-Sha',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -51,10 +52,6 @@ function utf8ToB64(str) {
   return bytesToB64(new TextEncoder().encode(String(str == null ? '' : str)));
 }
 
-function b64ToUtf8(b64) {
-  return new TextDecoder().decode(b64ToBytes(b64));
-}
-
 function b64urlFromBytes(bytes) {
   return bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
@@ -65,10 +62,12 @@ function b64urlToBytes(s) {
   return b64ToBytes(v);
 }
 
-function timingSafeEqual(a, b) {
-  if (!a || !b || a.length !== b.length) return false;
+function timingSafeEqualStr(a, b) {
+  const left = String(a == null ? '' : a);
+  const right = String(b == null ? '' : b);
+  if (left.length !== right.length) return false;
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
   return diff === 0;
 }
 
@@ -87,31 +86,71 @@ function findUidIn(users, input) {
   return null;
 }
 
-async function verifyPassword(user, password) {
-  if (!user) return false;
-  if (user.pwdHash) {
-    const parts = String(user.pwdHash).split('$');
-    if (parts.length === 4 && parts[0] === 'pbkdf2') {
-      const iter = Number(parts[1]);
-      const salt = b64ToBytes(parts[2]);
-      const expected = b64ToBytes(parts[3]);
-      const key = await crypto.subtle.importKey(
-        'raw',
-        new TextEncoder().encode(String(password || '')),
-        'PBKDF2',
-        false,
-        ['deriveBits']
-      );
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
-        key,
-        expected.length * 8
-      );
-      return timingSafeEqual(new Uint8Array(bits), expected);
+function shaFromEtag(etag) {
+  let s = String(etag || '').trim();
+  if (s.slice(0, 2).toUpperCase() === 'W/') s = s.slice(2).trim();
+  if (s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') s = s.slice(1, -1);
+  return s;
+}
+
+/* Fast balanced-brace scan: pull only the users object out of 1.2MB data.json. */
+function extractUsersFromRaw(text) {
+  const src = String(text || '');
+  const key = '"users"';
+  let from = 0;
+  while (from < src.length) {
+    const at = src.indexOf(key, from);
+    if (at < 0) return {};
+    let i = at + key.length;
+    while (i < src.length && (src[i] === ' ' || src[i] === '\n' || src[i] === '\r' || src[i] === '\t')) i++;
+    if (src[i] !== ':') {
+      from = at + key.length;
+      continue;
     }
+    i++;
+    while (i < src.length && (src[i] === ' ' || src[i] === '\n' || src[i] === '\r' || src[i] === '\t')) i++;
+    if (src[i] !== '{') {
+      from = at + key.length;
+      continue;
+    }
+    const start = i;
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (inStr) {
+        if (esc) {
+          esc = false;
+          continue;
+        }
+        if (c === '\\') {
+          esc = true;
+          continue;
+        }
+        if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') {
+        inStr = true;
+        continue;
+      }
+      if (c === '{') depth++;
+      else if (c === '}') {
+        depth--;
+        if (depth === 0) {
+          try {
+            const users = JSON.parse(src.slice(start, i + 1));
+            return users && typeof users === 'object' ? users : {};
+          } catch (e) {
+            return {};
+          }
+        }
+      }
+    }
+    return {};
   }
-  if (typeof user.pwd === 'string') return user.pwd === password;
-  return false;
+  return {};
 }
 
 async function hmacKey(secret) {
@@ -155,10 +194,10 @@ async function verifySession(token, secret) {
   return payload;
 }
 
-function ghHeaders(env) {
+function ghHeaders(env, accept) {
   return {
     Authorization: 'Bearer ' + env.GITHUB_PAT,
-    Accept: 'application/vnd.github+json',
+    Accept: accept || 'application/vnd.github+json',
     'User-Agent': 'aivista-wb-api',
     'X-GitHub-Api-Version': '2022-11-28',
   };
@@ -175,31 +214,20 @@ function ghContentsUrl(env) {
   );
 }
 
-async function readGithubFile(env) {
+async function fetchGithubRaw(env) {
   const res = await fetch(ghContentsUrl(env) + '?t=' + Date.now(), {
-    headers: ghHeaders(env),
+    headers: ghHeaders(env, 'application/vnd.github.raw+json'),
   });
   if (res.status === 404) return { error: 'notfound', status: 404 };
   if (res.status === 401 || res.status === 403) return { error: 'unauthorized', status: res.status };
   if (!res.ok) return { error: 'github', status: res.status };
-  const meta = await res.json();
-  let text = '';
-  if (meta.content && meta.encoding === 'base64') {
-    text = b64ToUtf8(meta.content);
-  } else if (meta.download_url) {
-    const raw = await fetch(meta.download_url, { headers: { 'User-Agent': 'aivista-wb-api' } });
-    if (!raw.ok) return { error: 'github', status: raw.status };
-    text = await raw.text();
-  }
-  let value = null;
-  if (text && text.trim()) value = JSON.parse(text);
-  return { value, sha: meta.sha || null };
+  return { res, sha: shaFromEtag(res.headers.get('ETag')) };
 }
 
-async function writeGithubFile(env, value, sha, message) {
+async function writeGithubFile(env, contentB64, sha, message) {
   const body = {
     message: message || 'sync aivista data',
-    content: utf8ToB64(JSON.stringify(value)),
+    content: String(contentB64 || ''),
   };
   if (sha) body.sha = sha;
   const res = await fetch(ghContentsUrl(env), {
@@ -228,45 +256,77 @@ async function requireSession(request, env) {
   return { payload };
 }
 
+async function loadUsers(env) {
+  const raw = await fetchGithubRaw(env);
+  if (raw.error) return raw;
+  const text = await raw.res.text();
+  return { users: extractUsersFromRaw(text), sha: raw.sha };
+}
+
 async function handleLogin(request, env) {
   let body;
   try {
     body = await request.json();
   } catch (e) {
-    return json(request, env, 400, { ok: false, error: '用户名或密码错误' });
+    return json(request, env, 400, { ok: false, error: '请输入姓名' });
   }
   const username = String((body && body.username) || '').trim();
-  const password = String((body && body.password) || '');
-  if (!username || !password) {
-    return json(request, env, 401, { ok: false, error: '用户名或密码错误' });
+  if (!username) {
+    return json(request, env, 400, { ok: false, error: '请输入姓名' });
   }
   if (!env.GITHUB_PAT || !env.SESSION_SECRET) {
     return json(request, env, 500, { ok: false, error: '服务未配置' });
   }
-  const file = await readGithubFile(env);
+  const file = await loadUsers(env);
   if (file.error) {
     return json(request, env, file.status === 404 ? 404 : 502, { ok: false, error: '无法读取云端数据' });
   }
-  const users = (file.value && file.value.users) || {};
+  const users = file.users || {};
   const uid = findUidIn(users, username);
   const user = uid ? users[uid] : null;
-  const ok = user ? await verifyPassword(user, password) : false;
+  if (!user) return json(request, env, 401, { ok: false, error: '用户名或密码错误' });
+
+  if (body && body.step === 'salt') {
+    const hash = String(user.pwdHash || '');
+    if (hash.indexOf('pbkdf2$') === 0) {
+      const parts = hash.split('$');
+      const iter = Number(parts[1]) || 150000;
+      const salt = parts[2] || '';
+      return json(request, env, 200, { ok: true, uid, hasHash: true, iter, salt });
+    }
+    return json(request, env, 200, { ok: true, uid, hasHash: false });
+  }
+
+  let ok = false;
+  if (user.pwdHash) {
+    ok = timingSafeEqualStr(body && body.pwdHash, user.pwdHash);
+  } else if (typeof user.pwd === 'string') {
+    ok = String((body && body.password) || '') === user.pwd;
+  }
   if (!ok) return json(request, env, 401, { ok: false, error: '用户名或密码错误' });
+
   const token = await signSession(
     { uid, role: user.role || '', exp: Date.now() + SESSION_TTL_MS },
     env.SESSION_SECRET
   );
-  return json(request, env, 200, { ok: true, token, uid, value: file.value, sha: file.sha });
+  return json(request, env, 200, { ok: true, token, uid, sha: file.sha });
 }
 
 async function handleGetData(request, env) {
   const auth = await requireSession(request, env);
   if (auth.error) return auth.error;
-  const file = await readGithubFile(env);
-  if (file.error) {
-    return json(request, env, file.status === 404 ? 404 : 502, { ok: false, error: '无法读取云端数据' });
+  const raw = await fetchGithubRaw(env);
+  if (raw.error) {
+    return json(request, env, raw.status === 404 ? 404 : 502, { ok: false, error: '无法读取云端数据' });
   }
-  return json(request, env, 200, { ok: true, value: file.value, sha: file.sha });
+  return new Response(raw.res.body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Data-Sha': raw.sha || '',
+      ...corsHeaders(request, env),
+    },
+  });
 }
 
 async function handlePutData(request, env) {
@@ -278,10 +338,18 @@ async function handlePutData(request, env) {
   } catch (e) {
     return json(request, env, 400, { ok: false, error: '请求格式错误' });
   }
-  if (!body || typeof body.value !== 'object' || body.value == null) {
+  if (!body || typeof body !== 'object') {
     return json(request, env, 400, { ok: false, error: '请求格式错误' });
   }
-  const wrote = await writeGithubFile(env, body.value, body.sha || null, body.message || '');
+  let contentB64 = typeof body.contentB64 === 'string' ? body.contentB64 : '';
+  if (!contentB64 && body.value != null) {
+    const text = typeof body.value === 'string' ? body.value : JSON.stringify(body.value);
+    contentB64 = utf8ToB64(text);
+  }
+  if (!contentB64) {
+    return json(request, env, 400, { ok: false, error: '请求格式错误' });
+  }
+  const wrote = await writeGithubFile(env, contentB64, body.sha || null, body.message || '');
   if (wrote.error === 'conflict') {
     return json(request, env, 409, { ok: false, error: 'conflict' });
   }
@@ -310,7 +378,7 @@ export default {
       if (request.method === 'PUT' && url.pathname === '/api/data') {
         return handlePutData(request, env);
       }
-      return json(request, env, 404, { ok: false, error: 'not found' });
+      return json(request, env, 404, { ok: false, error: 'not_found' });
     } catch (e) {
       return json(request, env, 500, { ok: false, error: '服务异常' });
     }
