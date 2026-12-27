@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-113';
+var VER = '20261227-114';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -915,6 +915,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .lead-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11.5px;color:var(--text-3)}
 .lead-mail{color:var(--blue);text-decoration:none}
 .lead-mail:hover{text-decoration:underline}
+.lead-msg{margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--text-2);white-space:pre-wrap;word-break:break-word}
 .lead-act{display:flex;gap:6px;margin-top:9px}
 #anlyFold{padding:4px 0 2px}
 @media(max-width:560px){.anly-big{font-size:23px}.anly-pipe-body{gap:7px}.anly-step b{font-size:15px}}
@@ -1004,7 +1005,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-113) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-114) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1682,7 +1683,7 @@ const WB_API_URL='https://aivista-wb-api.aivista.workers.dev';
 const WB_SESSION_TOKEN_KEY='av_wb_session_token';
 /* 展示站访问统计中转（Cloudflare Workers）；未回填占位地址时不请求。 */
 const ANALYTICS_URL='https://aivista-analytics.aivista.workers.dev';
-const LEADS_API=ANALYTICS_URL+'/leads';
+const LEADS_API=WB_API_URL+'/api/leads';
 /* 浏览器只保存云端代理签发的会话令牌，GitHub PAT 只放在 Worker 密钥里。 */
 function getSessionToken(){try{return (localStorage.getItem(WB_SESSION_TOKEN_KEY)||'').trim();}catch(e){return '';}}
 function setSessionToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(WB_SESSION_TOKEN_KEY,v);else localStorage.removeItem(WB_SESSION_TOKEN_KEY);}catch(e){}}
@@ -3433,6 +3434,11 @@ function toggleAnlyFold(){
 let _wlState='';        /* ok / noauth / err / none */
 let _wlNote='';
 function wlList(){try{const s=getLocal();return Array.isArray(s.webLeads)?s.webLeads:[];}catch(e){return [];}}
+function wlKey(L){if(L&&L.id)return String(L.id);return String((L&&L.email)||'').trim().toLowerCase()+'|'+String((L&&(L.ts||L.timestamp))||'');}
+function wlFind(list,key){const k=String(key||''),arr=list||[];
+  return arr.filter(function(x){return String(x.id||'')===k;})[0]
+    ||arr.filter(function(x){return wlKey(x)===k;})[0]
+    ||arr.filter(function(x){return String(x.email||'')===k;})[0];}
 function wlWantLbl(k){const m={sns15:'SNS广告 15秒',film30:'商品介绍 / TVCM 30秒',recruit:'招聘 / 公司介绍',talk:'先聊聊'};return m[k]||(k?String(k):'未选');}
 function wlWhen(ts){if(!ts)return '时间未记';const t=new Date(ts);if(isNaN(t.getTime()))return '时间未记';
   const m=Math.round((Date.now()-t.getTime())/60000);
@@ -3455,7 +3461,7 @@ function loadLeads(quiet){
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
   _wlAbort=ctl;
   const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
-  return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+  return fetch(LEADS_API,{cache:'no-store',headers:{Authorization:'Bearer '+getToken()},signal:ctl?ctl.signal:undefined})
     .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(j){
       if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
@@ -3463,9 +3469,22 @@ function loadLeads(quiet){
       wlSave(function(s){
         got.forEach(function(L){
           const mail=String(L.email||'').trim().toLowerCase();if(!mail)return;
-          const cur=s.webLeads.filter(function(x){return String(x.email||'').toLowerCase()===mail;})[0];
-          if(!cur){s.webLeads.push({email:mail,company:L.company||'',want:L.want||'',page:L.page||'',lang:L.lang||'',ref:L.ref||'',country:L.country||'',ts:L.timestamp||'',st:'new',clientId:''});added++;}
-          else if(!cur.ts){cur.ts=L.timestamp||'';}
+          const id=String(L.id||'').trim();
+          const ts=String(L.ts||L.timestamp||'');
+          const cur=s.webLeads.filter(function(x){
+            if(id&&x.id)return String(x.id)===id;
+            return String(x.email||'').toLowerCase()===mail&&String(x.ts||'')===ts;
+          })[0];
+          if(!cur){
+            s.webLeads.push({id:id,email:mail,name:L.name||'',company:L.company||'',want:L.want||'',message:L.message||L.note||'',page:L.page||'',lang:L.lang||'',ref:L.ref||'',country:L.country||'',ts:ts,st:L.st||'new',clientId:L.clientId||''});
+            added++;
+          }else{
+            if(!cur.ts)cur.ts=ts;
+            if(!cur.id&&id)cur.id=id;
+            if(!cur.name&&L.name)cur.name=L.name;
+            if(!cur.message&&(L.message||L.note))cur.message=L.message||L.note;
+            if(!cur.company&&L.company)cur.company=L.company;
+          }
         });
       });
       _wlState='ok';_wlNote=added?('本次新增 '+added+' 条'):('共 '+(Number(j.count)||0)+' 条，没有新线索');
@@ -3485,14 +3504,18 @@ function openLeadBox(keepScroll){
   const rows=ls.length?ls.map(function(L){
     const st=L.st||'new';
     const tag=st==='client'?'<span class="lead-tag ok">已转客户</span>':(st==='skip'?'<span class="lead-tag mute">已忽略</span>':'<span class="lead-tag new">新</span>');
+    const key=esc(wlKey(L));
     const acts=(st==='new'
-      ? '<button class="mini-btn" type="button" onclick="wlToClient(\''+esc(L.email)+'\')">转成客户</button><button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\')">忽略</button>'
-      : (st==='skip'?'<button class="mini-btn" type="button" onclick="wlSkip(\''+esc(L.email)+'\',1)">恢复</button>':''))
-      +'<button class="mini-btn" type="button" onclick="wlDel(\''+esc(L.email)+'\')">删除</button>';
-    return '<div class="lead-row"><div class="lead-top"><b>'+esc(L.company||'（未填公司）')+'</b>'+tag+
+      ? '<button class="mini-btn" type="button" onclick="wlToClient(\''+key+'\')">转成客户</button><button class="mini-btn" type="button" onclick="wlSkip(\''+key+'\')">忽略</button>'
+      : (st==='skip'?'<button class="mini-btn" type="button" onclick="wlSkip(\''+key+'\',1)">恢复</button>':''))
+      +'<button class="mini-btn" type="button" onclick="wlDel(\''+key+'\')">删除</button>';
+    const title=L.name||L.company||'（未填公司）';
+    return '<div class="lead-row"><div class="lead-top"><b>'+esc(title)+'</b>'+tag+
       '<span class="lead-time">'+esc(wlWhen(L.ts))+'</span></div>'+
       '<div class="lead-meta"><a href="mailto:'+esc(L.email)+'" class="lead-mail">'+esc(L.email)+'</a>'+
+      (L.name&&L.company?'<span>'+esc(L.company)+'</span>':'')+
       '<span>想做：'+esc(wlWantLbl(L.want))+'</span>'+(L.country?'<span>'+esc(L.country)+'</span>':'')+(L.lang?'<span>'+esc(L.lang)+'</span>':'')+'</div>'+
+      (L.message?'<div class="lead-msg">'+esc(L.message)+'</div>':'')+
       (acts?'<div class="lead-act">'+acts+'</div>':'')+'</div>';
   }).join(''):'<div class="anly-empty" style="padding:18px 6px;line-height:1.9">还没有人留邮箱。<br/>官网联系区的三字段表单已经上线，第一位留邮箱的客户会出现在这里，并自动算进上面的「留邮箱」。</div>';
   const note=_wlState==='err'?'<b style="color:var(--orange,#C2410C)">'+esc(_wlNote)+'</b>':(_wlState==='noauth'?esc(_wlNote):'');
@@ -3504,34 +3527,26 @@ function openLeadBox(keepScroll){
 }
 function wlRefreshBox(){loadLeads(true).then(function(){openLeadBox();});}
 let _wlPending='';
-function wlToClient(email){
-  const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
-  _wlPending=email;closeModal();
+function wlToClient(key){
+  const L=wlFind(wlList(),key);if(!L)return;
+  _wlPending=wlKey(L);closeModal();
   setTimeout(function(){
-    openClientForm({name:L.company||email,contact:L.email,source:'官网表单',country:L.country||'',status:'待首触',devStage:'初步接触',
-      note:'官网留邮箱表单：想做「'+wlWantLbl(L.want)+'」'+(L.page?('；页面 '+L.page):'')+'；留言时间 '+wlWhen(L.ts)});
+    openClientForm({name:L.name||L.company||L.email,contact:L.email,source:'官网表单',country:L.country||'',status:'待首触',devStage:'初步接触',
+      note:'官网咨询表单：想做「'+wlWantLbl(L.want)+'」'+(L.message?('；留言 '+L.message):'')+(L.page?('；页面 '+L.page):'')+'；留言时间 '+wlWhen(L.ts)});
   },180);
 }
-function wlSkip(email,undo){
-  wlSave(function(s){const L=s.webLeads.filter(function(x){return x.email===email;})[0];if(L)L.st=undo?'new':'skip';});
+function wlSkip(key,undo){
+  wlSave(function(s){const L=wlFind(s.webLeads,key);if(L)L.st=undo?'new':'skip';});
   openLeadBox();toast(undo?'已恢复':'已忽略');renderHome();
 }
-/* 真删：中转那边也一起清掉，否则下次刷新又被补回来 */
-function wlDel(email){
-  const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
+/* 线索已写入云端 data.json 的 webLeads；删除后随工作台同步保存 */
+function wlDel(key){
+  const L=wlFind(wlList(),key);if(!L)return;
   if(!tokenReady()){toast('请重新登录后再删除');return;}
-  if(!window.confirm('删除「'+(L.company||L.email)+'」这条线索？中转那边也会一起清掉，刷新不会回来。'))return;
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
-  const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
-  fetch(LEADS_API+'/delete?gh='+encodeURIComponent(getToken()),
-    {method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({email:L.email}),signal:ctl?ctl.signal:undefined})
-    .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(function(j){
-      if(!j||j.ok!==true)throw new Error((j&&j.error)||'bad');
-      wlSave(function(s){s.webLeads=s.webLeads.filter(function(x){return String(x.email||'').toLowerCase()!==String(email).toLowerCase();});});
-      openLeadBox();toast('已删除');renderHome();
-    })
-    .catch(function(){toast('云端没删掉，这条先留着');});
+  if(!window.confirm('删除「'+(L.name||L.company||L.email)+'」这条线索？'))return;
+  const gone=wlKey(L);
+  wlSave(function(s){s.webLeads=s.webLeads.filter(function(x){return wlKey(x)!==gone;});});
+  openLeadBox();toast('已删除');renderHome();
 }
 function anlyFunnelHTML(a){
   const jp=a.jp||{},gat=a.gat||{},cn=a.cn||{},ot=a.other||{};
@@ -4679,7 +4694,7 @@ function saveClient(id){const name=$('f-name').value.trim();if(!name){toast('请
   const data={name,platform:$('f-platform').value.trim(),country:$('f-country').value.trim(),contact:$('f-contact').value.trim(),status:$('f-status').value,level:$('f-level').value,seg:($('f-seg')?$('f-seg').value:'To C'),source:$('f-source').value,devStage:$('f-devstage').value,nextFollow:$('f-next').value,owner:owner,note:$('f-note').value.trim(),updatedAt:nowStr()};
   if(id){Object.assign(s.clients.find(x=>x.id===id),data);}else{s.clients.unshift({id:uid('c'),...data,founder:CU,by:CU,touches:[],orders:[],createdAt:nowStr()});addActivity('新增客户「'+name+'」',s);}
   const rec=id?s.clients.find(x=>x.id===id):s.clients[0];
-  if(!id&&_wlPending){const L=(s.webLeads||[]).filter(function(x){return x.email===_wlPending;})[0];
+  if(!id&&_wlPending){const L=wlFind(s.webLeads||[],_wlPending);
     if(L){L.st='client';L.clientId=(rec&&rec.id)||'';} _wlPending='';}
   let up=false;
   if(rec&&data.status==='已回复'&&levelShort(rec.level)!=='S'){up=upgradeToKey(s,rec,'状态改为已回复');}

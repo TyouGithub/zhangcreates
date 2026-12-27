@@ -22,6 +22,42 @@ function corsHeaders(request, env) {
   return headers;
 }
 
+function isLeadOrigin(origin, env) {
+  const o = String(origin || '');
+  if (!o) return false;
+  if (o === 'https://zhangcreates.com' || o === 'https://www.zhangcreates.com') return true;
+  if (allowedOrigins(env).includes(o)) return true;
+  try {
+    const u = new URL(o);
+    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return true;
+  } catch (e) {}
+  return false;
+}
+
+function leadCorsHeaders(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const headers = {
+    'Access-Control-Allow-Methods': 'POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization,Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+  if (origin && isLeadOrigin(origin, env)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function jsonLead(request, env, status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...leadCorsHeaders(request, env),
+    },
+  });
+}
+
 function json(request, env, status, body) {
   return new Response(JSON.stringify(body), {
     status,
@@ -329,6 +365,110 @@ async function handleGetData(request, env) {
   });
 }
 
+function clipField(value, max) {
+  return String(value == null ? '' : value).trim().slice(0, max);
+}
+
+function normalizeLeadEmail(value) {
+  const email = String(value == null ? '' : value).trim().toLowerCase();
+  if (!email || email.length > 200) return '';
+  if (email.indexOf('@') < 1 || email.indexOf('.') < 0) return '';
+  return email;
+}
+
+async function readJsonBody(request) {
+  const text = await request.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    return null;
+  }
+}
+
+async function loadGithubData(env) {
+  const raw = await fetchGithubRaw(env);
+  if (raw.error) return raw;
+  const text = await raw.res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    return { error: 'parse', status: 502 };
+  }
+  if (!data || typeof data !== 'object') return { error: 'parse', status: 502 };
+  return { data, sha: raw.sha };
+}
+
+function sortLeadsNewest(leads) {
+  return leads.slice().sort(function (a, b) {
+    return String((b && b.ts) || '').localeCompare(String((a && a.ts) || ''));
+  });
+}
+
+async function handlePostLead(request, env) {
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== 'object') {
+    return jsonLead(request, env, 400, { ok: false, error: 'invalid_email' });
+  }
+  const email = normalizeLeadEmail(body.email);
+  if (!email) {
+    return jsonLead(request, env, 400, { ok: false, error: 'invalid_email' });
+  }
+  if (!env.GITHUB_PAT) {
+    return jsonLead(request, env, 500, { ok: false, error: '服务未配置' });
+  }
+
+  const lead = {
+    id: 'wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    email,
+    name: clipField(body.name, 120),
+    company: clipField(body.company, 160),
+    want: clipField(body.want, 80),
+    message: clipField(body.message != null ? body.message : body.note, 2000),
+    page: clipField(body.page, 300),
+    lang: clipField(body.lang, 20),
+    ref: clipField(body.ref, 300),
+    country: (request.cf && request.cf.country) || '',
+    ts: new Date().toISOString(),
+    st: 'new',
+    clientId: '',
+  };
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const file = await loadGithubData(env);
+    if (file.error) {
+      return jsonLead(request, env, file.status === 404 ? 404 : 502, { ok: false, error: '无法读取云端数据' });
+    }
+    const data = file.data;
+    if (!Array.isArray(data.webLeads)) data.webLeads = [];
+    data.webLeads.unshift(lead);
+    const wrote = await writeGithubFile(
+      env,
+      utf8ToB64(JSON.stringify(data)),
+      file.sha,
+      'lead: 官网咨询表单 (' + email + ')'
+    );
+    if (wrote.error === 'conflict') continue;
+    if (wrote.error) {
+      return jsonLead(request, env, 502, { ok: false, error: '无法写入云端数据' });
+    }
+    return jsonLead(request, env, 200, { ok: true, id: lead.id });
+  }
+  return jsonLead(request, env, 409, { ok: false, error: 'conflict' });
+}
+
+async function handleGetLeads(request, env) {
+  const auth = await requireSession(request, env);
+  if (auth.error) return auth.error;
+  const file = await loadGithubData(env);
+  if (file.error) {
+    return json(request, env, file.status === 404 ? 404 : 502, { ok: false, error: '无法读取云端数据' });
+  }
+  const leads = Array.isArray(file.data.webLeads) ? sortLeadsNewest(file.data.webLeads) : [];
+  return json(request, env, 200, { ok: true, count: leads.length, leads });
+}
+
 async function handlePutData(request, env) {
   const auth = await requireSession(request, env);
   if (auth.error) return auth.error;
@@ -363,7 +503,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+      const headers = url.pathname === '/api/lead' ? leadCorsHeaders(request, env) : corsHeaders(request, env);
+      return new Response(null, { status: 204, headers });
     }
     try {
       if (request.method === 'GET' && url.pathname === '/api/health') {
@@ -378,8 +519,17 @@ export default {
       if (request.method === 'PUT' && url.pathname === '/api/data') {
         return handlePutData(request, env);
       }
+      if (request.method === 'POST' && url.pathname === '/api/lead') {
+        return handlePostLead(request, env);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/leads') {
+        return handleGetLeads(request, env);
+      }
       return json(request, env, 404, { ok: false, error: 'not_found' });
     } catch (e) {
+      if (url.pathname === '/api/lead') {
+        return jsonLead(request, env, 500, { ok: false, error: '服务异常' });
+      }
       return json(request, env, 500, { ok: false, error: '服务异常' });
     }
   },
