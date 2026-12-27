@@ -49,7 +49,8 @@
       cDesc:'用途・尺・ご予算が決まっていなくても構いません。商品URLか写真をお送りいただければ、24時間以内に方向性と概算をご返信します。',
       fMail:'メールアドレス', fType:'ご相談内容', fNote:'商品URL・メモ（任意）', fBtn:'無料で相談を送る',
       fOpt1:'初回お試し 30秒（49,800円〜）', fOpt2:'STANDARD 30秒（59,800円〜）', fOpt3:'LIGHT 15秒（29,800円〜）', fOpt4:'代理店・パートナー協業のご相談',
-      fOk:'送信しました。24時間以内にご返信いたします。', fErr:'送信に失敗しました。直接 jasper@zhangcreates.com までご連絡ください。'
+      fOk:'送信しました。24時間以内にご返信いたします。', fErr:'送信に失敗しました。直接 jasper@zhangcreates.com までご連絡ください。',
+      fErrMail:'メールアドレスをご入力ください。'
     },
     en: {
       navWorks:'Works', navNumbers:'Numbers', navPricing:'Pricing', navFaq:'FAQ', navContact:'Contact',
@@ -71,7 +72,8 @@
       cDesc:'No brief required. Send your product link or photo and receive a creative direction and estimate within 24 hours.',
       fMail:'Email address', fType:'Project type', fNote:'Product URL or note (optional)', fBtn:'Send inquiry',
       fOpt1:'First-order 30s Trial (¥49,800+)', fOpt2:'STANDARD 30s (¥59,800+)', fOpt3:'LIGHT 15s (¥29,800+)', fOpt4:'Agency / Partner Collaboration',
-      fOk:'Received. I will reply within 24 hours.', fErr:'Could not send. Please email jasper@zhangcreates.com directly.'
+      fOk:'Received. I will reply within 24 hours.', fErr:'Could not send. Please email jasper@zhangcreates.com directly.',
+      fErrMail:'Please enter a valid email address.'
     }
   };
 
@@ -268,24 +270,36 @@
       e.preventDefault();
       var btn = qs('#fSubmit'), msg = qs('#fMsg');
       var email = (qs('#fEmail').value || '').trim();
-      if(!email || email.indexOf('@') < 1){ msg.textContent = I18N[lang].fErr; msg.className = 'f-msg err'; return; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+        msg.textContent = I18N[lang].fErrMail; msg.className = 'f-msg err';
+        qs('#fEmail').focus();
+        return;
+      }
       btn.disabled = true;
       msg.textContent = '...'; msg.className = 'f-msg';
       var ctrl = new AbortController();
       var tm = setTimeout(function(){ ctrl.abort(); }, 12000);
-      fetch('https://aivista-lead.zhangcreates.workers.dev/', {
-        method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
-        body:JSON.stringify({
+      fetch('https://aivista-analytics.aivista.workers.dev/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
           email: email,
-          need: qs('#fNeed').value,
+          company: (qs('#fNote').value || '').trim(),
+          want: qs('#fNeed').value,
           note: (qs('#fNote').value || '').trim(),
-          lang: lang, page: 'home'
+          hp: '',
+          page: 'home',
+          lang: lang,
+          ref: (document.referrer || '').slice(0, 80)
         })
       }).then(function(r){
         clearTimeout(tm);
-        if(!r.ok) throw new Error('HTTP ' + r.status);
-        msg.textContent = I18N[lang].fOk; msg.className = 'f-msg ok';
-        form.reset();
+        return r.json().then(function(j){
+          if(!(r.ok && j && (j.lead === true || j.ok === true))) throw new Error('lead');
+          msg.textContent = I18N[lang].fOk; msg.className = 'f-msg ok';
+          form.reset();
+        });
       }).catch(function(){
         clearTimeout(tm);
         msg.textContent = I18N[lang].fErr; msg.className = 'f-msg err';
