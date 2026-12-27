@@ -1,5 +1,5 @@
 /* ============================================================
-   Zhang Creates / AIVISTA — site logic (JA / EN, JPY / USD)
+   AIVISTA — site logic (JA / EN, JPY / USD)
    All content is inline (no fetch), so first paint is stable.
    ============================================================ */
 (function () {
@@ -111,9 +111,9 @@
   /* ---------- UI copy (JA is native; EN is rewritten for US/global clients) ---------- */
   var I18N = {
     ja: {
-      metaTitle: 'Zhang Creates｜AIVISTA — 商品写真を、指が止まるSNS広告動画に。',
+      metaTitle: 'AIVISTA — 商品写真を、指が止まるSNS広告動画に。',
       metaDesc: '商品写真と実写素材から、Instagram・TikTok・YouTube Shorts向けのショート動画を制作。生成AI×実写、15秒〜。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。15秒29,800円〜、初回お試し30秒49,800円〜。',
-      ogTitle: 'Zhang Creates / AIVISTA — 商品写真を、指が止まるショート動画に。',
+      ogTitle: 'AIVISTA — 商品写真を、指が止まるショート動画に。',
       ogDesc: '生成AIと実写素材でつくる、日本のSNS広告向けショート動画。自主制作サンプルと料金はこちら。',
       promoBadge: '初回限定', promoText: '30秒お試しプラン 49,800円〜（不課税）', promoCta: '料金を見る →',
       navWorks: '制作サンプル', navServices: '制作内容', navWhy: '強み', navFlow: '制作の流れ', navPricing: '料金', navFaq: 'FAQ', navContact: 'お問い合わせ', navHome: 'ホーム', ctaTop: '無料相談',
@@ -211,9 +211,9 @@
     },
 
     en: {
-      metaTitle: 'Zhang Creates / AIVISTA — Product Photos into Ads People Actually Watch',
+      metaTitle: 'AIVISTA — Product Photos into Ads People Actually Watch',
       metaDesc: 'Short-form video ads for Instagram, TikTok and YouTube Shorts, built from your product photos and real footage with generative AI. Concept, edit, Japanese subtitles (SRT) and thumbnail included. 15s from JPY 29,800 / $229; first-order 30s trial JPY 49,800 / $379.',
-      ogTitle: 'Zhang Creates / AIVISTA — Product photos in. Ads people watch out.',
+      ogTitle: 'AIVISTA — Product photos in. Ads people watch out.',
       ogDesc: 'Short social ads built from real product footage and generative AI. Watch the self-initiated samples and see transparent pricing.',
       promoBadge: 'First order', promoText: '30-second trial from $379 (no JP tax)', promoCta: 'See pricing →',
       navWorks: 'Samples', navServices: 'Services', navWhy: 'Why me', navFlow: 'Process', navPricing: 'Pricing', navFaq: 'FAQ', navContact: 'Contact', navHome: 'Home', ctaTop: 'Get a quote',
@@ -385,9 +385,9 @@
     document.documentElement.lang = LANG;
     document.documentElement.setAttribute('data-lang', LANG);
     var isShow = page === 'showcase';
-    document.title = isShow ? (d.worksTitle + ' — Zhang Creates / AIVISTA') : d.metaTitle;
+    document.title = isShow ? (d.worksTitle + ' — AIVISTA') : d.metaTitle;
     setMeta('description', isShow ? d.worksSub : d.metaDesc);
-    setMeta('og:title', isShow ? (d.worksTitle + ' — Zhang Creates / AIVISTA') : d.ogTitle);
+    setMeta('og:title', isShow ? (d.worksTitle + ' — AIVISTA') : d.ogTitle);
     setMeta('og:description', isShow ? d.worksSub : d.ogDesc);
     var ogl = document.querySelector('meta[property="og:locale"]');
     if (ogl) ogl.setAttribute('content', LANG === 'ja' ? 'ja_JP' : 'en_US');
