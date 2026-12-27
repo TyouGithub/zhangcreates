@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-112';
+var VER = '20261227-113';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1004,7 +1004,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-112) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-113) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1918,7 +1918,8 @@ function _jsPbkdf2(pwBytes,salt,iters,dkLen){
   }
   return out.subarray(0,dkLen);
 }
-async function hashPassword(pw,saltB64){
+async function hashPassword(pw,saltB64,iter){
+  const rounds=Number(iter)||PWD_ITER;
   let salt;
   if(saltB64)salt=_unb64bytes(saltB64);
   else if(window.crypto&&crypto.getRandomValues)salt=crypto.getRandomValues(new Uint8Array(16));
@@ -1926,19 +1927,19 @@ async function hashPassword(pw,saltB64){
   if(hasSubtle()){
     try{
       const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:PWD_ITER,hash:'SHA-256'},key,256);
-      return 'pbkdf2$'+PWD_ITER+'$'+_b64bytes(salt)+'$'+_b64bytes(new Uint8Array(bits));
+      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:rounds,hash:'SHA-256'},key,256);
+      return 'pbkdf2$'+rounds+'$'+_b64bytes(salt)+'$'+_b64bytes(new Uint8Array(bits));
     }catch(e){console.warn('[AIVISTA] WebCrypto 不可用，改用 JS 校验',e);}
   }
-  const bits=_jsPbkdf2(new TextEncoder().encode(pw),salt,PWD_ITER,32);
-  return 'pbkdf2$'+PWD_ITER+'$'+_b64bytes(salt)+'$'+_b64bytes(bits);
+  const bits=_jsPbkdf2(new TextEncoder().encode(pw),salt,rounds,32);
+  return 'pbkdf2$'+rounds+'$'+_b64bytes(salt)+'$'+_b64bytes(bits);
 }
 async function verifyPassword(user,pw){
   if(!user)return false;
   if(user.pwdHash){
     const p=String(user.pwdHash).split('$');
     if(p.length===4){
-      const h=await hashPassword(pw,p[2]);
+      const h=await hashPassword(pw,p[2],Number(p[1])||PWD_ITER);
       if(!h)return false;
       const a=_unb64bytes(h.split('$')[3]),b=_unb64bytes(p[3]);
       if(a.length!==b.length)return false;
@@ -2092,17 +2093,20 @@ function setSyncBar(s){const b=$('syncBar');b.className='sync-bar'+(s?' '+s:'');
   else if(s==='local')$('syncIcon').title='未连接云端 · 点击配置';}
 
 // —— 云端代理：读取 / 写入 data.json ——
-async function ghFetch(){
+const API_BASE=WB_API_URL;
+async function apiRead(){
   if(!tokenReady())return 'noauth';
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
     let r;
-    try{r=await fetch(WB_API_URL+'/api/data?t='+Date.now(),{headers:wbHdr(),cache:'no-store',signal:c.signal});}
+    try{r=await fetch(API_BASE+'/api/data?t='+Date.now(),{headers:wbHdr(),cache:'no-store',signal:c.signal});}
     finally{clearTimeout(t);}
     if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
     if(r.status===404)return 'notfound';
     if(!r.ok)return 'error';
     const j=await r.json();
+    const shaHdr=r.headers.get('X-Data-Sha');
+    if(shaHdr||(j&&j.users))return {value:j||null,sha:shaHdr||(j&&j.sha)||null};
     if(!j||j.ok!==true)return 'error';
     return {value:j.value||null,sha:j.sha||null};
   }catch(e){
@@ -2110,13 +2114,13 @@ async function ghFetch(){
     return 'network';
   }
 }
-async function ghPut(value,sha){
+async function apiWrite(value,sha,message){
   if(!tokenReady())return 'unauthorized';
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
     let r;
     try{
-      r=await fetch(WB_API_URL+'/api/data',{method:'PUT',headers:wbHdr(),body:JSON.stringify({value:value,sha:sha||null,message:'sync aivista data '+nowStr()}),signal:c.signal});
+      r=await fetch(API_BASE+'/api/data',{method:'PUT',headers:wbHdr(),body:JSON.stringify({contentB64:b64utf8(JSON.stringify(value)),sha:sha||null,message:message||('sync aivista data '+nowStr())}),signal:c.signal});
     }finally{clearTimeout(t);}
     if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
     if(r.status===409||r.status===422)return 'conflict';
@@ -2124,6 +2128,40 @@ async function ghPut(value,sha){
     const j=await r.json().catch(()=>null);
     return (j&&j.sha)||'ok';
   }catch(e){return false;}
+}
+async function ghFetch(){return apiRead();}
+async function ghPut(value,sha){return apiWrite(value,sha,'sync aivista data '+nowStr());}
+async function apiLogin(username,password){
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+  try{
+    let res=await fetch(API_BASE+'/api/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:username,step:'salt'}),
+      signal:c.signal
+    });
+    let j=null;
+    try{j=await res.json();}catch(e){j=null;}
+    if(!res.ok)return {error:(j&&j.error)||'用户名或密码错误',status:res.status};
+    const payload={username:username};
+    if(j&&j.hasHash)payload.pwdHash=await hashPassword(password,j.salt,j.iter||150000);
+    else payload.password=password;
+    res=await fetch(API_BASE+'/api/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+      signal:c.signal
+    });
+    try{j=await res.json();}catch(e){j=null;}
+    if(res.status===200&&j&&j.ok===true&&j.token){
+      setSessionToken(j.token);
+      return {ok:true,token:j.token,uid:j.uid,sha:j.sha||null};
+    }
+    return {error:(j&&j.error)||'用户名或密码错误',status:res.status};
+  }catch(e){
+    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return {error:'无法连接云端登录服务，请检查网络后重试',status:0};
+    return {error:'无法连接云端登录服务，请检查网络后重试',status:0};
+  }finally{clearTimeout(tm);}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -2481,36 +2519,29 @@ async function login(){
   _loginPending=true;$('lerr').textContent='';
   if(btn){btn.disabled=true;btn.style.opacity='.7';}
   try{
-    const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
-    let res;
-    try{
-      res=await fetch(WB_API_URL+'/api/login',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:name,password:pw}),
-        signal:c.signal
-      });
-    }finally{clearTimeout(tm);}
-    let data=null;
-    try{data=await res.json();}catch(e){data=null;}
-    if(res.status===401){
-      $('lerr').textContent='用户名或密码错误';
-      $('pwdIn').value='';
+    const auth=await apiLogin(name,pw);
+    if(!auth||auth.error){
+      if(auth&&auth.status===401){
+        $('lerr').textContent=auth.error||'用户名或密码错误';
+        $('pwdIn').value='';
+      }else{
+        $('lerr').textContent=(auth&&auth.error)||'无法连接云端登录服务，请检查网络后重试';
+      }
       return;
     }
-    if(!res.ok||!data||data.ok!==true||!data.token||!data.uid||!data.value){
+    const data=await apiRead();
+    if(!data||typeof data==='string'||!data.value){
       $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
       return;
     }
-    setSessionToken(data.token);
-    if(data.sha)localStorage.setItem(GH_SHA_KEY,data.sha);
+    if(data.sha||auth.sha)localStorage.setItem(GH_SHA_KEY,data.sha||auth.sha);
     setLocal(data.value);
     saveBase(data.value);
     localStorage.setItem(LAST_SYNC_AT,nowStr());
-    localStorage.setItem(SESSION_KEY,data.uid);
+    localStorage.setItem(SESSION_KEY,auth.uid);
     localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
     $('pwdIn').value='';$('lerr').textContent='';
-    enterApp(data.uid);
+    enterApp(auth.uid);
   }catch(e){
     console.error('[AIVISTA] 登录异常',e);
     $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
