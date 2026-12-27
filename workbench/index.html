@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-110';
+var VER = '20261227-111';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,15 @@ a{color:inherit;text-decoration:none}
 .tb-tip.show{display:inline-flex}
 .tb-tip:hover{color:var(--text);border-color:var(--border2)}
 @media(max-width:1100px){.tb-tip{display:none!important}}
+.cloud-notice{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 18px;background:#fff7ed;border-bottom:1px solid #fdba74;color:#9a3412;font-size:12.5px;font-weight:650;line-height:1.45}
+.cloud-notice.show{display:flex}
+.cloud-notice.err{background:#fef2f2;border-bottom-color:#fca5a5;color:#991b1b}
+.cloud-notice-txt{flex:1;min-width:200px}
+.cloud-notice-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cloud-notice-acts button{padding:6px 11px;border-radius:6px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;font-weight:700}
+.cloud-notice-acts .cloud-notice-pri{background:#9a3412;border-color:#9a3412;color:#fff}
+.cloud-notice.err .cloud-notice-acts .cloud-notice-pri{background:#991b1b;border-color:#991b1b}
+.cloud-notice-x{border:0!important;padding:4px 8px!important;font-size:16px!important;line-height:1}
 
 /* ============ LOGIN ============ */
 #loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;overflow:hidden;background:var(--bg)}
@@ -809,7 +818,7 @@ body{letter-spacing:0;text-rendering:optimizeLegibility}
 }
 
 /* 打印 */
-@media print{.sidebar,.topbar,.fab,.sync-bar,.toast{display:none!important}}
+@media print{.sidebar,.topbar,.fab,.sync-bar,.toast,.cloud-notice{display:none!important}}
 
 /* 减少动态效果 */
 @media (prefers-reduced-motion:reduce){
@@ -995,7 +1004,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-110) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-111) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1177,6 +1186,14 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
         </div>
       </div>
     </header>
+    <div id="cloudNotice" class="cloud-notice" role="status" aria-live="polite">
+      <div class="cloud-notice-txt" id="cloudNoticeTxt"></div>
+      <div class="cloud-notice-acts">
+        <button type="button" id="cloudNoticeRetry" onclick="retryCloudSync()">重试</button>
+        <button type="button" class="cloud-notice-pri" id="cloudNoticeToken" onclick="openTokenDialog()">配置令牌 / 同步数据</button>
+        <button type="button" class="cloud-notice-x" id="cloudNoticeClose" onclick="dismissCloudNotice()" aria-label="关闭提示">×</button>
+      </div>
+    </div>
     <main class="content">
       <h1 id="pageH1" class="sr-only">工作台首页</h1>
 
@@ -1784,10 +1801,89 @@ function clearTokenUI(){
   });
 }
 function onSyncClick(){if(!tokenReady()){openTokenDialog();return;}syncNow();}
+let _cloudSyncErr='';
+let _cloudErrToast='';
+let _cloudNoticeDismissed='';
+function isGhFail(r){return !r||typeof r==='string';}
+function cloudFailMessage(code){
+  if(code==='unauthorized'||code==='forbidden'||code==='noauth')return '令牌无效或无权限（401/403）';
+  if(code==='notfound')return '仓库/文件不可访问（404）';
+  if(code==='timeout')return '请求超时';
+  if(code==='network'||code==='neterr')return '无法连接 GitHub（请检查网络/代理）';
+  if(code==='revoked')return '这台设备的令牌已被管理员作废，只能查看';
+  if(code==='conflict')return '云端有冲突，稍后自动重试';
+  return '云端同步失败，请检查网络或令牌后重试';
+}
+function stopStuckLoaders(){
+  try{
+    if(typeof _wlState!=='undefined'&&_wlState==='loading'){
+      try{if(_wlAbort)_wlAbort.abort();}catch(_){}
+      _wlState=tokenReady()?'err':'noauth';
+      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'未连接云端，读不到线索。';
+    }
+  }catch(e){}
+  try{if(typeof _anlyBusy!=='undefined')_anlyBusy=false;}catch(e){}
+  const mailBtn=$('syncMailBtn');
+  if(mailBtn&&mailBtn.disabled){mailBtn.disabled=false;mailBtn.textContent='↻ 更新邮件';}
+}
+function renderCloudNotice(){
+  const box=$('cloudNotice'),txt=$('cloudNoticeTxt'),retry=$('cloudNoticeRetry'),closeBtn=$('cloudNoticeClose'),tokenBtn=$('cloudNoticeToken');
+  if(!box)return;
+  if(!CU){box.classList.remove('show','err');return;}
+  const disconnected=!tokenReady()||TOKEN_REVOKED;
+  if(disconnected){
+    box.classList.add('show');box.classList.remove('err');
+    if(txt)txt.textContent=TOKEN_REVOKED?'令牌已作废（当前仅本机视图）':'未连接云端数据仓库（当前仅本机空白视图）';
+    if(retry)retry.style.display='none';
+    if(closeBtn)closeBtn.style.display='none';
+    if(tokenBtn)tokenBtn.textContent='配置令牌 / 同步数据';
+    stopStuckLoaders();
+    return;
+  }
+  if(_cloudSyncErr&&_cloudNoticeDismissed!==_cloudSyncErr){
+    box.classList.add('show','err');
+    if(txt)txt.textContent=cloudFailMessage(_cloudSyncErr);
+    if(retry)retry.style.display='';
+    if(closeBtn)closeBtn.style.display='';
+    if(tokenBtn)tokenBtn.textContent='检查令牌';
+    return;
+  }
+  box.classList.remove('show','err');
+}
+function dismissCloudNotice(){
+  if(_cloudSyncErr)_cloudNoticeDismissed=_cloudSyncErr;
+  renderCloudNotice();
+}
+function retryCloudSync(){
+  _cloudNoticeDismissed='';
+  if(!tokenReady()||TOKEN_REVOKED){openTokenDialog();return;}
+  syncNow();
+}
+function showCloudSyncError(code,quiet){
+  _cloudSyncErr=code||'error';
+  _cloudNoticeDismissed='';
+  stopStuckLoaders();
+  setSyncBar(code==='revoked'?'revoked':'error');
+  if(!quiet||_cloudErrToast!==_cloudSyncErr){
+    toast(cloudFailMessage(_cloudSyncErr));
+    _cloudErrToast=_cloudSyncErr;
+  }
+  updateSyncUI();
+  try{if(CU)refreshViews();}catch(e){}
+  stopStuckLoaders();
+}
+function clearCloudSyncError(){
+  const had=_cloudSyncErr;
+  _cloudSyncErr='';
+  _cloudErrToast='';
+  _cloudNoticeDismissed='';
+  renderCloudNotice();
+  if(had){try{if(CU)refreshViews();}catch(e){}}
+}
 function updateSyncUI(){
   const tip=$('offlineTip'),ic=$('syncIcon');
   if(!tokenReady()){
-    if(tip)tip.classList.toggle('show',!!CU);
+    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='未连接云端';}
     if(ic)ic.title='未连接云端 · 点一下配置';
   }else if(TOKEN_REVOKED){
     if(tip){tip.classList.toggle('show',!!CU);tip.textContent='令牌已作废 · 只能查看';}
@@ -1798,6 +1894,7 @@ function updateSyncUI(){
   }
   const foot=$('cloudState');
   if(foot){foot.textContent=!tokenReady()?'未连接（本机保存）':(TOKEN_REVOKED?'令牌已作废 · 只能查看':('已连接 · '+(localStorage.getItem(LAST_SYNC_AT)||'等待首次同步')));}
+  renderCloudNotice();
 }
 
 /* ═══ 令牌台账：CEO 统一登记 / 作废成员令牌 ═══
@@ -2072,10 +2169,11 @@ async function ghFetch(){
   if(!tokenReady())return 'noauth';
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-    const r=await fetch(GH_API+'?t='+Date.now(),{headers:ghHdr(),cache:'no-store',signal:c.signal});
-    clearTimeout(t);
-    if(r.status===404)return {value:null,sha:null};
-    if(r.status===401||r.status===403)return 'noauth';
+    let r;
+    try{r=await fetch(GH_API+'?t='+Date.now(),{headers:ghHdr(),cache:'no-store',signal:c.signal});}
+    finally{clearTimeout(t);}
+    if(r.status===404)return 'notfound';
+    if(r.status===401||r.status===403)return 'unauthorized';
     if(!r.ok)return 'error';
     const j=await r.json();
     let value=null;
@@ -2086,14 +2184,22 @@ async function ghFetch(){
         const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),20000);
         try{
           const rr=await fetch(j.download_url,{cache:'no-store',signal:c2.signal});
+          if(rr.status===404)return 'notfound';
+          if(rr.status===401||rr.status===403)return 'unauthorized';
           if(!rr.ok)return 'error';
           txt=await rr.text();
         }finally{clearTimeout(t2);}
       }
       if(txt && txt.trim()){value=JSON.parse(txt);}
-    }catch(e){return 'error';}
+    }catch(e){
+      if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return 'timeout';
+      return 'error';
+    }
     return {value,sha:j.sha||null};
-  }catch(e){return 'timeout';}
+  }catch(e){
+    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return 'timeout';
+    return 'network';
+  }
 }
 async function ghPut(value,sha){
   try{
@@ -2222,7 +2328,8 @@ async function pushOnce(){
   for(let attempt=0;attempt<2;attempt++){
     const cur=await ghFetch();
     if(cur==='noauth')return 'noauth';
-    if(cur==='timeout'||cur==='error')return 'neterr';
+    if(cur==='unauthorized')return 'unauthorized';
+    if(cur==='notfound'||cur==='timeout'||cur==='network'||cur==='error')return cur;
     const base=readBase(),local=getLocal();
     let value=local;
     if(cur.value){
@@ -2271,12 +2378,12 @@ async function pushOnce(){
   return 'conflict';
 }
 function afterPush(r){
-  if(r==='ok'){setSyncBar('ok');updateSyncUI();return true;}
+  if(r==='ok'){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return true;}
   if(r==='noauth'){setSyncBar('local');updateSyncUI();return false;}
-  if(r==='revoked'){setSyncBar('revoked');updateSyncUI();toast('这台设备的令牌已被管理员作废，只能查看');return false;}
-  if(r==='forbidden'){setSyncBar('error');toast('令牌没有写入权限，请重新配置');return false;}
-  if(r==='conflict'){setSyncBar('error');pendingSync=true;toast('云端有冲突，稍后自动重试');return false;}
-  setSyncBar('error');pendingSync=true;return false;
+  if(r==='revoked'){TOKEN_REVOKED=true;showCloudSyncError('revoked');return false;}
+  if(r==='forbidden'||r==='unauthorized'){showCloudSyncError('unauthorized');return false;}
+  if(r==='conflict'){pendingSync=true;showCloudSyncError('conflict');return false;}
+  pendingSync=true;showCloudSyncError(r||'error');return false;
 }
 async function forcePush(){
   if(!tokenReady()){setSyncBar('local');updateSyncUI();return;}
@@ -2284,20 +2391,20 @@ async function forcePush(){
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
   try{ afterPush(await pushOnce()); }
-  catch(e){console.warn('[AIVISTA] 同步失败，数据已存本地',e);setSyncBar('error');pendingSync=true;}
-  finally{isSyncing=false;}
+  catch(e){console.warn('[AIVISTA] 同步失败，数据已存本地',e);pendingSync=true;showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 async function syncNow(){
-  if(!tokenReady()){openTokenDialog();return;}
-  if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');return;}
+  if(!tokenReady()){openTokenDialog();updateSyncUI();return;}
+  if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');showCloudSyncError('network');return;}
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
   const before=JSON.stringify(getLocal());
   try{
     const r=await pushOnce();
     if(afterPush(r)){refreshViews();toast(before===JSON.stringify(getLocal())?'已是最新数据':'已合并并同步云端改动');}
-  }catch(e){console.warn('[AIVISTA] syncNow',e);setSyncBar('error');}
-  finally{isSyncing=false;}
+  }catch(e){console.warn('[AIVISTA] syncNow',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 /* 登录后确保本机令牌在台账里有记录（没有就补一次推送自动登记） */
 async function ensureTokenRegistered(){
@@ -2309,22 +2416,24 @@ async function ensureTokenRegistered(){
   if(r&&r.value&&findTokRec(r.value.tokens,h,tail))return;
   pushLater();
 }
-async function pollCloud(){  if(!isOnline||isSyncing||document.hidden||!tokenReady())return;
+async function pollCloud(){  if(!isOnline||isSyncing||document.hidden||!tokenReady()){if(CU)updateSyncUI();return;}
   const r=await ghFetch();
-  if(!r||r==='noauth'||r==='timeout'||r==='error'||!r.value||!r.sha)return;
-  if(r.sha===localStorage.getItem(GH_SHA_KEY))return;
+  if(r==='noauth'){updateSyncUI();return;}
+  if(isGhFail(r)){showCloudSyncError(r,true);return;}
+  if(!r.value||!r.sha){showCloudSyncError('error',true);return;}
+  if(r.sha===localStorage.getItem(GH_SHA_KEY)){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return;}
   isSyncing=true;
   try{
     const base=readBase(),local=getLocal();
     const merged=base?mergeData(base,local,r.value):adoptRemote(local,r.value);
     const before=newUnreadCount(local);
     setLocal(merged);localStorage.setItem(GH_SHA_KEY,r.sha);saveBase(r.value);
-    refreshViews();setSyncBar('ok');
+    refreshViews();clearCloudSyncError();setSyncBar('ok');updateSyncUI();
     const after=newUnreadCount(merged);
     if(after>before)showNotifyToast(after);
     if(!same(merged,r.value))await pushOnce();  // 本地还有未推送改动，补推
-  }catch(e){console.warn('[AIVISTA] poll',e);}
-  finally{isSyncing=false;}
+  }catch(e){console.warn('[AIVISTA] poll',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'error',true);}
+  finally{isSyncing=false;stopStuckLoaders();}
 }
 function refreshViews(){
   if($('modal')&&$('modal').classList.contains('show')){updateBadges();return;}
@@ -2522,7 +2631,7 @@ async function login(){
     let netTry='';
     try{
       const r=await ghFetch();
-      if(r==='timeout'||r==='error'||r==='noauth'){netTry='fail';}
+      if(isGhFail(r)){netTry='fail';}
       else if(r&&r.value&&r.value.users){const key=findUidIn(r.value.users,name);
         if(key){mergeRemoteIntoLocal(r.value);uid=key;}}
     }catch(e){netTry='fail';console.warn('[AIVISTA] 新设备校验失败',e);}
@@ -2549,7 +2658,7 @@ async function login(){
     if(!ok&&tokenReady()){
       // 本地密码不对：再从云端校验（其他设备可能改过密码）
       const r=await ghFetch();
-      if(r==='timeout'||r==='error'||r==='noauth'){netTry='fail';}
+      if(isGhFail(r)){netTry='fail';}
       else{
         const remoteUser=(r&&r.value&&r.value.users)?r.value.users[uid]:null;
         if(remoteUser&&await verifyPassword(remoteUser,pw)){
@@ -2608,7 +2717,7 @@ async function loginDiag(){
   if(t){
     const t0=Date.now();
     try{const r=await ghFetch();ms=Date.now()-t0;
-      if(r==='timeout'||r==='error'||r==='noauth')txt='失败('+r+')';
+      if(isGhFail(r))txt='失败('+r+')';
       else txt='成功，云端账号 '+(r&&r.value&&r.value.users?Object.keys(r.value.users).join('/'):'无数据');
     }catch(e){ms=Date.now()-t0;txt='异常 '+e.message;}
   }else txt='无令牌，未测试';
@@ -2713,12 +2822,13 @@ async function enterApp(uid){
   pinUrlToken(uid);
   const rm=$('rememberMe');localStorage.setItem('av_remember',(rm&&rm.checked)?'1':'0');
   initApp();startAutoSync();resetIdle();updateSyncUI();
+  updateSyncUI();
   if(tokenReady()){
     // 静默合并云端共享数据（多人协作核心），失败不打断进入
-    try{await pollCloud();}catch(e){console.warn('[AIVISTA] 首次拉取失败',e);}
+    try{await pollCloud();}catch(e){console.warn('[AIVISTA] 首次拉取失败',e);showCloudSyncError(e&&(e.name==='AbortError'||e.name==='TimeoutError')?'timeout':'network');}
     ensureTokenRegistered().catch(()=>{});
   }else{
-    setTimeout(()=>{if(CU)toast('提示：点击右上角同步图标，连接团队云端数据');},900);
+    renderCloudNotice();
   }
   setTimeout(maybeShowInstallHint,1500);
 }
@@ -3496,10 +3606,20 @@ function wlWhen(ts){if(!ts)return '时间未记';const t=new Date(ts);if(isNaN(t
   return t.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' '+t.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
 function wlSave(fn){const s=getLocal();if(!Array.isArray(s.webLeads))s.webLeads=[];fn(s);
   s.webLeads.sort(function(a,b){return String(b.ts||'').localeCompare(String(a.ts||''));});setLocal(s);pushLater();}
+let _wlLoadAt=0,_wlAbort=null;
 function loadLeads(quiet){
-  if(!tokenReady()){_wlState='noauth';_wlNote='未连接云端，读不到线索。点右上角连接后会自动带上。';return Promise.resolve(_wlState);}
-  _wlState='loading';
+  if(!tokenReady()){
+    try{if(_wlAbort)_wlAbort.abort();}catch(e){}
+    _wlState='noauth';_wlNote='未连接云端，读不到线索。点上方「配置令牌 / 同步数据」。';
+    return Promise.resolve(_wlState);
+  }
+  if(_wlState==='loading'&&_wlLoadAt&&Date.now()-_wlLoadAt>20000){
+    try{if(_wlAbort)_wlAbort.abort();}catch(e){}
+    _wlState='err';
+  }
+  _wlState='loading';_wlLoadAt=Date.now();
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  _wlAbort=ctl;
   const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
   return fetch(LEADS_API+'?gh='+encodeURIComponent(getToken()),{cache:'no-store',signal:ctl?ctl.signal:undefined})
     .then(function(r){if(tm)clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
@@ -3519,7 +3639,12 @@ function loadLeads(quiet){
       if(added&&!quiet)toast('官网来了 '+added+' 条留邮箱线索');
       return _wlState;
     })
-    .catch(function(){_wlState='err';_wlNote='中转连不上，先用本机记录的线索；下次刷新会自动补上。';return _wlState;});
+    .catch(function(e){
+      if(tm)clearTimeout(tm);
+      _wlState='err';
+      _wlNote=(e&&(e.name==='AbortError'||e.name==='TimeoutError'))?'读取官网线索超时，已停止转圈；可稍后重试。':'中转连不上，先用本机记录的线索；下次刷新会自动补上。';
+      return _wlState;
+    });
 }
 function openLeadBox(keepScroll){
   const ls=wlList();
@@ -4200,7 +4325,8 @@ function renderAgents(){
   var box=$('agentList');
   if(!box)return;
   if(!show.length){
-    box.innerHTML='<div class="ag-empty">这一档还没有记录<br/><span>换个等级看看，或清空搜索词</span></div>';
+    const cloudHint=!tokenReady()?'<br/><span>未连接云端，当前仅本机视图。<a href="javascript:openTokenDialog()" style="color:var(--blue);text-decoration:underline">配置令牌 / 同步数据</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
+    box.innerHTML='<div class="ag-empty">这一档还没有记录'+cloudHint+'</div>';
     if($('agentPager'))$('agentPager').innerHTML='';
     return;
   }
@@ -5273,8 +5399,11 @@ function renderLeads(){
     '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);flex-wrap:wrap"><span class="badge red">P0 '+p0n+'</span><span class="badge gold">今天 '+todayN+'</span><span class="badge blue">7 天内 '+weekN+'</span><span>按最近动作倒序'+(activeTags.length?' · <a href="javascript:clearLeadFilters()" style="color:var(--blue);text-decoration:underline">清除筛选</a>':'')+'</span></div></div>'+
     (activeTags.length?'<div style="padding:0 14px 6px;font-size:11px;color:var(--text-3)">当前筛选：'+esc(activeTags.join(' ＋ '))+' → '+rows.length+' 家</div>':'');
   if(!rows.length){
+    const cloudHint=!tokenReady()
+      ?'<br/>未连接云端数据仓库，当前仅本机空白视图。<div style="margin-top:12px"><button class="mini-btn p" onclick="openTokenDialog()">配置令牌 / 同步数据</button></div>'
+      :(_cloudSyncErr?'<br/>'+esc(cloudFailMessage(_cloudSyncErr))+'<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudSync()">重试</button> <button class="mini-btn" onclick="openTokenDialog()">检查令牌</button></div>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」');
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
-      (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」')+'</div></div>';
+      (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':cloudHint)+'</div></div>';
     return;}
   window._pageIds_leads=rowsPage.map(function(l){return l.id;});
   el.innerHTML=headHtml+delBarHTML('leads')+
@@ -5307,8 +5436,8 @@ async function waitCloudSync(before,ms){
   while(Date.now()-t0<(ms||150000)){
     await new Promise(r=>setTimeout(r,5000));
     const cur=await ghFetch();
-    if(cur==='noauth')return 'noauth';
-    if(cur==='timeout'||cur==='error')continue;
+    if(cur==='noauth'||cur==='unauthorized')return cur;
+    if(isGhFail(cur))continue;
     const at=cur.value&&cur.value.lastSync;
     if(at&&at!==before)return 'changed';
   }
@@ -5325,8 +5454,8 @@ async function syncMailNow(){
   const before=((getLocal()||{}).lastSync)||'';
   if(btn){btn.disabled=true;btn.textContent='↻ 同步中…';}
   const finish=async(r)=>{
-    if(r==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');return;}
-    if(r==='neterr'||r==='timeout'){toast('网络不通，稍后再试（数据未变）');return;}
+    if(r==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');updateSyncUI();return;}
+    if(r==='unauthorized'||r==='forbidden'||r==='notfound'||r==='network'||r==='neterr'||r==='timeout'||r==='error'){showCloudSyncError(r);return;}
     if(r==='revoked'){toast('这台设备的令牌已作废，去「设置 → 同步令牌」重新登记');return;}
     const d=getLocal();
     if(typeof renderHome==='function')renderHome();
@@ -5342,7 +5471,7 @@ async function syncMailNow(){
       toast('已唤起本机同步，正在抓 Gmail…约 40–90 秒，抓到会自动刷新');
       const got=await waitCloudSync(before,150000);
       if(got==='changed'){await finish(await pushOnce());return;}
-      if(got==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');return;}
+      if(got==='noauth'||got==='unauthorized'){toast(got==='unauthorized'?cloudFailMessage('unauthorized'):'未登录云端，先点右上角同步图标配置令牌');updateSyncUI();return;}
       toast('本机同步 150 秒没回音，先显示云端现有数据（可再点一次）');
     }else{
       // ② 手机 / 其他设备：直接取云端最新（同步由本机每 10 分钟自动跑）
@@ -5358,6 +5487,8 @@ async function syncMailNow(){
 function leadSyncLine(){
   const d=getLocal(),at=d.lastSync;
   const el=$('leadSyncAt');if(!el)return;
+  if(!tokenReady()){el.innerHTML='未连接云端数据仓库 · 当前仅本机空白视图 · <a href="javascript:openTokenDialog()" style="color:var(--blue);text-decoration:underline">配置令牌 / 同步数据</a>';return;}
+  if(_cloudSyncErr){el.innerHTML=esc(cloudFailMessage(_cloudSyncErr))+' · <a href="javascript:retryCloudSync()" style="color:var(--blue);text-decoration:underline">重试</a>';return;}
   if(!at){el.innerHTML='还没同步过 · 点右上「↻ 更新邮件」拉最新';return;}
   const st=d.lastSyncStats||{};
   el.innerHTML='邮件同步 '+esc(at)+(st.sent!==undefined?' · 今日发 '+st.sent+(st.reply!==undefined?' / 回 '+st.reply:''):'');
