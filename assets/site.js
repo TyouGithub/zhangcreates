@@ -6,7 +6,7 @@
   'use strict';
 
   var EMAIL = 'jasper@zhangcreates.com';
-  var LEAD_ENDPOINT = 'https://aivista-analytics.aivista.workers.dev/lead';
+  var LEAD_ENDPOINT = 'https://aivista-wb-api.aivista.workers.dev/api/lead';
   var GA_ID = 'G-36PLZMM0JV';
 
   /* ---------- Works (self-initiated samples) ---------- */
@@ -699,7 +699,7 @@
       var tm = ctl ? setTimeout(function () { ctl.abort(); }, 12000) : null;
       fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (j) { return !!(j && j.lead === true); })
+        .then(function (j) { return !!(j && (j.ok === true || j.lead === true)); })
         .catch(function () { return false; })
         .then(function (ok) {
           if (tm) clearTimeout(tm);

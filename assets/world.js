@@ -116,6 +116,7 @@
     ]
   };
 
+  var LEAD_ENDPOINT = 'https://aivista-wb-api.aivista.workers.dev/api/lead';
   var lang = (new URLSearchParams(location.search).get('lang') === 'en') ? 'en' : 'ja';
   var cur = 'jpy';
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -279,7 +280,7 @@
       msg.textContent = '...'; msg.className = 'f-msg';
       var ctrl = new AbortController();
       var tm = setTimeout(function(){ ctrl.abort(); }, 12000);
-      fetch('https://aivista-analytics.aivista.workers.dev/lead', {
+      fetch(LEAD_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         signal: ctrl.signal,
@@ -287,6 +288,7 @@
           email: email,
           company: (qs('#fNote').value || '').trim(),
           want: qs('#fNeed').value,
+          message: (qs('#fNote').value || '').trim(),
           note: (qs('#fNote').value || '').trim(),
           hp: '',
           page: 'home',
