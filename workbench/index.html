@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-111';
+var VER = '20261227-112';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1004,7 +1004,7 @@ body:has(.overlay.show) .notify-pop,body:has(.cdialog.show) .notify-pop{display:
 .dir-bM{background:#f0fdf4;color:#15803d}
 .dir-chip{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:1px}
 
-/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-111) ============ */
+/* ============ AIVISTA MONOCHROME STUDIO CONSOLE (20261227-112) ============ */
 :root{
   --bg:#F7F7F5;--card:#FFFFFF;--border:rgba(10,12,16,.09);--border-strong:rgba(10,12,16,.18);--border2:rgba(10,12,16,.06);
   --text:#0C0E12;--text-2:#4B505C;--text-3:#7D8390;--accent:#D63D2E;
@@ -1110,7 +1110,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       <input class="finp" id="pwdIn" type="password" placeholder="输入密码" autocomplete="current-password" aria-label="密码" required/>
       <label class="lremember"><input type="checkbox" id="rememberMe" checked/> 记住登录（公用电脑请取消）</label>
       <button class="lbtn" type="submit">进入工作台</button>
-      <div class="lcloud"><button type="button" class="llink" onclick="openTokenDialog()">掉登录了？粘贴链接直接进</button> · <button type="button" class="llink" onclick="loginDiag()">登录不进去？点这里体检</button></div>
+      <div class="lcloud"><button type="button" class="llink" onclick="loginDiag()">登录不进去？点这里体检</button></div>
       <div class="lerr" id="lerr" role="alert" aria-live="polite"></div>
       <div class="lhint" id="lstatus"></div>
       <div class="lhint">仅限 AIVISTA 授权成员使用 · 30 分钟无操作自动锁定</div>
@@ -1176,7 +1176,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
         <kbd>⌘ K</kbd>
       </div>
       <div class="tb-right">
-        <button class="tb-tip" id="offlineTip" type="button" onclick="openTokenDialog()" title="未连接云端 · 点一下配置">未连接云端</button>
+        <button class="tb-tip" id="offlineTip" type="button" onclick="promptRelogin()" title="登录已过期 · 点一下重新登录">未连接云端</button>
         <span class="tb-icon" id="themeToggle" onclick="toggleTheme()" title="切换深浅主题" role="button" tabindex="0" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
         <span class="tb-icon" id="syncIcon" onclick="onSyncClick()" onkeydown="if(event.key==='Enter')onSyncClick()" title="同步云端" role="button" tabindex="0" aria-label="同步云端数据"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5M3 12a9 9 0 0 1 15-6.7l3 2.7m0-5v5h-5"/></svg></span>
         <span class="tb-icon" onclick="goPage('notifications')" title="消息" role="button" tabindex="0" aria-label="消息通知"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-dot" id="bellDot" style="display:none"></span></span>
@@ -1190,7 +1190,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
       <div class="cloud-notice-txt" id="cloudNoticeTxt"></div>
       <div class="cloud-notice-acts">
         <button type="button" id="cloudNoticeRetry" onclick="retryCloudSync()">重试</button>
-        <button type="button" class="cloud-notice-pri" id="cloudNoticeToken" onclick="openTokenDialog()">配置令牌 / 同步数据</button>
+        <button type="button" class="cloud-notice-pri" id="cloudNoticeToken" onclick="promptRelogin()">重新登录</button>
         <button type="button" class="cloud-notice-x" id="cloudNoticeClose" onclick="dismissCloudNotice()" aria-label="关闭提示">×</button>
       </div>
     </div>
@@ -1534,10 +1534,9 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
     </div>
     <div class="card" style="padding:16px;margin-top:12px">
       <div class="team-sec" style="margin-top:0">云端同步</div>
-      <div class="item-meta" style="line-height:1.9">数据仓库 <b>TyouGithub/aivista-data</b>（私有）<br/>连接状态 <span id="cloudState">—</span></div>
-      <div style="font-size:11px;color:var(--text-3);line-height:1.7;margin-top:8px">令牌只保存在本机浏览器，不写入网页源码。换设备时重新粘贴一次即可。</div>
+      <div class="item-meta" style="line-height:1.9">数据仓库 <b>TyouGithub/aivista-data</b>（私有）<br/>连接状态 <span id="cloudState">云端代理 · 自动同步</span></div>
+      <div style="font-size:11px;color:var(--text-3);line-height:1.7;margin-top:8px">登录后由云端代理自动同步，无需在浏览器里配置 GitHub 令牌。</div>
       <div class="row-actions" style="margin-top:12px">
-        <button class="mini-btn" onclick="openTokenDialog()">配置访问令牌</button>
         <button class="mini-btn" onclick="syncNow()">立即同步</button>
       </div>
     </div>
@@ -1679,22 +1678,38 @@ const ICONS={users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a
 const GH_OWNER='TyouGithub', GH_REPO='aivista-data', GH_FILE='data.json';
 const GH_API='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
 const SHOWCASE_API='https://api.github.com/repos/'+GH_OWNER+'/startuplog/contents/showcase-data.json';
-const TOKEN_KEY='av_gh_token';
+const WB_API_URL='https://aivista-wb-api.zhangcreates.workers.dev';
+const WB_SESSION_TOKEN_KEY='av_wb_session_token';
 /* 展示站访问统计中转（Cloudflare Workers）；未回填占位地址时不请求。 */
 const ANALYTICS_URL='https://aivista-analytics.aivista.workers.dev';
 const LEADS_API=ANALYTICS_URL+'/leads';
-/* 安全说明：访问令牌只保存在本机浏览器（localStorage），
-   绝不写进网页源码或仓库，避免公开页面泄露团队数据写权限。 */
-function getToken(){try{return (localStorage.getItem(TOKEN_KEY)||'').trim();}catch(e){return '';}}
-function tokenReady(){return getToken().length>=20;}
+/* 浏览器只保存云端代理签发的会话令牌，GitHub PAT 只放在 Worker 密钥里。 */
+function getSessionToken(){try{return (localStorage.getItem(WB_SESSION_TOKEN_KEY)||'').trim();}catch(e){return '';}}
+function setSessionToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(WB_SESSION_TOKEN_KEY,v);else localStorage.removeItem(WB_SESSION_TOKEN_KEY);}catch(e){}}
+function getToken(){return getSessionToken();}
+function tokenReady(){return getSessionToken().length>=20;}
 /* 手机输入法常见坑：全角数字/字母、首尾空格、零宽字符、换行——统一抹平后再校验 */
 function normInput(s){
   let v=String(s==null?'':s);
   try{v=v.normalize('NFKC');}catch(e){}
   return v.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\r\n\t]/g,' ').trim();
 }
-function setToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(TOKEN_KEY,v);else localStorage.removeItem(TOKEN_KEY);}catch(e){}}
-function ghHdr(){return {'Authorization':'Bearer '+getToken(),'Accept':'application/vnd.github+json','Content-Type':'application/json'};}
+function setToken(t){setSessionToken(t);}
+function wbHdr(){return {'Authorization':'Bearer '+getSessionToken(),'Content-Type':'application/json'};}
+function promptRelogin(msg){
+  expireSession(msg||'登录已过期，请重新登录');
+}
+function expireSession(msg){
+  setSessionToken('');
+  try{localStorage.removeItem(SESSION_KEY);}catch(e){}
+  TOKEN_REVOKED=false;
+  CU=null;
+  if($('app'))$('app').style.display='none';
+  if($('loginPage'))$('loginPage').style.display='flex';
+  if($('lerr'))$('lerr').textContent=msg||'登录已过期，请重新登录';
+  try{updateLoginStatus();}catch(e){}
+  try{updateSyncUI();}catch(e){}
+}
 
 /* UTF-8 安全的 Base64（替代已废弃的 unescape/escape） */
 function b64utf8(str){
@@ -1712,114 +1727,26 @@ function unb64utf8(b64){
 function _b64bytes(buf){let bin='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
 function _unb64bytes(str){const bin=atob(String(str||'').replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
 
-/* ═══ 云端连接配置弹层 ═══ */
-function openTokenDialog(){
-  const has=tokenReady();
-  openSheet('云端同步设置',
-   '<div style="font-size:12.5px;color:var(--text-2);line-height:1.75;margin-bottom:12px">'+
-   '团队数据存放在私有仓库 <b>'+GH_OWNER+'/'+GH_REPO+'</b>。'+
-   '为了不让公开网页泄露写权限，访问令牌只存在这台设备的浏览器里。</div>'+
-   '<div class="frow"><label>令牌 或 恢复链接（两种都可以）</label>'+
-   '<input id="tk-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_… 或 https://…/#t=…" value=""></div>'+
-   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px">'+
-   '<button type="button" class="mini-btn" onclick="readClipToken()">从剪贴板读取</button>'+
-   (has?'<button type="button" class="mini-btn" onclick="copyRestoreLink()">复制恢复链接</button>':'')+
-   '</div>'+
-   '<div style="font-size:11.5px;color:var(--text-3);line-height:1.8;background:var(--gray-50);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:8px 0 14px">'+
-   '<b>只需要配一次</b>（长期有效，不用再管）：<br>'+
-   '1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token<br>'+
-   '2. Repository access：Only select repositories → 勾 <b>aivista-data</b><br>'+
-   '3. Permissions → Repository permissions → <b>Contents: Read and write</b><br>'+
-   '4. Expiration 选 <b>No expiration</b>，生成后复制粘到上面 → 点「保存并同步」'+'</div>'+
-   '<div class="row-actions" style="gap:8px;flex-wrap:wrap">'+
-   '<button class="btn btn-p" style="width:auto;margin:0;padding:10px 18px" onclick="saveTokenFromUI()">保存并同步</button>'+
-   (has?'<button class="mini-btn d" onclick="clearTokenUI()">断开云端</button><button class="mini-btn" onclick="stripTokenFromUrl()">从地址栏移除令牌</button>':'')+
-   '</div>'+
-   '<div style="font-size:11px;color:var(--hint);margin-top:12px">当前状态：'+(has?'已连接 · 令牌 ••••'+tokenTail(getToken()):'未连接，数据只保存在本机')+' · 运行方式：'+(isStandalone()?'主屏 App':'浏览器标签')+
-   '<br>链接里的令牌：'+(((location.hash||'').includes('t='))?'<b>已写入地址栏</b>（点图标打开也能自动登录，建议保持）':'未写入（掉登录后需要重新粘贴）')+'</div>');
-}
-/* 允许粘贴三种东西：① 纯令牌 github_pat_xxx ② 恢复链接 https://…/#t=xxx ③ 带 ?t= 的查询串 */
-function extractToken(raw){
-  let v=(raw||'').trim();
-  if(!v)return '';
-  const m=v.match(/[#?&]t=([^&\s"'<>]+)/);
-  if(m)v=m[1];
-  try{v=decodeURIComponent(v);}catch(e){}
-  return v.replace(/^["'<>]+|["'<>]+$/g,'').trim();
-}
-/* 一键从剪贴板读取绑定链接（iOS 需要用户手势，点按钮即可） */
-async function readClipToken(){
-  try{
-    const t=await navigator.clipboard.readText();
-    const v=extractToken(t);
-    if(v.length<20){toast('剪贴板里没有可用的令牌或绑定链接');return;}
-    const inp=$('tk-in');if(inp)inp.value=v;
-    toast('已读取，点「保存并同步」完成绑定');
-  }catch(e){toast('读不到剪贴板：请长按输入框手动粘贴');}
-}
-/* 可选：把令牌从地址栏移除（本机仍保留，只是链接不再自带令牌） */
-function stripTokenFromUrl(){
-  try{history.replaceState(null,'',location.pathname);}catch(e){}
-  localStorage.setItem('av_keep_hash','0');
-  toast('已从地址栏移除令牌；本机仍保留，不影响本次使用');
-}
-async function saveTokenFromUI(){
-  const raw=($('tk-in')&&$('tk-in').value||'').trim();
-  const v=extractToken(raw);
-  if(v.length<20){toast('看不清令牌：应为 github_pat_ 开头，或含 #t= 的整条链接');return;}
-  setToken(v);TOKEN_REVOKED=false;
-  /* 绑定成功后把令牌写回地址栏：以后从主屏幕图标/书签打开，URL 本身就能证明身份 */
-  pinUrlToken(null);
-  if(typeof CU!=='undefined'&&CU){closeModal();toast('已连接云端，正在同步…');updateSyncUI();syncNow();return;}
-  // 未登录：先按令牌在台账里认人，认到就直接登录
-  toast('正在校验令牌…');
-  try{
-    const r=await ghFetch();
-    if(r&&r.value){
-      const h=await myTokenHash(),rec=findTokRec(r.value.tokens,h,tokenTail(v));
-      if(rec&&rec.status==='revoked'){
-        closeModal();TOKEN_REVOKED=true;updateSyncUI();
-        toast('这个令牌已被管理员作废，请联系 CEO 重新发一个');return;
-      }
-      const owner=rec&&rec.owner&&r.value.users&&r.value.users[rec.owner]?rec.owner:null;
-      if(owner){
-        mergeRemoteIntoLocal(r.value);
-        closeModal();
-        toast('已用令牌登录：'+(r.value.users[owner].nick||r.value.users[owner].name));
-        localStorage.setItem('av_remember','1');
-        enterApp(owner);
-        return;
-      }
-    }
-  }catch(e){console.warn('[AIVISTA] 令牌校验失败',e);}
-  closeModal();
-  toast('已连接云端，请继续登录');
-}
-function clearTokenUI(){
-  showConfirm('断开云端','断开后数据只保存在本机，确定吗？').then(ok=>{
-    if(!ok)return;setToken('');closeModal();localStorage.removeItem(GH_SHA_KEY);setSyncBar('local');updateSyncUI();toast('已断开云端');
-  });
-}
-function onSyncClick(){if(!tokenReady()){openTokenDialog();return;}syncNow();}
+function onSyncClick(){if(!tokenReady()){promptRelogin();return;}syncNow();}
 let _cloudSyncErr='';
 let _cloudErrToast='';
 let _cloudNoticeDismissed='';
 function isGhFail(r){return !r||typeof r==='string';}
 function cloudFailMessage(code){
-  if(code==='unauthorized'||code==='forbidden'||code==='noauth')return '令牌无效或无权限（401/403）';
+  if(code==='unauthorized'||code==='forbidden'||code==='noauth')return '登录已过期，请重新登录';
   if(code==='notfound')return '仓库/文件不可访问（404）';
   if(code==='timeout')return '请求超时';
-  if(code==='network'||code==='neterr')return '无法连接 GitHub（请检查网络/代理）';
-  if(code==='revoked')return '这台设备的令牌已被管理员作废，只能查看';
+  if(code==='network'||code==='neterr')return '无法连接云端登录服务，请检查网络后重试';
+  if(code==='revoked')return '登录已过期，请重新登录';
   if(code==='conflict')return '云端有冲突，稍后自动重试';
-  return '云端同步失败，请检查网络或令牌后重试';
+  return '云端同步失败，请检查网络后重试';
 }
 function stopStuckLoaders(){
   try{
     if(typeof _wlState!=='undefined'&&_wlState==='loading'){
       try{if(_wlAbort)_wlAbort.abort();}catch(_){}
       _wlState=tokenReady()?'err':'noauth';
-      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'未连接云端，读不到线索。';
+      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'登录已过期，读不到线索。';
     }
   }catch(e){}
   try{if(typeof _anlyBusy!=='undefined')_anlyBusy=false;}catch(e){}
@@ -1833,10 +1760,10 @@ function renderCloudNotice(){
   const disconnected=!tokenReady()||TOKEN_REVOKED;
   if(disconnected){
     box.classList.add('show');box.classList.remove('err');
-    if(txt)txt.textContent=TOKEN_REVOKED?'令牌已作废（当前仅本机视图）':'未连接云端数据仓库（当前仅本机空白视图）';
+    if(txt)txt.textContent='登录已过期，请重新登录后同步云端数据';
     if(retry)retry.style.display='none';
     if(closeBtn)closeBtn.style.display='none';
-    if(tokenBtn)tokenBtn.textContent='配置令牌 / 同步数据';
+    if(tokenBtn)tokenBtn.textContent='重新登录';
     stopStuckLoaders();
     return;
   }
@@ -1845,7 +1772,7 @@ function renderCloudNotice(){
     if(txt)txt.textContent=cloudFailMessage(_cloudSyncErr);
     if(retry)retry.style.display='';
     if(closeBtn)closeBtn.style.display='';
-    if(tokenBtn)tokenBtn.textContent='检查令牌';
+    if(tokenBtn)tokenBtn.textContent='重新登录';
     return;
   }
   box.classList.remove('show','err');
@@ -1856,7 +1783,7 @@ function dismissCloudNotice(){
 }
 function retryCloudSync(){
   _cloudNoticeDismissed='';
-  if(!tokenReady()||TOKEN_REVOKED){openTokenDialog();return;}
+  if(!tokenReady()||TOKEN_REVOKED){promptRelogin();return;}
   syncNow();
 }
 function showCloudSyncError(code,quiet){
@@ -1883,8 +1810,8 @@ function clearCloudSyncError(){
 function updateSyncUI(){
   const tip=$('offlineTip'),ic=$('syncIcon');
   if(!tokenReady()){
-    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='未连接云端';}
-    if(ic)ic.title='未连接云端 · 点一下配置';
+    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='登录已过期';}
+    if(ic)ic.title='登录已过期 · 点一下重新登录';
   }else if(TOKEN_REVOKED){
     if(tip){tip.classList.toggle('show',!!CU);tip.textContent='令牌已作废 · 只能查看';}
     if(ic)ic.title='令牌已被管理员作废，只能查看';
@@ -1893,7 +1820,7 @@ function updateSyncUI(){
     if(ic)ic.title='已连接云端 · 点击立即同步';
   }
   const foot=$('cloudState');
-  if(foot){foot.textContent=!tokenReady()?'未连接（本机保存）':(TOKEN_REVOKED?'令牌已作废 · 只能查看':('已连接 · '+(localStorage.getItem(LAST_SYNC_AT)||'等待首次同步')));}
+  if(foot){foot.textContent=!tokenReady()?'未登录（请重新登录）':('云端代理 · 自动同步'+(localStorage.getItem(LAST_SYNC_AT)?(' · '+localStorage.getItem(LAST_SYNC_AT)):''));}
   renderCloudNotice();
 }
 
@@ -2164,54 +2091,38 @@ function setSyncBar(s){const b=$('syncBar');b.className='sync-bar'+(s?' '+s:'');
   else if(s==='revoked')$('syncIcon').title='令牌已作废 · 只能查看';
   else if(s==='local')$('syncIcon').title='未连接云端 · 点击配置';}
 
-// —— GitHub Contents API：读取云端 data.json ——
+// —— 云端代理：读取 / 写入 data.json ——
 async function ghFetch(){
   if(!tokenReady())return 'noauth';
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
     let r;
-    try{r=await fetch(GH_API+'?t='+Date.now(),{headers:ghHdr(),cache:'no-store',signal:c.signal});}
+    try{r=await fetch(WB_API_URL+'/api/data?t='+Date.now(),{headers:wbHdr(),cache:'no-store',signal:c.signal});}
     finally{clearTimeout(t);}
+    if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
     if(r.status===404)return 'notfound';
-    if(r.status===401||r.status===403)return 'unauthorized';
     if(!r.ok)return 'error';
     const j=await r.json();
-    let value=null;
-    try{
-      let txt='';
-      if(j.content && j.encoding==='base64'){txt=unb64utf8(j.content);}
-      else if(j.download_url){
-        const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),20000);
-        try{
-          const rr=await fetch(j.download_url,{cache:'no-store',signal:c2.signal});
-          if(rr.status===404)return 'notfound';
-          if(rr.status===401||rr.status===403)return 'unauthorized';
-          if(!rr.ok)return 'error';
-          txt=await rr.text();
-        }finally{clearTimeout(t2);}
-      }
-      if(txt && txt.trim()){value=JSON.parse(txt);}
-    }catch(e){
-      if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return 'timeout';
-      return 'error';
-    }
-    return {value,sha:j.sha||null};
+    if(!j||j.ok!==true)return 'error';
+    return {value:j.value||null,sha:j.sha||null};
   }catch(e){
     if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return 'timeout';
     return 'network';
   }
 }
 async function ghPut(value,sha){
+  if(!tokenReady())return 'unauthorized';
   try{
-    const body={message:'sync aivista data '+nowStr(),content:b64utf8(JSON.stringify(value))};
-    if(sha)body.sha=sha;
     const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-    const r=await fetch(GH_API,{method:'PUT',headers:ghHdr(),body:JSON.stringify(body),signal:c.signal});
-    clearTimeout(t);
-    if(r.ok||r.status===201){const j=await r.json().catch(()=>null);return (j&&j.content&&j.content.sha)||'ok';}
-    if(r.status===401||r.status===403)return 'forbidden';
+    let r;
+    try{
+      r=await fetch(WB_API_URL+'/api/data',{method:'PUT',headers:wbHdr(),body:JSON.stringify({value:value,sha:sha||null,message:'sync aivista data '+nowStr()}),signal:c.signal});
+    }finally{clearTimeout(t);}
+    if(r.status===401||r.status===403){expireSession('登录已过期，请重新登录');return 'unauthorized';}
     if(r.status===409||r.status===422)return 'conflict';
-    return false;
+    if(!r.ok)return false;
+    const j=await r.json().catch(()=>null);
+    return (j&&j.sha)||'ok';
   }catch(e){return false;}
 }
 
@@ -2336,37 +2247,8 @@ async function pushOnce(){
       value=base?mergeData(base,local,cur.value):adoptRemote(local,cur.value);
       if(!same(value,local))setLocal(value);
     }
-    // —— 令牌台账闸门：云端标记作废的令牌一律不允许写入 ——
-    const myHash=await myTokenHash(), myTail=tokenTail(getToken());
-    if(cur.value){
-      const rec=findTokRec(cur.value.tokens,myHash,myTail);
-      if(rec&&rec.status==='revoked'){TOKEN_REVOKED=true;return 'revoked';}
-      TOKEN_REVOKED=false;
-    }
-    // 台账登记：首次带令牌同步时自动登记；之后只刷新最后使用时间
-    const reg=tokenReg(value);
-    let mine=findTokRec(reg,myHash,myTail);
-    if(!mine&&myHash){
-      mine={id:'tk_'+Date.now().toString(36),hash:myHash,tail:myTail,owner:CU||OWNER,label:deviceLabel(),status:'active',createdAt:Date.now(),lastUsedAt:0,by:CU||OWNER};
-      reg.push(mine);
-    }
-    if(mine&&!mine.status)mine.status='active';
-    if(mine&&(!mine.lastUsedAt||Date.now()-Number(mine.lastUsedAt)>6*3600*1000)){mine.lastUsedAt=Date.now();}
-    if(!same(value,local))setLocal(value);
-    // 同一令牌被多台设备自动登记时，按哈希去重；作废状态优先
-    if(Array.isArray(value.tokens)){
-      const seen={},out=[];
-      value.tokens.forEach(t=>{
-        if(!t)return;
-        const k=t.hash||('id:'+t.id),p=seen[k];
-        if(!p){seen[k]=t;out.push(t);return;}
-        if(p.status==='revoked'||t.status==='revoked')p.status='revoked';
-        p.lastUsedAt=Math.max(Number(p.lastUsedAt||0),Number(t.lastUsedAt||0));
-        if(!p.label&&t.label)p.label=t.label;
-      });
-      value.tokens=out;
-    }
-    setLocal(value);   // 台账变更（新登记 / 刷新最后使用时间）需要落到本地，否则本机列表看不到
+    // 会话由云端代理签发，不再把浏览器令牌写入 GitHub 台账
+    TOKEN_REVOKED=false;
     const res=await ghPut(scrubPwd(value),cur.sha||null);
     if(res==='conflict')continue;
     if(res==='forbidden')return 'forbidden';
@@ -2381,7 +2263,7 @@ function afterPush(r){
   if(r==='ok'){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return true;}
   if(r==='noauth'){setSyncBar('local');updateSyncUI();return false;}
   if(r==='revoked'){TOKEN_REVOKED=true;showCloudSyncError('revoked');return false;}
-  if(r==='forbidden'||r==='unauthorized'){showCloudSyncError('unauthorized');return false;}
+  if(r==='forbidden'||r==='unauthorized'){promptRelogin('登录已过期，请重新登录');return false;}
   if(r==='conflict'){pendingSync=true;showCloudSyncError('conflict');return false;}
   pendingSync=true;showCloudSyncError(r||'error');return false;
 }
@@ -2395,7 +2277,7 @@ async function forcePush(){
   finally{isSyncing=false;stopStuckLoaders();}
 }
 async function syncNow(){
-  if(!tokenReady()){openTokenDialog();updateSyncUI();return;}
+  if(!tokenReady()){promptRelogin();updateSyncUI();return;}
   if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');showCloudSyncError('network');return;}
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
@@ -2408,6 +2290,7 @@ async function syncNow(){
 }
 /* 登录后确保本机令牌在台账里有记录（没有就补一次推送自动登记） */
 async function ensureTokenRegistered(){
+  return;
   if(!tokenReady()||!CU)return;
   const h=await myTokenHash();if(!h)return;
   const tail=tokenTail(getToken());
@@ -2418,7 +2301,7 @@ async function ensureTokenRegistered(){
 }
 async function pollCloud(){  if(!isOnline||isSyncing||document.hidden||!tokenReady()){if(CU)updateSyncUI();return;}
   const r=await ghFetch();
-  if(r==='noauth'){updateSyncUI();return;}
+  if(r==='noauth'||r==='unauthorized'){return;}
   if(isGhFail(r)){showCloudSyncError(r,true);return;}
   if(!r.value||!r.sha){showCloudSyncError('error',true);return;}
   if(r.sha===localStorage.getItem(GH_SHA_KEY)){clearCloudSyncError();setSyncBar('ok');updateSyncUI();return;}
@@ -2585,10 +2468,7 @@ function localNameList(){
   try{const us=getLocal().users||{};return Object.keys(us).map(k=>(us[k].nick||us[k].name||k)).slice(0,6).join('、');}catch(e){return '';}
 }
 function noUserMsg(){
-  const names=localNameList();
-  if(!tokenReady())
-    return '这台手机没有绑定令牌，密码无法联网校验。请扫 CEO 给的二维码，或点上面「掉登录了？粘贴链接直接进」'+(names?('（本机已有：'+names+'）'):'');
-  return '用户名不存在，请检查输入（可用中/英姓名或昵称）';
+  return '用户名或密码错误';
 }
 let _loginPending=false;
 /* 登录：PBKDF2 校验 + 失败限流 + 自动升级旧明文密码 */
@@ -2596,103 +2476,44 @@ async function login(){
   if(_loginPending)return;
   const pw=normInput($('pwdIn').value);
   const name=normInput($('userIn').value);
-  // 空密码 + 空姓名 + 本机已有登记过的令牌 → 直接用令牌认人进入
-  if(!pw&&!name&&tokenReady()){
-    /* 链接里带了账号提示（#t=…&u=jiashuo）：直接认出是谁，弱网/无网也能一键进 */
-    let hint='';try{hint=localStorage.getItem('av_tok_hint')||'';}catch(e){}
-    if(hint&&getLocal().users[hint]){
-      const u=getLocal().users[hint];
-      localStorage.setItem(SESSION_KEY,hint);localStorage.setItem('av_remember','1');
-      $('lerr').textContent='';toast('已用链接里的令牌进入：'+(u.nick||u.name));
-      enterApp(hint);return;
-    }
-    _loginPending=true;
-    try{
-      const r=await ghFetch();
-      if(r&&r.value){
-        const h=await myTokenHash(),rec=findTokRec(r.value.tokens,h,tokenTail(getToken()));
-        if(rec&&rec.status==='revoked'){TOKEN_REVOKED=true;$('lerr').textContent='本机令牌已被管理员作废，请联系 CEO';return;}
-        if(rec&&rec.owner&&r.value.users&&r.value.users[rec.owner]){
-          mergeRemoteIntoLocal(r.value);
-          localStorage.setItem(SESSION_KEY,rec.owner);localStorage.setItem('av_remember','1');
-          $('lerr').textContent='';
-          toast('已用本机令牌进入：'+(r.value.users[rec.owner].nick||r.value.users[rec.owner].name));
-          enterApp(rec.owner);return;
-        }
-      }
-    }catch(e){console.warn('[AIVISTA] 令牌登录失败',e);}
-    finally{_loginPending=false;}
-    $('lerr').textContent='请填姓名和密码，或先粘贴令牌';return;
-  }
-  let uid=findUid(name);
-  if(!uid){
-    if(!tokenReady()){$('lerr').textContent=noUserMsg();return;}
-    const b0=document.querySelector('.lbtn');if(b0){b0.disabled=true;b0.style.opacity='.7';}
-    let netTry='';
-    try{
-      const r=await ghFetch();
-      if(isGhFail(r)){netTry='fail';}
-      else if(r&&r.value&&r.value.users){const key=findUidIn(r.value.users,name);
-        if(key){mergeRemoteIntoLocal(r.value);uid=key;}}
-    }catch(e){netTry='fail';console.warn('[AIVISTA] 新设备校验失败',e);}
-    finally{if(b0){b0.disabled=false;b0.style.opacity='1';}}
-    if(!uid){
-      if(netTry==='fail'){
-        $('lerr').textContent='读不到云端名单（网络或令牌问题）。请连网后重试，或点「掉登录了？粘贴链接直接进」。';
-        return;
-      }
-      let rn='';try{const us=getLocal().users||{};rn=Object.keys(us).map(k=>(us[k].nick||us[k].name||k)).slice(0,8).join('、');}catch(e){}
-      $('lerr').textContent='用户名不存在。'+(rn?('云端可选：'+rn):'')+'（中/英姓名、昵称都认）';
-      return;
-    }
-  }
-  const wait=lockSeconds(uid);
-  if(wait){$('lerr').textContent='尝试次数过多，请 '+wait+' 秒后再试';return;}
+  if(!name||!pw){$('lerr').textContent='请填写姓名和密码';return;}
   const btn=document.querySelector('.lbtn');
   _loginPending=true;$('lerr').textContent='';
   if(btn){btn.disabled=true;btn.style.opacity='.7';}
   try{
-    let store=getLocal(),user=store.users[uid];
-    let ok=await verifyPassword(user,pw);
-    let netTry='';
-    if(!ok&&tokenReady()){
-      // 本地密码不对：再从云端校验（其他设备可能改过密码）
-      const r=await ghFetch();
-      if(isGhFail(r)){netTry='fail';}
-      else{
-        const remoteUser=(r&&r.value&&r.value.users)?r.value.users[uid]:null;
-        if(remoteUser&&await verifyPassword(remoteUser,pw)){
-          ok=true;mergeRemoteIntoLocal(r.value);store=getLocal();user=store.users[uid];
-        }else netTry='ok';
-      }
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
+    let res;
+    try{
+      res=await fetch(WB_API_URL+'/api/login',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:name,password:pw}),
+        signal:c.signal
+      });
+    }finally{clearTimeout(tm);}
+    let data=null;
+    try{data=await res.json();}catch(e){data=null;}
+    if(res.status===401){
+      $('lerr').textContent='用户名或密码错误';
+      $('pwdIn').value='';
+      return;
     }
-    if(!ok){
-      noteFail(uid);
-      const noPwd=!user||(!user.pwd&&!user.pwdHash);
-      let msg;
-      if(noPwd){
-        msg=(netTry==='fail')
-          ?'这台手机没有该账号的密码记录，云端也读不到（网络问题）。请连网后重试，或点「掉登录了？粘贴链接直接进」。'
-          :'这台手机没有该账号的密码记录。请点「掉登录了？粘贴链接直接进」，或让 CEO 重新发一次二维码。';
-      }else if(netTry==='fail'){
-        msg='密码与本机记录不一致，云端此刻也读不到（网络问题）。请连网重试，或点「掉登录了？粘贴链接直接进」。';
-      }else{
-        msg='密码错误，请重试';
-      }
-      $('lerr').textContent=msg;
-      $('pwdIn').value='';return;
+    if(!res.ok||!data||data.ok!==true||!data.token||!data.uid||!data.value){
+      $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
+      return;
     }
-    noteSuccess(uid);
-    // 旧明文密码：登录成功后立刻升级为 PBKDF2 哈希
-    if(!user.pwdHash){
-      const h=await hashPassword(pw);
-      if(h){const s2=getLocal();s2.users[uid].pwdHash=h;delete s2.users[uid].pwd;s2.users[uid].pwdAt=Date.now();setLocal(s2);pushLater();}
-    }
-    localStorage.setItem(SESSION_KEY,uid);
+    setSessionToken(data.token);
+    if(data.sha)localStorage.setItem(GH_SHA_KEY,data.sha);
+    setLocal(data.value);
+    saveBase(data.value);
+    localStorage.setItem(LAST_SYNC_AT,nowStr());
+    localStorage.setItem(SESSION_KEY,data.uid);
+    localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
     $('pwdIn').value='';$('lerr').textContent='';
-    enterApp(uid);
+    enterApp(data.uid);
   }catch(e){
-    console.error('[AIVISTA] 登录异常',e);$('lerr').textContent='登录失败，请重试';
+    console.error('[AIVISTA] 登录异常',e);
+    $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
   }finally{
     _loginPending=false;
     if(btn){btn.disabled=false;btn.style.opacity='1';}
@@ -2707,20 +2528,25 @@ async function loginDiag(){
   L.push('UA: '+navigator.userAgent);
   L.push('安全上下文(https): '+(window.isSecureContext?'是':'否'));
   L.push('WebCrypto: '+((window.crypto&&crypto.subtle&&crypto.subtle.importKey)?'可用':'不可用（走 JS 兜底）'));
-  const t=getToken();
-  L.push('本机令牌: '+(t?('有，尾号 '+tokenTail(t)):'无'));
+  const t=getSessionToken();
+  L.push('本机会话: '+(t?'有':'无'));
   L.push('运行方式: '+(isStandalone()?'主屏 App':'浏览器标签（iOS 7 天不访问会清理存储）'));
   let us={};try{us=getLocal().users||{};}catch(e){}
   const ks=Object.keys(us);
   L.push('本机账号: '+(ks.length?ks.map(k=>k+'('+(us[k].pwdHash?'有哈希':(us[k].pwd?'有明文':'无密码'))+')').join(', '):'空'));
   let ms=0,txt='';
-  if(t){
+  {
     const t0=Date.now();
-    try{const r=await ghFetch();ms=Date.now()-t0;
-      if(isGhFail(r))txt='失败('+r+')';
-      else txt='成功，云端账号 '+(r&&r.value&&r.value.users?Object.keys(r.value.users).join('/'):'无数据');
-    }catch(e){ms=Date.now()-t0;txt='异常 '+e.message;}
-  }else txt='无令牌，未测试';
+    try{
+      const hr=await fetch(WB_API_URL+'/api/health',{cache:'no-store'});
+      ms=Date.now()-t0;
+      txt=hr.ok?'登录服务可用':'登录服务异常('+hr.status+')';
+      if(t){
+        const r=await ghFetch();
+        txt+=' · 数据'+(isGhFail(r)?('失败('+r+')'):'可读');
+      }
+    }catch(e){ms=Date.now()-t0;txt='无法连接云端登录服务';}
+  }
   L.push('云端连通: '+txt+' · 耗时 '+ms+'ms');
   L.push('上次提示: '+(($('lerr')&&$('lerr').textContent)||'—'));
   const text=L.join('\n');
@@ -2754,20 +2580,10 @@ async function loginDiag(){
 /* 登录页顶部状态：一眼看出这台浏览器到底有没有令牌——没有令牌就不可能联网校验密码 */
 function updateLoginStatus(){
   const el=$('lstatus');if(!el)return;
-  const t=getToken();
-  let n=0;try{n=Object.keys(getLocal().users||{}).length;}catch(e){}
-  if(t){
-    el.innerHTML='本机令牌：已绑定（尾号 <b>'+tokenTail(t)+'</b>）· 本机账号 '+n+' 个';
-    el.style.color='';
-  }else if(isStandalone()){
-    el.innerHTML='你现在是用<b>主屏幕图标</b>打开的，主屏 App 和 Safari 是两个独立存储，所以这里还没有令牌。<br>一次解决：在 Safari 里打开工作台 →「云端同步设置」→「复制恢复链接」→ 回到这里点「掉登录了？粘贴链接直接进」→「从剪贴板读取」→「保存并同步」。<b>只做一次</b>，以后点图标直接进。';
-    el.style.color='#b45309';
-  }else{
-    el.innerHTML='本机<b>未绑定令牌</b>：密码登录需要令牌联网校验。请扫二维码，或点「掉登录了？粘贴链接直接进」粘贴恢复链接。<br>绑好后地址栏会带 <b>#t=</b>，这时再「添加到主屏幕」，图标本身就带令牌，掉登录几乎不会再发生。';
-    el.style.color='#b45309';
-  }
+  el.innerHTML='使用姓名和密码登录。云端数据由代理自动同步，无需配置 GitHub 令牌。';
+  el.style.color='';
 }
-function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
+function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);setSessionToken('');if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
 async function changeMyPwd(){
   const o=normInput($('oldPwd').value),n=normInput($('newPwd').value),n2=normInput($('newPwd2').value),s=getLocal(),u=s.users[CU];
   if(!await verifyPassword(u,o)){toast('当前密码错误');return;}
@@ -2783,21 +2599,8 @@ async function changeMyPwd(){
    把带令牌的链接「添加到主屏幕」后以独立 App 方式运行，可长期保住登录状态。 */
 function isStandalone(){return !!(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches);}
 /* 把令牌（和可选的账号提示）钉在地址栏里：点主屏图标/书签打开也能自动认出是谁 */
-function pinUrlToken(uid){
-  const t=getToken();if(!t)return;
-  try{if(localStorage.getItem('av_keep_hash')==='0')return;}catch(e){}
-  try{
-    const h='#t='+encodeURIComponent(t)+(uid?('&u='+encodeURIComponent(uid)):'');
-    if((location.hash||'')!==h)history.replaceState(null,'',location.pathname+(location.search||'')+h);
-  }catch(e){}
-}
-function copyRestoreLink(){
-  const t=getToken();if(!t){toast('本机没有令牌，无法生成恢复链接');return;}
-  const link=location.origin+location.pathname+'#t='+t+(typeof CU!=='undefined'&&CU?('&u='+encodeURIComponent(CU)):'');
-  const done=()=>toast('恢复链接已复制，存到备忘录里，换机或掉登录时粘贴即可');
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done).catch(()=>{prompt('长按复制这个恢复链接：',link);});}
-  else prompt('长按复制这个恢复链接：',link);
-}
+function pinUrlToken(uid){}
+function copyRestoreLink(){toast('现在用姓名和密码登录即可，无需恢复链接');}
 function maybeShowInstallHint(){
   try{
     if(isStandalone())return;                       // 已经是主屏 App
@@ -2807,19 +2610,18 @@ function maybeShowInstallHint(){
     const ov=document.createElement('div');
     ov.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99998;background:#111827;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:13px;line-height:1.7';
     ov.innerHTML='<div style="font-weight:700;margin-bottom:4px">把工作台加到主屏幕，登录就不会再掉</div>'
-      +'<div style="color:#cbd5e1">iPhone：底部「分享」→「添加到主屏幕」；安卓：右上角菜单 →「添加到主屏幕」。<br>加好后<b>从图标打开</b>：若提示未绑定令牌（图标和 Safari 存储是分开的），点「掉登录了？粘贴链接直接进」→「从剪贴板读取」一次即可，之后永久有效。</div>'
+      +'<div style="color:#cbd5e1">iPhone：底部「分享」→「添加到主屏幕」；安卓：右上角菜单 →「添加到主屏幕」。<br>加好后<b>从图标打开</b>，再用姓名和密码登录即可。</div>'
       +'<div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">'
       +'<button type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #374151;background:transparent;color:#cbd5e1">稍后</button>'
-      +'<button type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#fff;color:#111827;font-weight:600">复制恢复链接</button></div>';
+      +'<button type="button" style="padding:7px 12px;border-radius:8px;border:0;background:#fff;color:#111827;font-weight:600">知道了</button></div>';
     document.body.appendChild(ov);
     const bs=ov.querySelectorAll('button');
     bs[0].onclick=()=>{localStorage.setItem('av_hint_install','1');ov.remove();};
-    bs[1].onclick=()=>copyRestoreLink();
+    bs[1].onclick=()=>{localStorage.setItem('av_hint_install','1');ov.remove();};
   }catch(e){}
 }
 async function enterApp(uid){
   CU=uid;$('loginPage').style.display='none';$('app').style.display='block';
-  pinUrlToken(uid);
   const rm=$('rememberMe');localStorage.setItem('av_remember',(rm&&rm.checked)?'1':'0');
   initApp();startAutoSync();resetIdle();updateSyncUI();
   updateSyncUI();
@@ -2837,6 +2639,7 @@ function addActivity(text,target){const s=target||getLocal();s.activities=s.acti
 
 function initApp(){
   const s=getLocal(),u=s.users[CU];
+  if(!u){promptRelogin('登录已过期，请重新登录');return;}
   const d=new Date(),days=['周日','周一','周二','周三','周四','周五','周六'];
   $('hdrDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+days[d.getDay()];
   $('hdrNm').textContent=u.nick||u.name;$('hdrNmSub').textContent=isOwner()?'CEO':(u.role||'联合创始人');
@@ -3610,7 +3413,7 @@ let _wlLoadAt=0,_wlAbort=null;
 function loadLeads(quiet){
   if(!tokenReady()){
     try{if(_wlAbort)_wlAbort.abort();}catch(e){}
-    _wlState='noauth';_wlNote='未连接云端，读不到线索。点上方「配置令牌 / 同步数据」。';
+    _wlState='noauth';_wlNote='登录已过期，读不到线索。请重新登录。';
     return Promise.resolve(_wlState);
   }
   if(_wlState==='loading'&&_wlLoadAt&&Date.now()-_wlLoadAt>20000){
@@ -3685,7 +3488,7 @@ function wlSkip(email,undo){
 /* 真删：中转那边也一起清掉，否则下次刷新又被补回来 */
 function wlDel(email){
   const L=wlList().filter(function(x){return x.email===email;})[0];if(!L)return;
-  if(!tokenReady()){toast('先连接云端，才能删干净');return;}
+  if(!tokenReady()){toast('请重新登录后再删除');return;}
   if(!window.confirm('删除「'+(L.company||L.email)+'」这条线索？中转那边也会一起清掉，刷新不会回来。'))return;
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
   const tm=ctl?setTimeout(()=>ctl.abort(),15000):null;
@@ -4325,7 +4128,7 @@ function renderAgents(){
   var box=$('agentList');
   if(!box)return;
   if(!show.length){
-    const cloudHint=!tokenReady()?'<br/><span>未连接云端，当前仅本机视图。<a href="javascript:openTokenDialog()" style="color:var(--blue);text-decoration:underline">配置令牌 / 同步数据</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
+    const cloudHint=!tokenReady()?'<br/><span>登录已过期。<a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
     box.innerHTML='<div class="ag-empty">这一档还没有记录'+cloudHint+'</div>';
     if($('agentPager'))$('agentPager').innerHTML='';
     return;
@@ -5400,8 +5203,8 @@ function renderLeads(){
     (activeTags.length?'<div style="padding:0 14px 6px;font-size:11px;color:var(--text-3)">当前筛选：'+esc(activeTags.join(' ＋ '))+' → '+rows.length+' 家</div>':'');
   if(!rows.length){
     const cloudHint=!tokenReady()
-      ?'<br/>未连接云端数据仓库，当前仅本机空白视图。<div style="margin-top:12px"><button class="mini-btn p" onclick="openTokenDialog()">配置令牌 / 同步数据</button></div>'
-      :(_cloudSyncErr?'<br/>'+esc(cloudFailMessage(_cloudSyncErr))+'<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudSync()">重试</button> <button class="mini-btn" onclick="openTokenDialog()">检查令牌</button></div>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」');
+      ?'<br/>登录已过期，请重新登录后同步云端数据。<div style="margin-top:12px"><button class="mini-btn p" onclick="promptRelogin()">重新登录</button></div>'
+      :(_cloudSyncErr?'<br/>'+esc(cloudFailMessage(_cloudSyncErr))+'<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudSync()">重试</button> <button class="mini-btn" onclick="promptRelogin()">重新登录</button></div>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」');
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
       (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':cloudHint)+'</div></div>';
     return;}
@@ -5454,7 +5257,7 @@ async function syncMailNow(){
   const before=((getLocal()||{}).lastSync)||'';
   if(btn){btn.disabled=true;btn.textContent='↻ 同步中…';}
   const finish=async(r)=>{
-    if(r==='noauth'){toast('未登录云端，先点右上角同步图标配置令牌');updateSyncUI();return;}
+    if(r==='noauth'){promptRelogin('请重新登录后再同步');return;}
     if(r==='unauthorized'||r==='forbidden'||r==='notfound'||r==='network'||r==='neterr'||r==='timeout'||r==='error'){showCloudSyncError(r);return;}
     if(r==='revoked'){toast('这台设备的令牌已作废，去「设置 → 同步令牌」重新登记');return;}
     const d=getLocal();
@@ -5471,7 +5274,7 @@ async function syncMailNow(){
       toast('已唤起本机同步，正在抓 Gmail…约 40–90 秒，抓到会自动刷新');
       const got=await waitCloudSync(before,150000);
       if(got==='changed'){await finish(await pushOnce());return;}
-      if(got==='noauth'||got==='unauthorized'){toast(got==='unauthorized'?cloudFailMessage('unauthorized'):'未登录云端，先点右上角同步图标配置令牌');updateSyncUI();return;}
+      if(got==='noauth'||got==='unauthorized'){promptRelogin('登录已过期，请重新登录');return;}
       toast('本机同步 150 秒没回音，先显示云端现有数据（可再点一次）');
     }else{
       // ② 手机 / 其他设备：直接取云端最新（同步由本机每 10 分钟自动跑）
@@ -5487,7 +5290,7 @@ async function syncMailNow(){
 function leadSyncLine(){
   const d=getLocal(),at=d.lastSync;
   const el=$('leadSyncAt');if(!el)return;
-  if(!tokenReady()){el.innerHTML='未连接云端数据仓库 · 当前仅本机空白视图 · <a href="javascript:openTokenDialog()" style="color:var(--blue);text-decoration:underline">配置令牌 / 同步数据</a>';return;}
+  if(!tokenReady()){el.innerHTML='登录已过期 · <a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a>';return;}
   if(_cloudSyncErr){el.innerHTML=esc(cloudFailMessage(_cloudSyncErr))+' · <a href="javascript:retryCloudSync()" style="color:var(--blue);text-decoration:underline">重试</a>';return;}
   if(!at){el.innerHTML='还没同步过 · 点右上「↻ 更新邮件」拉最新';return;}
   const st=d.lastSyncStats||{};
@@ -6000,36 +5803,14 @@ function boot(){
     localStorage.setItem('av_last_active',String(Date.now()));
   });
   updateSyncUI();
-  /* 扫码/点链接一次性导入令牌：#t=... 或 ?t=...（换机、手机存储被清理时恢复用） */
-  let tkImported=false;
-  try{
-    const m=(location.hash||'').match(/[#&]t=([^&]+)/)||(location.search||'').match(/[?&]t=([^&]+)/);
-    if(m){const tk=decodeURIComponent(m[1]).trim();
-      if(tk.length>=20){
-        setToken(tk);tkImported=true;
-        const mu=(location.hash||'').match(/[#&]u=([^&]+)/)||(location.search||'').match(/[?&]u=([^&]+)/);
-        const hint=mu?decodeURIComponent(mu[1]).trim():'';
-        if(hint){try{localStorage.setItem('av_tok_hint',hint);}catch(e){}}
-        /* 关键（036）：不再把 #t= 从地址栏抹掉。URL 就是这台设备的身份证——
-           「添加到主屏幕」/存书签会把整条链接记住，即使 iOS 清空了网页本地存储，
-           点图标打开时也能凭链接里的令牌自动恢复，不会再报"用户名不存在/密码错误"。 */
-        try{
-          if(localStorage.getItem('av_keep_hash')!=='0'&&!(location.hash||'').includes('t=')){
-            pinUrlToken(hint||null);
-          }
-        }catch(e){}
-      }}
-  }catch(e){}
   const saved=localStorage.getItem(SESSION_KEY);
   const remember=localStorage.getItem('av_remember');
-  if(saved&&remember==='0')localStorage.removeItem(SESSION_KEY);
-  if(saved&&remember!=='0'&&getLocal().users[saved]){
+  if(saved&&remember==='0'){localStorage.removeItem(SESSION_KEY);setSessionToken('');}
+  if(saved&&remember!=='0'&&tokenReady()&&getLocal().users&&getLocal().users[saved]){
     enterApp(saved);
-  }else if(tkImported){
-    const e=$('lerr');if(e)e.textContent='已从链接读到令牌（尾号 '+tokenTail(getToken())+'），正在自动进入…';
-    login();
-  }else{
-    if(!getLocal().users||!Object.keys(getLocal().users).length)toast('数据为空，请检查云端连接');
+  }else if(saved&&!tokenReady()){
+    localStorage.removeItem(SESSION_KEY);
+    const e=$('lerr');if(e)e.textContent='登录已过期，请重新登录';
   }
   updateLoginStatus();
 }

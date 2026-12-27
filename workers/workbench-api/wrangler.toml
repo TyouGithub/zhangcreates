@@ -1,0 +1,9 @@
+name = "aivista-wb-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GH_OWNER = "TyouGithub"
+GH_REPO = "aivista-data"
+GH_FILE = "data.json"
+ALLOWED_ORIGINS = "https://zhangcreates.com,https://tyougithub.github.io"
