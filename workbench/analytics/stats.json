@@ -18,10 +18,10 @@
   "todayUv": 0
  },
  "other": {
-  "pv": 70,
-  "uv": 70,
-  "todayPv": 4,
-  "todayUv": 4
+  "pv": 75,
+  "uv": 75,
+  "todayPv": 0,
+  "todayUv": 0
  },
  "unknown": {
   "pv": 0,
@@ -75,7 +75,7 @@
  "otherByCountry": [
   {
    "k": "US",
-   "n": 32
+   "n": 37
   },
   {
    "k": "FR",
@@ -127,7 +127,7 @@
   }
  ],
  "mismatch": {
-  "pv": 114,
+  "pv": 123,
   "uv": 59,
   "todayPv": 0,
   "todayUv": 0
@@ -201,7 +201,7 @@
   },
   {
    "k": "US",
-   "n": 32
+   "n": 37
   },
   {
    "k": "FR",
@@ -256,28 +256,12 @@
    "n": 1
   }
  ],
- "totalPv": 258,
+ "totalPv": 272,
  "totalPlay": 24,
- "uv": 192,
- "todayPv": 4,
- "todayUv": 4,
+ "uv": 197,
+ "todayPv": 0,
+ "todayUv": 0,
  "last7": [
-  {
-   "date": "2026-12-20",
-   "pv": 20,
-   "jp": 6,
-   "gat": 0,
-   "cn": 0,
-   "other": 0
-  },
-  {
-   "date": "2026-12-21",
-   "pv": 44,
-   "jp": 2,
-   "gat": 2,
-   "cn": 0,
-   "other": 2
-  },
   {
    "date": "2026-12-22",
    "pv": 28,
@@ -312,11 +296,27 @@
   },
   {
    "date": "2026-12-26",
-   "pv": 4,
+   "pv": 11,
    "jp": 0,
    "gat": 0,
    "cn": 0,
-   "other": 4
+   "other": 9
+  },
+  {
+   "date": "2026-12-27",
+   "pv": 7,
+   "jp": 0,
+   "gat": 0,
+   "cn": 0,
+   "other": 0
+  },
+  {
+   "date": "2026-12-28",
+   "pv": 0,
+   "jp": 0,
+   "gat": 0,
+   "cn": 0,
+   "other": 0
   }
  ],
  "byVideo": [
@@ -371,35 +371,35 @@
   "unknown": 0
  },
  "playCounted": 11,
- "countedPv": 144,
- "countedUv": 134,
- "countedTodayUv": 4,
+ "countedPv": 149,
+ "countedUv": 139,
+ "countedTodayUv": 0,
  "playUvCounted": 3,
- "realUv": 88,
- "realPv": 98,
- "realTodayUv": 1,
+ "realUv": 91,
+ "realPv": 101,
+ "realTodayUv": 0,
  "realPlayUv": 3,
  "realPlayPv": 11,
- "homeUv": 70,
- "homePv": 81,
- "homeTodayUv": 1,
- "homeDcUv": 36,
+ "homeUv": 73,
+ "homePv": 90,
+ "homeTodayUv": 0,
+ "homeDcUv": 38,
  "homeNoPageUv": 11,
  "homeByRegion": {
   "jp": 30,
   "gat": 2,
-  "other": 23,
+  "other": 26,
   "cn": 0,
   "mismatch": 15,
   "unknown": 0
  },
- "ipUv": 145,
- "ipTodayUv": 1,
- "ipDcUv": 47,
+ "ipUv": 148,
+ "ipTodayUv": 0,
+ "ipDcUv": 49,
  "ipByRegion": {
   "jp": 66,
   "gat": 3,
-  "other": 76,
+  "other": 79,
   "cn": 0,
   "unknown": 0
  },
@@ -698,6 +698,150 @@
   ],
   "other": [
    {
+    "t": "2026-12-26T17:46:09.242Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "iOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=showcase;pg=ja;cur=JPY;ref=internal"
+   },
+   {
+    "t": "2026-12-26T17:38:49.275Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "iOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T17:22:49.735Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "iOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T17:03:12.767Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "macOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T16:43:13.736Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "macOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T16:38:56.431Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "macOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T16:03:12.205Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "macOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T08:23:48.005Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "iOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T08:19:14.562Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "iOS",
+    "browser": "Chrome",
+    "lang": "zh-CN",
+    "ip": "210.92.144.167",
+    "country": "KR",
+    "asn": 3786,
+    "source": "page=home;pg=ja;cur=JPY;ref=direct"
+   },
+   {
+    "t": "2026-12-26T04:25:24.272Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "Windows",
+    "browser": "Chrome",
+    "lang": "en-US",
+    "ip": "205.169.39.27",
+    "country": "US",
+    "asn": 3356,
+    "source": "page=home;pg=en;cur=USD;ref=direct"
+   },
+   {
+    "t": "2026-12-26T03:24:04.635Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "Windows",
+    "browser": "Chrome",
+    "lang": "en-US",
+    "ip": "205.169.39.65",
+    "country": "US",
+    "asn": 3356,
+    "source": "page=home;pg=en;cur=USD;ref=direct"
+   },
+   {
+    "t": "2026-12-26T00:33:01.277Z",
+    "ev": "page_view",
+    "title": "",
+    "os": "Windows",
+    "browser": "Chrome",
+    "lang": "en-US",
+    "ip": "209.50.227.249",
+    "country": "US",
+    "asn": 30633,
+    "source": "page=home;pg=en;cur=USD;ref=direct"
+   },
+   {
     "t": "2026-12-25T22:56:21.303Z",
     "ev": "page_view",
     "title": "",
@@ -732,150 +876,6 @@
     "country": "FR",
     "asn": 12876,
     "source": "page=home;pg=en;cur=USD;ref=direct"
-   },
-   {
-    "t": "2026-12-25T00:53:41.823Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "205.169.39.32",
-    "country": "US",
-    "asn": 3356,
-    "source": "page=home;pg=en;cur=USD;ref=direct"
-   },
-   {
-    "t": "2026-12-25T00:52:29.492Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "205.169.39.189",
-    "country": "US",
-    "asn": 3356,
-    "source": "page=home;pg=en;cur=USD;ref=direct"
-   },
-   {
-    "t": "2026-12-24T15:04:03.382Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "macOS",
-    "browser": "Chrome",
-    "lang": "zh-CN",
-    "ip": "210.92.144.167",
-    "country": "KR",
-    "asn": 3786,
-    "source": "page=home;pg=ja;cur=JPY;ref=direct"
-   },
-   {
-    "t": "2026-12-24T14:03:25.548Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "macOS",
-    "browser": "Chrome",
-    "lang": "zh-CN",
-    "ip": "211.173.70.99",
-    "country": "KR",
-    "asn": 9316,
-    "source": "page=home;pg=ja;cur=JPY;ref=direct"
-   },
-   {
-    "t": "2026-12-24T10:47:02.004Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "iOS",
-    "browser": "Chrome",
-    "lang": "zh-CN",
-    "ip": "210.92.144.167",
-    "country": "KR",
-    "asn": 3786,
-    "source": "page=home;pg=ja;cur=JPY;ref=direct"
-   },
-   {
-    "t": "2026-12-24T08:47:53.523Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "macOS",
-    "browser": "Chrome",
-    "lang": "zh-CN",
-    "ip": "211.173.70.99",
-    "country": "KR",
-    "asn": 9316,
-    "source": "page=home;pg=ja;cur=JPY;ref=direct"
-   },
-   {
-    "t": "2026-12-24T08:44:07.995Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "205.169.39.35",
-    "country": "US",
-    "asn": 3356,
-    "source": "page=home;pg=en;cur=USD;ref=bing.com"
-   },
-   {
-    "t": "2026-12-24T08:19:42.833Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "ko-KR",
-    "ip": "2001:2d8:60:503::4",
-    "country": "KR",
-    "asn": 9644,
-    "source": "page=showcase;pg=en;cur=USD;ref=mail.zoho.com"
-   },
-   {
-    "t": "2026-12-24T08:13:28.458Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "macOS",
-    "browser": "Chrome",
-    "lang": "zh-CN",
-    "ip": "211.173.70.99",
-    "country": "KR",
-    "asn": 9316,
-    "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
-   },
-   {
-    "t": "2026-12-24T07:34:00.332Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "205.169.39.23",
-    "country": "US",
-    "asn": 3356,
-    "source": "page=home;pg=en;cur=USD;ref=direct"
-   },
-   {
-    "t": "2026-12-24T07:33:48.164Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "205.169.39.48",
-    "country": "US",
-    "asn": 3356,
-    "source": "page=home;pg=en;cur=USD;ref=direct"
-   },
-   {
-    "t": "2026-12-24T07:00:10.862Z",
-    "ev": "page_view",
-    "title": "",
-    "os": "Windows",
-    "browser": "Chrome",
-    "lang": "en-US",
-    "ip": "2001:9b0:4:200::8",
-    "country": "SE",
-    "asn": 8473,
-    "source": "page=home;pg=en;cur=USD;ref=mail.google.com"
    }
   ],
   "cn": [],
@@ -925,19 +925,19 @@
    },
    {
     "k": "macOS",
-    "n": 26
+    "n": 30
+   },
+   {
+    "k": "Windows",
+    "n": 13
    },
    {
     "k": "Linux",
     "n": 12
    },
    {
-    "k": "Windows",
-    "n": 10
-   },
-   {
     "k": "iOS",
-    "n": 2
+    "n": 7
    },
    {
     "k": "Android",
@@ -948,7 +948,7 @@
  "byChannel": [
   {
    "k": "direct",
-   "n": 145
+   "n": 148
   }
  ],
  "ipByCountry": {
@@ -961,11 +961,11 @@
   "other": [
    {
     "k": "KR",
-    "n": 107
+    "n": 116
    },
    {
     "k": "US",
-    "n": 7
+    "n": 10
    },
    {
     "k": "FR",
@@ -1007,21 +1007,21 @@
  "realByRegion": {
   "jp": 59,
   "gat": 3,
-  "other": 26,
+  "other": 29,
   "cn": 0,
   "mismatch": 58
  },
- "dcUv": 46,
+ "dcUv": 48,
  "byAsn": [
   {
    "asn": 3786,
-   "pv": 63,
+   "pv": 72,
    "uv": 31,
    "country": {
-    "KR": 63
+    "KR": 72
    },
    "regions": {
-    "MISMATCH": 61,
+    "MISMATCH": 70,
     "OTHER": 2
    }
   },
@@ -1037,6 +1037,20 @@
    }
   },
   {
+   "asn": 16509,
+   "pv": 13,
+   "uv": 13,
+   "country": {
+    "US": 10,
+    "SG": 1,
+    "JP": 2
+   },
+   "regions": {
+    "OTHER": 11,
+    "JP": 2
+   }
+  },
+  {
    "asn": 16276,
    "pv": 11,
    "uv": 11,
@@ -1047,20 +1061,6 @@
    },
    "regions": {
     "OTHER": 11
-   }
-  },
-  {
-   "asn": 16509,
-   "pv": 11,
-   "uv": 11,
-   "country": {
-    "US": 8,
-    "SG": 1,
-    "JP": 2
-   },
-   "regions": {
-    "OTHER": 9,
-    "JP": 2
    }
   },
   {
@@ -1083,6 +1083,17 @@
    },
    "regions": {
     "MISMATCH": 9
+   }
+  },
+  {
+   "asn": 3356,
+   "pv": 7,
+   "uv": 7,
+   "country": {
+    "US": 7
+   },
+   "regions": {
+    "OTHER": 7
    }
   },
   {
@@ -1173,17 +1184,6 @@
    },
    "regions": {
     "OTHER": 6
-   }
-  },
-  {
-   "asn": 3356,
-   "pv": 5,
-   "uv": 5,
-   "country": {
-    "US": 5
-   },
-   "regions": {
-    "OTHER": 5
    }
   },
   {
@@ -2057,6 +2057,66 @@
  ],
  "otherRecent": [
   {
+   "t": "2026-12-26T04:25:24.272Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "205.169.39.27",
+   "country": "US",
+   "asn": 3356,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
+   "t": "2026-12-26T03:53:11.837Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Android",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "34.222.47.72",
+   "country": "US",
+   "asn": 16509,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
+   "t": "2026-12-26T03:53:08.050Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "34.222.47.72",
+   "country": "US",
+   "asn": 16509,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
+   "t": "2026-12-26T03:24:04.635Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "205.169.39.65",
+   "country": "US",
+   "asn": 3356,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
+   "t": "2026-12-26T00:33:01.277Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "Windows",
+   "browser": "Chrome",
+   "lang": "en-US",
+   "ip": "209.50.227.249",
+   "country": "US",
+   "asn": 30633,
+   "source": "page=home;pg=en;cur=USD;ref=direct"
+  },
+  {
    "t": "2026-12-25T22:56:21.303Z",
    "ev": "page_view",
    "title": "",
@@ -2115,70 +2175,118 @@
    "country": "US",
    "asn": 396982,
    "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-25T07:57:35.569Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Linux",
-   "browser": "Chrome",
-   "lang": "en-US",
-   "ip": "2001:bc8:1201:a0d:3eec:efff:feff:53a",
-   "country": "FR",
-   "asn": 12876,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-25T07:57:35.263Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Linux",
-   "browser": "Chrome",
-   "lang": "en-US",
-   "ip": "2001:bc8:1201:a0d:3eec:efff:feff:53a",
-   "country": "FR",
-   "asn": 12876,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-25T07:30:43.628Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Windows",
-   "browser": "Edge",
-   "lang": "en-US",
-   "ip": "51.255.133.93",
-   "country": "FR",
-   "asn": 16276,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-25T07:22:54.321Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Windows",
-   "browser": "Edge",
-   "lang": "en-US",
-   "ip": "144.217.233.242",
-   "country": "CA",
-   "asn": 16276,
-   "source": "page=showcase;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-25T07:14:35.081Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Windows",
-   "browser": "Edge",
-   "lang": "en-US",
-   "ip": "51.83.243.160",
-   "country": "PL",
-   "asn": 16276,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
   }
  ],
  "cnRecent": [],
  "mismatchRecent": [
+  {
+   "t": "2026-12-26T17:46:09.242Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=internal"
+  },
+  {
+   "t": "2026-12-26T17:38:49.275Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T17:22:49.735Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T17:03:12.767Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T16:43:13.736Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T16:38:56.431Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T16:03:12.205Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "macOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T08:23:48.005Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=showcase;pg=ja;cur=JPY;ref=direct"
+  },
+  {
+   "t": "2026-12-26T08:19:14.562Z",
+   "ev": "page_view",
+   "title": "",
+   "os": "iOS",
+   "browser": "Chrome",
+   "lang": "zh-CN",
+   "ip": "210.92.144.167",
+   "country": "KR",
+   "asn": 3786,
+   "source": "page=home;pg=ja;cur=JPY;ref=direct"
+  },
   {
    "t": "2026-12-24T15:04:03.382Z",
    "ev": "page_view",
@@ -2250,114 +2358,6 @@
    "country": "JP",
    "asn": 59126,
    "source": "page=home;pg=en;cur=USD;ref=internal"
-  },
-  {
-   "t": "2026-12-24T06:05:07.585Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "Windows",
-   "browser": "Chrome",
-   "lang": "en-US",
-   "ip": "74.226.9.7",
-   "country": "JP",
-   "asn": 8075,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-23T09:03:27.818Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "iOS",
-   "browser": "Other",
-   "lang": "zh-CN",
-   "ip": "133.117.154.47",
-   "country": "JP",
-   "asn": 131921,
-   "source": "page=showcase;pg=en;cur=USD;ref=tyougithub.github.io"
-  },
-  {
-   "t": "2026-12-23T07:26:33.243Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=ja;cur=JPY;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:27:15.027Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=ja;cur=JPY;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:21:53.622Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=ja;cur=JPY;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:11:54.342Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=ja;cur=JPY;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:11:35.054Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:04:30.421Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
-  },
-  {
-   "t": "2026-12-23T06:04:01.525Z",
-   "ev": "page_view",
-   "title": "",
-   "os": "macOS",
-   "browser": "Chrome",
-   "lang": "zh-CN",
-   "ip": "210.92.144.167",
-   "country": "KR",
-   "asn": 3786,
-   "source": "page=home;pg=en;cur=USD;ref=direct"
   }
  ],
  "unknownRecent": [],
@@ -2368,15 +2368,15 @@
   },
   {
    "k": "Windows",
-   "n": 69
+   "n": 72
   },
   {
    "k": "iOS",
-   "n": 43
+   "n": 48
   },
   {
    "k": "macOS",
-   "n": 42
+   "n": 47
   },
   {
    "k": "Linux",
@@ -2384,7 +2384,7 @@
   },
   {
    "k": "Android",
-   "n": 6
+   "n": 7
   },
   {
    "k": "Other",
@@ -2398,7 +2398,7 @@
  "byBrowser": [
   {
    "k": "Chrome",
-   "n": 204
+   "n": 218
   },
   {
    "k": "Safari",
@@ -2432,15 +2432,15 @@
   },
   {
    "k": "page=home;pg=en;cur=USD;ref=direct",
-   "n": 64
+   "n": 69
   },
   {
    "k": "page=home;pg=ja;cur=JPY;ref=direct",
-   "n": 48
+   "n": 54
   },
   {
    "k": "page=showcase;pg=ja;cur=JPY;ref=direct",
-   "n": 29
+   "n": 31
   },
   {
    "k": "https://weixin110.qq.com/",
@@ -2451,15 +2451,15 @@
    "n": 5
   },
   {
+   "k": "page=showcase;pg=ja;cur=JPY;ref=internal",
+   "n": 3
+  },
+  {
    "k": "page=showcase;pg=ja;cur=JPY;ref=google.com",
    "n": 2
   },
   {
    "k": "page=showcase;pg=en;cur=USD;ref=google.com",
-   "n": 2
-  },
-  {
-   "k": "page=showcase;pg=ja;cur=JPY;ref=internal",
    "n": 2
   },
   {
@@ -2494,11 +2494,11 @@
  "byLang": [
   {
    "k": "zh-CN",
-   "n": 112
+   "n": 121
   },
   {
    "k": "en-US",
-   "n": 70
+   "n": 75
   },
   {
    "k": "ja",
@@ -2521,5 +2521,5 @@
   "pvMerged": 14,
   "playMerged": 1
  },
- "updated": "2026-12-26T00:12:11Z"
+ "updated": "2026-12-28T02:46:04Z"
 }
