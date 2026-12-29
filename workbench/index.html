@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261227-114';
+var VER = '20261229-115';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -2133,7 +2133,7 @@ async function apiWrite(value,sha,message){
 async function ghFetch(){return apiRead();}
 async function ghPut(value,sha){return apiWrite(value,sha,'sync aivista data '+nowStr());}
 async function apiLogin(username,password){
-  const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);
   try{
     let res=await fetch(API_BASE+'/api/login',{
       method:'POST',
@@ -2160,8 +2160,8 @@ async function apiLogin(username,password){
     }
     return {error:(j&&j.error)||'用户名或密码错误',status:res.status};
   }catch(e){
-    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return {error:'无法连接云端登录服务，请检查网络后重试',status:0};
-    return {error:'无法连接云端登录服务，请检查网络后重试',status:0};
+    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))return {error:'云端登录服务无响应（workers.dev 域名被网络阻断，可用本机密码离线进入）',status:0};
+    return {error:'连不上云端登录服务（workers.dev 域名被网络阻断，可用本机密码离线进入）',status:0};
   }finally{clearTimeout(tm);}
 }
 
@@ -2520,19 +2520,39 @@ async function login(){
   _loginPending=true;$('lerr').textContent='';
   if(btn){btn.disabled=true;btn.style.opacity='.7';}
   try{
+    /* ① 本机哈希优先：云端（workers.dev）被网络阻断时也能进，离线用本机台账 */
+    const _ud=getLocal().users||{}, _uid0=findUidIn(_ud,name), _u0=_uid0?_ud[_uid0]:null;
+    if(_u0&&_u0.pwdHash&&String(_u0.pwdHash).indexOf('pbkdf2$')===0){
+      const _p=String(_u0.pwdHash).split('$');
+      const _h=await hashPassword(pw,_p[2],Number(_p[1])||150000);
+      if(_h===_u0.pwdHash){
+        localStorage.setItem(SESSION_KEY,_uid0);
+        localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
+        $('pwdIn').value='';$('lerr').textContent='';
+        enterApp(_uid0);
+        toast('已用本机密码登录（离线模式）· 云端恢复后自动同步');
+        setTimeout(function(){try{if(tokenReady())syncNow();}catch(e){}},1200);
+        return;
+      }
+    }else if(_u0&&!_u0.pwdHash&&_u0.pwd&&_u0.pwd===pw){
+      localStorage.setItem(SESSION_KEY,_uid0);
+      $('pwdIn').value='';$('lerr').textContent='';
+      enterApp(_uid0);toast('已用本机密码登录（离线模式）');
+      return;
+    }
     const auth=await apiLogin(name,pw);
     if(!auth||auth.error){
       if(auth&&auth.status===401){
         $('lerr').textContent=auth.error||'用户名或密码错误';
         $('pwdIn').value='';
       }else{
-        $('lerr').textContent=(auth&&auth.error)||'无法连接云端登录服务，请检查网络后重试';
+        $('lerr').textContent=(auth&&auth.error)||'连不上云端登录服务（workers.dev 域名被网络阻断）· 本机密码也不匹配，请检查密码或换网络';
       }
       return;
     }
     const data=await apiRead();
     if(!data||typeof data==='string'||!data.value){
-      $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
+      $('lerr').textContent='连不上云端（workers.dev 被网络阻断）· 本机也没有该账号的密码记录，请换网络或用绑定过的设备';
       return;
     }
     if(data.sha||auth.sha)localStorage.setItem(GH_SHA_KEY,data.sha||auth.sha);
@@ -2545,7 +2565,7 @@ async function login(){
     enterApp(auth.uid);
   }catch(e){
     console.error('[AIVISTA] 登录异常',e);
-    $('lerr').textContent='无法连接云端登录服务，请检查网络后重试';
+    $('lerr').textContent='连不上云端登录服务（workers.dev 被网络阻断）· 本机密码也不匹配，请检查密码或换网络';
   }finally{
     _loginPending=false;
     if(btn){btn.disabled=false;btn.style.opacity='1';}
@@ -2577,7 +2597,7 @@ async function loginDiag(){
         const r=await ghFetch();
         txt+=' · 数据'+(isGhFail(r)?('失败('+r+')'):'可读');
       }
-    }catch(e){ms=Date.now()-t0;txt='无法连接云端登录服务';}
+    }catch(e){ms=Date.now()-t0;txt='连不上 workers.dev（域名被网络阻断/需换网络或挂代理）';}
   }
   L.push('云端连通: '+txt+' · 耗时 '+ms+'ms');
   L.push('上次提示: '+(($('lerr')&&$('lerr').textContent)||'—'));
