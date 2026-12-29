@@ -29,7 +29,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="manifest" href="./manifest.json?v=20261221-062"/>
 <script>
-var VER = '20261229-115';
+var VER = '20261229-116';
 (function(){ var u=new URL(location.href); if(u.searchParams.get('v')!==VER){u.searchParams.set('v',VER);location.replace(u.toString());} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1177,7 +1177,7 @@ body{font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"PingFa
         <kbd>⌘ K</kbd>
       </div>
       <div class="tb-right">
-        <button class="tb-tip" id="offlineTip" type="button" onclick="promptRelogin()" title="登录已过期 · 点一下重新登录">未连接云端</button>
+        <button class="tb-tip" id="offlineTip" type="button" onclick="onOfflineTipClick()" title="云端暂时连不上 · 点一下重试">未连接云端</button>
         <span class="tb-icon" id="themeToggle" onclick="toggleTheme()" title="切换深浅主题" role="button" tabindex="0" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
         <span class="tb-icon" id="syncIcon" onclick="onSyncClick()" onkeydown="if(event.key==='Enter')onSyncClick()" title="同步云端" role="button" tabindex="0" aria-label="同步云端数据"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16m0 5v-5h5M3 12a9 9 0 0 1 15-6.7l3 2.7m0-5v5h-5"/></svg></span>
         <span class="tb-icon" onclick="goPage('notifications')" title="消息" role="button" tabindex="0" aria-label="消息通知"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-dot" id="bellDot" style="display:none"></span></span>
@@ -1689,6 +1689,16 @@ function getSessionToken(){try{return (localStorage.getItem(WB_SESSION_TOKEN_KEY
 function setSessionToken(t){const v=String(t||'').trim();try{if(v)localStorage.setItem(WB_SESSION_TOKEN_KEY,v);else localStorage.removeItem(WB_SESSION_TOKEN_KEY);}catch(e){}}
 function getToken(){return getSessionToken();}
 function tokenReady(){return getSessionToken().length>=20;}
+const OFFLINE_AUTH_KEY='av_offline_auth';
+function getOfflineAuth(){try{return (localStorage.getItem(OFFLINE_AUTH_KEY)||'').trim();}catch(e){return '';}}
+function setOfflineAuth(uid){try{if(uid)localStorage.setItem(OFFLINE_AUTH_KEY,String(uid));else localStorage.removeItem(OFFLINE_AUTH_KEY);}catch(e){}}
+function localSessionReady(uid){
+  if(!uid)return false;
+  try{const users=(getLocal().users)||{};if(!users[uid])return false;}catch(e){return false;}
+  if(tokenReady())return true;
+  return getOfflineAuth()===uid;
+}
+function cloudUnreachable(){return !!CU&&!tokenReady();}
 /* 手机输入法常见坑：全角数字/字母、首尾空格、零宽字符、换行——统一抹平后再校验 */
 function normInput(s){
   let v=String(s==null?'':s);
@@ -1703,6 +1713,7 @@ function promptRelogin(msg){
 function expireSession(msg){
   setSessionToken('');
   try{localStorage.removeItem(SESSION_KEY);}catch(e){}
+  setOfflineAuth('');
   TOKEN_REVOKED=false;
   CU=null;
   if($('app'))$('app').style.display='none';
@@ -1728,7 +1739,31 @@ function unb64utf8(b64){
 function _b64bytes(buf){let bin='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
 function _unb64bytes(str){const bin=atob(String(str||'').replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
 
-function onSyncClick(){if(!tokenReady()){promptRelogin();return;}syncNow();}
+function onSyncClick(){if(!tokenReady()){noteCloudUnreachable();return;}syncNow();}
+function noteCloudUnreachable(){
+  toast('云端暂时连不上，本地数据仍可使用');
+  try{updateSyncUI();}catch(e){}
+}
+async function probeCloudHealth(){
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),2500);
+  try{
+    const r=await fetch(WB_API_URL+'/api/health',{cache:'no-store',signal:c.signal});
+    return !!(r&&r.ok);
+  }catch(e){return false;}
+  finally{clearTimeout(tm);}
+}
+async function retryCloudLink(){
+  toast('正在检查云端连接…');
+  const ok=await probeCloudHealth();
+  if(ok&&tokenReady()){syncNow();return;}
+  if(ok&&!tokenReady()){toast('云端已恢复，请重新登录以同步数据');updateSyncUI();return;}
+  noteCloudUnreachable();
+}
+function onOfflineTipClick(){
+  if(cloudUnreachable()||(!tokenReady()&&CU)){retryCloudLink();return;}
+  if(!tokenReady()){promptRelogin();return;}
+  retryCloudLink();
+}
 let _cloudSyncErr='';
 let _cloudErrToast='';
 let _cloudNoticeDismissed='';
@@ -1747,7 +1782,7 @@ function stopStuckLoaders(){
     if(typeof _wlState!=='undefined'&&_wlState==='loading'){
       try{if(_wlAbort)_wlAbort.abort();}catch(_){}
       _wlState=tokenReady()?'err':'noauth';
-      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'登录已过期，读不到线索。';
+      _wlNote=tokenReady()?'云端线索读取已停止，可点横幅重试。':'云端暂时连不上，读不到最新线索。';
     }
   }catch(e){}
   try{if(typeof _anlyBusy!=='undefined')_anlyBusy=false;}catch(e){}
@@ -1761,10 +1796,17 @@ function renderCloudNotice(){
   const disconnected=!tokenReady()||TOKEN_REVOKED;
   if(disconnected){
     box.classList.add('show');box.classList.remove('err');
-    if(txt)txt.textContent='登录已过期，请重新登录后同步云端数据';
-    if(retry)retry.style.display='none';
-    if(closeBtn)closeBtn.style.display='none';
-    if(tokenBtn)tokenBtn.textContent='重新登录';
+    if(!tokenReady()&&!TOKEN_REVOKED){
+      if(txt)txt.textContent='云端暂时连不上，本地数据仍可使用。网络恢复后请重新登录以同步。';
+      if(retry)retry.style.display='';
+      if(closeBtn)closeBtn.style.display='';
+      if(tokenBtn)tokenBtn.style.display='none';
+    }else{
+      if(txt)txt.textContent='登录已过期，请重新登录后同步云端数据';
+      if(retry)retry.style.display='none';
+      if(closeBtn)closeBtn.style.display='none';
+      if(tokenBtn){tokenBtn.style.display='';tokenBtn.textContent='重新登录';tokenBtn.onclick=function(){promptRelogin();};}
+    }
     stopStuckLoaders();
     return;
   }
@@ -1773,7 +1815,7 @@ function renderCloudNotice(){
     if(txt)txt.textContent=cloudFailMessage(_cloudSyncErr);
     if(retry)retry.style.display='';
     if(closeBtn)closeBtn.style.display='';
-    if(tokenBtn)tokenBtn.textContent='重新登录';
+    if(tokenBtn){tokenBtn.style.display='';tokenBtn.textContent='重新登录';tokenBtn.onclick=function(){promptRelogin();};}
     return;
   }
   box.classList.remove('show','err');
@@ -1784,7 +1826,8 @@ function dismissCloudNotice(){
 }
 function retryCloudSync(){
   _cloudNoticeDismissed='';
-  if(!tokenReady()||TOKEN_REVOKED){promptRelogin();return;}
+  if(TOKEN_REVOKED){promptRelogin();return;}
+  if(!tokenReady()){retryCloudLink();return;}
   syncNow();
 }
 function showCloudSyncError(code,quiet){
@@ -1811,8 +1854,8 @@ function clearCloudSyncError(){
 function updateSyncUI(){
   const tip=$('offlineTip'),ic=$('syncIcon');
   if(!tokenReady()){
-    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='登录已过期';}
-    if(ic)ic.title='登录已过期 · 点一下重新登录';
+    if(tip){tip.classList.toggle('show',!!CU);tip.textContent='云端暂时连不上';}
+    if(ic)ic.title='云端暂时连不上 · 点一下重试';
   }else if(TOKEN_REVOKED){
     if(tip){tip.classList.toggle('show',!!CU);tip.textContent='令牌已作废 · 只能查看';}
     if(ic)ic.title='令牌已被管理员作废，只能查看';
@@ -1821,7 +1864,7 @@ function updateSyncUI(){
     if(ic)ic.title='已连接云端 · 点击立即同步';
   }
   const foot=$('cloudState');
-  if(foot){foot.textContent=!tokenReady()?'未登录（请重新登录）':('云端代理 · 自动同步'+(localStorage.getItem(LAST_SYNC_AT)?(' · '+localStorage.getItem(LAST_SYNC_AT)):''));}
+  if(foot){foot.textContent=!tokenReady()?(CU?'云端暂时连不上 · 本地数据仍可使用':'未登录（请重新登录）'):('云端代理 · 自动同步'+(localStorage.getItem(LAST_SYNC_AT)?(' · '+localStorage.getItem(LAST_SYNC_AT)):''));}
   renderCloudNotice();
 }
 
@@ -2132,6 +2175,29 @@ async function apiWrite(value,sha,message){
 }
 async function ghFetch(){return apiRead();}
 async function ghPut(value,sha){return apiWrite(value,sha,'sync aivista data '+nowStr());}
+async function verifyLocalAccount(name,pw){
+  const users=getLocal().users||{};
+  const uid=findUidIn(users,name);
+  const user=uid?users[uid]:null;
+  if(!user)return '';
+  /* 本机已有哈希时只认这份哈希：改过密码后，旧的内置密码不能再进。 */
+  if(user.pwdHash){
+    return (await verifyPassword(user,pw))?uid:'';
+  }
+  if(typeof user.pwd==='string'&&user.pwd===pw)return uid;
+  return '';
+}
+async function enterOfflineWithLocalPassword(name,pw){
+  const uid=await verifyLocalAccount(name,pw);
+  if(!uid)return false;
+  localStorage.setItem(SESSION_KEY,uid);
+  localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
+  setOfflineAuth(uid);
+  $('pwdIn').value='';$('lerr').textContent='';
+  enterApp(uid);
+  toast('已用本机密码登录 · 云端暂时连不上，本地数据仍可使用');
+  return true;
+}
 async function apiLogin(username,password){
   const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);
   try{
@@ -2316,7 +2382,7 @@ async function forcePush(){
   finally{isSyncing=false;stopStuckLoaders();}
 }
 async function syncNow(){
-  if(!tokenReady()){promptRelogin();updateSyncUI();return;}
+  if(!tokenReady()){noteCloudUnreachable();updateSyncUI();return;}
   if(!isOnline){toast('当前离线，数据已存本地');setSyncBar('offline');showCloudSyncError('network');return;}
   if(isSyncing)return;
   isSyncing=true;setSyncBar('syncing');
@@ -2520,51 +2586,39 @@ async function login(){
   _loginPending=true;$('lerr').textContent='';
   if(btn){btn.disabled=true;btn.style.opacity='.7';}
   try{
-    /* ① 本机哈希优先：云端（workers.dev）被网络阻断时也能进，离线用本机台账 */
-    const _ud=getLocal().users||{}, _uid0=findUidIn(_ud,name), _u0=_uid0?_ud[_uid0]:null;
-    if(_u0&&_u0.pwdHash&&String(_u0.pwdHash).indexOf('pbkdf2$')===0){
-      const _p=String(_u0.pwdHash).split('$');
-      const _h=await hashPassword(pw,_p[2],Number(_p[1])||150000);
-      if(_h===_u0.pwdHash){
-        localStorage.setItem(SESSION_KEY,_uid0);
+    /* 云端可达时仍走姓名+密码云端登录；只有 workers.dev 连不上时才用本机哈希兜底。 */
+    const cloudUp=await probeCloudHealth();
+    if(cloudUp){
+      const auth=await apiLogin(name,pw);
+      if(auth&&auth.ok){
+        const data=await apiRead();
+        if(!data||typeof data==='string'||!data.value){
+          if(await enterOfflineWithLocalPassword(name,pw))return;
+          $('lerr').textContent='连不上云端（workers.dev 被网络阻断）· 本机也没有该账号的密码记录，请换网络或用绑定过的设备';
+          return;
+        }
+        if(data.sha||auth.sha)localStorage.setItem(GH_SHA_KEY,data.sha||auth.sha);
+        setLocal(data.value);
+        saveBase(data.value);
+        localStorage.setItem(LAST_SYNC_AT,nowStr());
+        localStorage.setItem(SESSION_KEY,auth.uid);
         localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
+        setOfflineAuth('');
         $('pwdIn').value='';$('lerr').textContent='';
-        enterApp(_uid0);
-        toast('已用本机密码登录（离线模式）· 云端恢复后自动同步');
-        setTimeout(function(){try{if(tokenReady())syncNow();}catch(e){}},1200);
+        enterApp(auth.uid);
         return;
       }
-    }else if(_u0&&!_u0.pwdHash&&_u0.pwd&&_u0.pwd===pw){
-      localStorage.setItem(SESSION_KEY,_uid0);
-      $('pwdIn').value='';$('lerr').textContent='';
-      enterApp(_uid0);toast('已用本机密码登录（离线模式）');
-      return;
-    }
-    const auth=await apiLogin(name,pw);
-    if(!auth||auth.error){
       if(auth&&auth.status===401){
         $('lerr').textContent=auth.error||'用户名或密码错误';
         $('pwdIn').value='';
-      }else{
-        $('lerr').textContent=(auth&&auth.error)||'连不上云端登录服务（workers.dev 域名被网络阻断）· 本机密码也不匹配，请检查密码或换网络';
+        return;
       }
-      return;
     }
-    const data=await apiRead();
-    if(!data||typeof data==='string'||!data.value){
-      $('lerr').textContent='连不上云端（workers.dev 被网络阻断）· 本机也没有该账号的密码记录，请换网络或用绑定过的设备';
-      return;
-    }
-    if(data.sha||auth.sha)localStorage.setItem(GH_SHA_KEY,data.sha||auth.sha);
-    setLocal(data.value);
-    saveBase(data.value);
-    localStorage.setItem(LAST_SYNC_AT,nowStr());
-    localStorage.setItem(SESSION_KEY,auth.uid);
-    localStorage.setItem('av_remember',($('rememberMe')&&$('rememberMe').checked)?'1':'0');
-    $('pwdIn').value='';$('lerr').textContent='';
-    enterApp(auth.uid);
+    if(await enterOfflineWithLocalPassword(name,pw))return;
+    $('lerr').textContent=cloudUp?'用户名或密码错误':'连不上云端登录服务（workers.dev 域名被网络阻断）· 本机密码也不匹配，请检查密码或换网络';
   }catch(e){
     console.error('[AIVISTA] 登录异常',e);
+    if(await enterOfflineWithLocalPassword(name,pw))return;
     $('lerr').textContent='连不上云端登录服务（workers.dev 被网络阻断）· 本机密码也不匹配，请检查密码或换网络';
   }finally{
     _loginPending=false;
@@ -2635,7 +2689,7 @@ function updateLoginStatus(){
   el.innerHTML='使用姓名和密码登录。云端数据由代理自动同步，无需配置 GitHub 令牌。';
   el.style.color='';
 }
-function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);setSessionToken('');if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
+function logout(){showConfirm('退出登录','确定要退出当前账号吗？').then(ok=>{if(!ok)return;localStorage.removeItem(SESSION_KEY);setSessionToken('');setOfflineAuth('');if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}if(autoTimer){clearInterval(autoTimer);autoTimer=null;}if(pollTimer){clearInterval(pollTimer);pollTimer=null;}$('app').style.display='none';$('loginPage').style.display='flex';CU=null;$('userIn').value='';$('pwdIn').value='';updateLoginStatus();});}
 async function changeMyPwd(){
   const o=normInput($('oldPwd').value),n=normInput($('newPwd').value),n2=normInput($('newPwd2').value),s=getLocal(),u=s.users[CU];
   if(!await verifyPassword(u,o)){toast('当前密码错误');return;}
@@ -3470,7 +3524,7 @@ let _wlLoadAt=0,_wlAbort=null;
 function loadLeads(quiet){
   if(!tokenReady()){
     try{if(_wlAbort)_wlAbort.abort();}catch(e){}
-    _wlState='noauth';_wlNote='登录已过期，读不到线索。请重新登录。';
+    _wlState='noauth';_wlNote='云端暂时连不上，读不到最新线索。';
     return Promise.resolve(_wlState);
   }
   if(_wlState==='loading'&&_wlLoadAt&&Date.now()-_wlLoadAt>20000){
@@ -3562,7 +3616,7 @@ function wlSkip(key,undo){
 /* 线索已写入云端 data.json 的 webLeads；删除后随工作台同步保存 */
 function wlDel(key){
   const L=wlFind(wlList(),key);if(!L)return;
-  if(!tokenReady()){toast('请重新登录后再删除');return;}
+  if(!tokenReady()){toast('云端暂时连不上，请恢复连接后再删除');return;}
   if(!window.confirm('删除「'+(L.name||L.company||L.email)+'」这条线索？'))return;
   const gone=wlKey(L);
   wlSave(function(s){s.webLeads=s.webLeads.filter(function(x){return wlKey(x)!==gone;});});
@@ -4194,7 +4248,7 @@ function renderAgents(){
   var box=$('agentList');
   if(!box)return;
   if(!show.length){
-    const cloudHint=!tokenReady()?'<br/><span>登录已过期。<a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
+    const cloudHint=!tokenReady()?'<br/><span>云端暂时连不上。<a href="javascript:retryCloudLink()" style="color:var(--blue);text-decoration:underline">重试连接</a></span>':(DIR&&DIR.err?'<br/><span>名录加载失败，已停止等待。可刷新页面重试。</span>':'<span>换个等级看看，或清空搜索词</span>');
     box.innerHTML='<div class="ag-empty">这一档还没有记录'+cloudHint+'</div>';
     if($('agentPager'))$('agentPager').innerHTML='';
     return;
@@ -5269,7 +5323,7 @@ function renderLeads(){
     (activeTags.length?'<div style="padding:0 14px 6px;font-size:11px;color:var(--text-3)">当前筛选：'+esc(activeTags.join(' ＋ '))+' → '+rows.length+' 家</div>':'');
   if(!rows.length){
     const cloudHint=!tokenReady()
-      ?'<br/>登录已过期，请重新登录后同步云端数据。<div style="margin-top:12px"><button class="mini-btn p" onclick="promptRelogin()">重新登录</button></div>'
+      ?'<br/>云端暂时连不上，本地数据仍可使用。<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudLink()">重试连接</button></div>'
       :(_cloudSyncErr?'<br/>'+esc(cloudFailMessage(_cloudSyncErr))+'<div style="margin-top:12px"><button class="mini-btn p" onclick="retryCloudSync()">重试</button> <button class="mini-btn" onclick="promptRelogin()">重新登录</button></div>':'<br/>点右下角 ＋ 记录新线索；有订单的客户已进「客户管理」');
     el.innerHTML=headHtml+'<div class="empty" style="padding:34px 20px"><span class="empty-ico">◌</span>没有符合条件的线索'+
       (activeTags.length?'<div style="font-size:11.5px;color:var(--text-3);margin-top:8px">当前筛选：'+esc(activeTags.join(' ＋ '))+'</div><button class="mini-btn p" style="margin-top:14px" onclick="clearLeadFilters()">清除全部筛选</button>':cloudHint)+'</div></div>';
@@ -5323,7 +5377,7 @@ async function syncMailNow(){
   const before=((getLocal()||{}).lastSync)||'';
   if(btn){btn.disabled=true;btn.textContent='↻ 同步中…';}
   const finish=async(r)=>{
-    if(r==='noauth'){promptRelogin('请重新登录后再同步');return;}
+    if(r==='noauth'){noteCloudUnreachable();return;}
     if(r==='unauthorized'||r==='forbidden'||r==='notfound'||r==='network'||r==='neterr'||r==='timeout'||r==='error'){showCloudSyncError(r);return;}
     if(r==='revoked'){toast('这台设备的令牌已作废，去「设置 → 同步令牌」重新登记');return;}
     const d=getLocal();
@@ -5340,7 +5394,8 @@ async function syncMailNow(){
       toast('已唤起本机同步，正在抓 Gmail…约 40–90 秒，抓到会自动刷新');
       const got=await waitCloudSync(before,150000);
       if(got==='changed'){await finish(await pushOnce());return;}
-      if(got==='noauth'||got==='unauthorized'){promptRelogin('登录已过期，请重新登录');return;}
+      if(got==='noauth'){noteCloudUnreachable();return;}
+      if(got==='unauthorized'){promptRelogin('登录已过期，请重新登录');return;}
       toast('本机同步 150 秒没回音，先显示云端现有数据（可再点一次）');
     }else{
       // ② 手机 / 其他设备：直接取云端最新（同步由本机每 10 分钟自动跑）
@@ -5356,7 +5411,7 @@ async function syncMailNow(){
 function leadSyncLine(){
   const d=getLocal(),at=d.lastSync;
   const el=$('leadSyncAt');if(!el)return;
-  if(!tokenReady()){el.innerHTML='登录已过期 · <a href="javascript:promptRelogin()" style="color:var(--blue);text-decoration:underline">重新登录</a>';return;}
+  if(!tokenReady()){el.innerHTML='云端暂时连不上 · <a href="javascript:retryCloudLink()" style="color:var(--blue);text-decoration:underline">重试连接</a>';return;}
   if(_cloudSyncErr){el.innerHTML=esc(cloudFailMessage(_cloudSyncErr))+' · <a href="javascript:retryCloudSync()" style="color:var(--blue);text-decoration:underline">重试</a>';return;}
   if(!at){el.innerHTML='还没同步过 · 点右上「↻ 更新邮件」拉最新';return;}
   const st=d.lastSyncStats||{};
@@ -5871,12 +5926,13 @@ function boot(){
   updateSyncUI();
   const saved=localStorage.getItem(SESSION_KEY);
   const remember=localStorage.getItem('av_remember');
-  if(saved&&remember==='0'){localStorage.removeItem(SESSION_KEY);setSessionToken('');}
-  if(saved&&remember!=='0'&&tokenReady()&&getLocal().users&&getLocal().users[saved]){
+  if(saved&&remember==='0'){localStorage.removeItem(SESSION_KEY);setSessionToken('');setOfflineAuth('');}
+  if(saved&&remember!=='0'&&localSessionReady(saved)){
     enterApp(saved);
   }else if(saved&&!tokenReady()){
     localStorage.removeItem(SESSION_KEY);
-    const e=$('lerr');if(e)e.textContent='登录已过期，请重新登录';
+    setOfflineAuth('');
+    const e=$('lerr');if(e)e.textContent='请使用姓名和密码登录';
   }
   updateLoginStatus();
 }
