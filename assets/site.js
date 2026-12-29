@@ -64,45 +64,49 @@
   /* ---------- Price book ---------- */
   var PRICE = {
     JPY: { sym: '¥', curLabel: 'JPY',
-      amount: { LIGHT: '29,800', FIRST: '49,800', STANDARD: '59,800', PREMIUM: '98,000', MONTHLY: '248,000' },
-      unitPlan: { ja: '円〜（不課税）', en: 'JPY+ (no JP tax)' },
-      unitMonth: { ja: '円〜 / 月（不課税）', en: 'JPY+ / month (no JP tax)' } },
+      amount: { LIGHT: '29,800', FIRST: '49,800', MLIGHT: '158,000', MPRO: '228,000', MONTHLY: '228,000' },
+      unitPlan: { ja: '円（不課税）', en: 'JPY (no JP tax)' },
+      unitMonth: { ja: '円 / 月（不課税）', en: 'JPY / month (no JP tax)' } },
     USD: { sym: '$', curLabel: 'USD',
-      amount: { LIGHT: '229', FIRST: '379', STANDARD: '449', PREMIUM: '799', MONTHLY: '1,899' },
-      unitPlan: { ja: '米ドル〜（不課税）', en: 'USD+ (no JP tax)' },
-      unitMonth: { ja: '米ドル / 月（不課税）', en: 'USD+ / month (no JP tax)' } }
+      amount: { LIGHT: '229', FIRST: '379', MLIGHT: '1,210', MPRO: '1,740', MONTHLY: '1,740' },
+      unitPlan: { ja: '米ドル（不課税）', en: 'USD (no JP tax)' },
+      unitMonth: { ja: '米ドル / 月（不課税）', en: 'USD / month (no JP tax)' } }
   };
 
   var NOTES = {
     ja: {
       JPY: [
-        '※ 中国国内からの役務提供のため日本の消費税は不課税（消費税の加算なし）となり、適格請求書（インボイス）は発行できません。',
-        '※ 初回お試し49,800円は、初回発注の1本のみに適用されます。2本目以降はスタンダード価格となります。',
-        '※ 修正は各プラン所定の回数まで。追加修正は本体価格の15% / 回（最低5,000円）を申し受けます。脚本・方向性の変更は別途お見積りです。',
-        '※ お見積りの有効期限は14日間。お支払いは発注時50%・完成確認後50%です。Wiseの送金リンク（受取人登録不要・30日間有効）または銀行送金（SWIFT）をご利用いただけます。銀行送金の手数料はお客様負担となります。',
+        '※ 海外役務提供のため日本の消費税は不課税（消費税の加算なし）となり、適格請求書（インボイス）は発行できません。',
+        '※ 30秒初回試作49,800円は、初回発注の1本のみに適用されます。15秒試作は29,800円です。',
+        '※ 試作納品から30日以内に月額プランへ移行すると、初月 ¥10,000 OFF。四半期（3ヶ月）契約は10% OFF（Light ¥142,000／月、Pro ¥205,000／月）。初月は単月契約も可能です。',
+        '※ 月額プランは月初に絵コンテをまとめて承認。当月枠の翌月繰越はありません。修正は試作1回、月額は各動画につき軽い修正1回。追加修正は本体価格の15% / 回（最低5,000円）です。',
+        '※ お支払いは Wise による前払いです（Stripe は利用しません）。月額プランも毎月前払いです。',
         '※ 生成AIは、背景・演出に加えて人物のカットにも必要に応じて使用します（実在の人物ではなく、生成した人物です）。商品の形状・色・ロゴ・包装は変更しません。'
       ],
       USD: [
         '※ このページのUSD表示は参考価格です。実際のご請求はJPY建てとなり、Wiseが適用する為替レートで換算されます。',
-        '※ 初回お試し$379は初回発注の1本のみ。2本目以降はスタンダード$449となります。',
-        '※ 修正は各プラン所定の回数まで。追加修正は本体価格の15% / 回で承ります。脚本・方向性の変更は別途お見積りです。',
-        '※ お見積り有効期限は14日間。お支払いは50%前払い・完成確認後に残金50%。WiseのUSD送金リンク（カード/銀行口座対応、受取人登録不要・30日間有効）、ACH/WireまたはSWIFTをご利用いただけます。送金・決済手数料はお客様負担です。',
+        '※ 30秒初回試作$379は初回発注の1本のみ。15秒試作は$229です。',
+        '※ 試作納品から30日以内に月額プランへ移行すると、初月 ¥10,000 OFF。四半期契約は10% OFFです。初月は単月契約も可能です。',
+        '※ 月額プランは月初に絵コンテをまとめて承認。当月枠は繰り越しません。修正は試作1回、月額は各動画につき軽い修正1回です。',
+        '※ お支払いは Wise による前払いです（Stripe は利用しません）。送金・決済手数料はお客様負担です。',
         '※ 生成AIは、背景・演出に加えて人物のカットにも必要に応じて使用します（実在の人物ではなく、生成した人物です）。商品の形状・色・ロゴ・包装は変更しません。'
       ]
     },
     en: {
       JPY: [
-        'Prices are in JPY with no Japanese consumption tax added. Services are delivered from China (tax-exempt overseas service), so a qualified Japanese invoice number cannot be issued.',
-        'The ¥49,800 first-order trial applies to one video on your first order only. Standard pricing applies from the second video onward.',
-        'Revisions are limited to the count in each plan. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.',
-        'Quotes are valid for 14 days. Payment is 50% on order and 50% after final approval, via a Wise payment link (no payer registration needed; valid 30 days) or SWIFT bank transfer. Bank wire fees are borne by the client.',
+        'Prices are in JPY with no Japanese consumption tax added. This is an overseas service, so a qualified Japanese invoice number cannot be issued.',
+        'The ¥49,800 30-second first trial applies to one video on your first order only. The 15-second trial is ¥29,800.',
+        'Upgrade to a monthly plan within 30 days of trial delivery and take ¥10,000 off the first month. A 3-month quarterly commitment is 10% off (Light ¥142,000/mo, Pro ¥205,000/mo). The first month can be a single month.',
+        'Monthly storyboards are approved together at month start. Unused monthly quota does not roll over. Trials include 1 revision; monthly plans include 1 light revision per video. Extra rounds cost 15% of the base price each (minimum ¥5,000).',
+        'Payment is upfront via Wise (no Stripe). Monthly plans are also paid upfront each month.',
         'Generative AI is used for backgrounds, staging and, where needed, people shots. The people shown are AI-generated, not real individuals. Product shape, color, logo and packaging are never altered.'
       ],
       USD: [
         'USD figures are guide prices for international clients. Invoicing is issued in JPY and converted by Wise at its live rate if you pay in USD.',
-        'The $379 first-order trial applies to one video on your first order only; the $449 Standard price applies from the second video onward.',
-        'Each plan includes a fixed number of revision rounds. Additional rounds cost 15% of the base price each; script or direction changes are quoted separately.',
-        'Quotes are valid for 14 days, with 50% deposit and 50% on final approval. Pay by Wise USD link (card or bank; no account needed, link valid 30 days), ACH/Wire or SWIFT. Processing and transfer fees are borne by the client.',
+        'The $379 30-second first trial applies to one video on your first order only. The 15-second trial is $229.',
+        'Upgrade within 30 days of trial delivery for ¥10,000 off the first monthly invoice. Quarterly commitment is 10% off. The first month can be a single month.',
+        'Monthly storyboards are approved together at month start. Unused quota does not roll over. Trials include 1 revision; monthly plans include 1 light revision per video.',
+        'Payment is upfront via Wise (no Stripe). Processing and transfer fees are borne by the client.',
         'Generative AI is used for backgrounds, staging and, where needed, people shots. The people shown are AI-generated, not real individuals. Product shape, color, logo and packaging are never altered.'
       ]
     }
@@ -112,10 +116,10 @@
   var I18N = {
     ja: {
       metaTitle: 'AIVISTA — 商品写真を、指が止まるSNS広告動画に。',
-      metaDesc: '商品写真と実写素材から、Instagram・TikTok・YouTube Shorts向けのショート動画を制作。生成AI×実写、15秒〜。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。15秒29,800円〜、初回お試し30秒49,800円〜。',
+      metaDesc: '商品写真と実写素材から、Instagram・TikTok・YouTube Shorts向けのショート動画を制作。生成AI×実写、15秒〜。企画・編集・日本語字幕（SRT）・サムネイルまで一貫対応。15秒試作29,800円、30秒初回試作49,800円、月額Pro 228,000円／月。',
       ogTitle: 'AIVISTA — 商品写真を、指が止まるショート動画に。',
       ogDesc: '生成AIと実写素材でつくる、日本のSNS広告向けショート動画。自主制作サンプルと料金はこちら。',
-      promoBadge: '初回限定', promoText: '30秒お試しプラン 49,800円〜（不課税）', promoCta: '料金を見る →',
+      promoBadge: '初回限定', promoText: '30秒初回試作 49,800円（不課税）', promoCta: '料金を見る →',
       navWorks: '制作サンプル', navServices: '制作内容', navWhy: '強み', navFlow: '制作の流れ', navPricing: '料金', navFaq: 'FAQ', navContact: 'お問い合わせ', navHome: 'ホーム', ctaTop: '無料相談',
       heroBadge: '日本のSNS広告向け AIショート動画制作',
       heroTitle: '商品写真を、<span class="hl">指が止まる広告</span>に。',
@@ -146,7 +150,7 @@
         { icon: 'shield', t: '商品の見た目を変えない', d: '商品の形状・色・ロゴ・包装は変更しません。ブランドの世界観を保ったまま、背景と演出だけを彩ります。' },
         { icon: 'language', t: '日本語の企画・字幕', d: '日本のSNS文化と購買心理に合う構成・コピー・字幕を制作。やり取りは日本語・英語・中国語に対応します。' },
         { icon: 'receipt', t: '明確な料金と修正回数', d: '価格・修正回数・納期を着手前に明示。追加費用が膨らみにくく、安心して発注いただけます。' },
-        { icon: 'clock', t: '小ロット・短納期に対応', d: '初稿は7営業日が目安。1本からのスポット制作も、月次で8本程度を納める継続契約にも対応します。' }
+        { icon: 'clock', t: '小ロット・短納期に対応', d: '初稿は7営業日が目安。1本からの試作も、月8本／月12本の継続プランにも対応します。' }
       ],
       flowKicker: 'PROCESS', flowTitle: 'ご利用の流れ', flowSub: 'お問い合わせから納品まで、すべてオンラインで完結します。',
       flowSteps: [
@@ -158,23 +162,24 @@
         { t: '納品', d: '本編・日本語SRT字幕・サムネイルを各媒体サイズで納品。継続発注も歓迎です。' }
       ],
       priceKicker: 'PRICE', priceTitle: '制作料金の目安（消費税不課税）',
-      priceSub: '尺・本数・構成・素材により価格は変わります。以下は目安です。ご希望を確認のうえ、正式なお見積りをご提示します。',
+      priceSub: '試作2種と月額2種の公開料金です。月額 Pro（12本 ¥228,000／月）を推奨しています。',
       curLabel: '表示通貨',
       plans: [
-        { id: 'LIGHT', name: 'LIGHT ライト', len: '15秒プラン', desc: 'まずは手軽に1本、SNS広告を試したい方向け。', feats: ['15秒 / 単一画幅', 'お客様素材ベースの編集', '日本語字幕・BGM込み', '修正1回まで'], cta: 'ライトを相談' },
-        { id: 'FIRST', name: 'FIRST 初回お試し', len: '30秒プラン', badge: '初回1本限り', badgeCls: 'badge-first', desc: '初回発注のお客様限定。30秒の本格構成をお試し価格で。', feats: ['30秒以内 / 単一画幅', '修正1回まで', 'ナレーション無し', '2本目以降は通常価格'], cta: '初回限定で試す' },
-        { id: 'STANDARD', name: 'STANDARD スタンダード', len: '30秒プラン', badge: 'おすすめ', badgeCls: 'badge-hot', hot: true, desc: '費用対効果のバランスが良い、主力プランです。', feats: ['30秒 / 単一画幅', '5〜8カットの構成', '日本語字幕・BGM込み', '修正2回まで'], cta: 'スタンダードを相談' },
-        { id: 'PREMIUM', name: 'PREMIUM プレミアム', len: '30〜60秒', desc: '複雑な演出や人物シーンを含む、こだわりの1本に。', feats: ['30〜60秒', '脚本ベースの複雑な構成', '修正2回まで', '内容により個別見積り'], cta: 'プレミアムを相談' }
+        { id: 'LIGHT', name: 'LIGHT 15秒試作', len: '15秒 × 1本', desc: '低摩擦で始められる入口トライアル。', feats: ['15秒動画 1本', '日本語SRT・サムネイル込み', '修正1回', 'Wise前払い・不課税'], cta: '15秒試作を相談' },
+        { id: 'FIRST', name: 'FIRST 30秒初回試作', len: '30秒 × 1本', badge: '初回1本限り', badgeCls: 'badge-first', desc: '初回発注限定。30秒の本格構成を試せます。', feats: ['30秒動画 1本', '日本語SRT・サムネイル込み', '修正1回', '初回発注のみ'], cta: '初回試作を相談' },
+        { id: 'MLIGHT', name: '月額 Light', len: '月8本', desc: 'マスター3本＋バリエーション5本。1本あたり ¥19,750。', feats: ['マスター3本＋バリエーション5本', '各本 日本語SRT・サムネイル', '各本 軽い修正1回', '月初に絵コンテ一括承認'], cta: '月額 Light を相談' },
+        { id: 'MPRO', name: '月額 Pro', len: '月12本', badge: 'おすすめ', badgeCls: 'badge-hot', hot: true, desc: '推奨プラン。マスター4本＋バリエーション8本、週3本納品。1本あたり ¥19,000。', feats: ['マスター4本＋バリエーション8本', '週3本納品', '各本 日本語SRT・サムネイル', '各本 軽い修正1回'], cta: '月額 Pro を相談' }
       ],
-      monthly: { name: 'MONTHLY 月次継続プラン', desc: '毎月のSNS投稿・広告運用に合わせ、トーンを統一した8本を納品します。', feats: ['15秒 × 月8本', '統一トーン・各1回修正', '本数・尺は応相談'], cta: '月次プランを相談' },
+      monthly: { name: '月額 Pro（推奨）', desc: '月12本・¥228,000。試作から30日以内の移行で初月 ¥10,000 OFF。四半期契約は10% OFF（¥205,000／月）。', feats: ['週3本納品', 'Wise 月額前払い', '当月枠は繰越なし', '不課税'], cta: '月額 Pro を相談' },
       faqKicker: 'FAQ', faqTitle: 'よくあるご質問', faqSub: 'ご不明点はメールでお気軽に。ここにない内容も24時間以内を目安にお返事します。',
       faqItems: [
         { q: '必要な素材は何ですか？', a: '高解像度の商品写真（白背景・利用シーンがあると尚可）、ロゴ、ブランドカラー、参考にしたい動画をご用意ください。実写の動画素材があれば表現の幅が広がります。撮影や商品の発送は不要です。' },
         { q: 'すべてAIで作るのですか？人物は実在しますか？', a: '背景・演出・人物カットに生成AIを活用し、商品の質感は実写素材を優先するハイブリッド制作です。画面に登場する人物はすべて生成AIによるもので、実在の人物ではありません。' },
         { q: '商品の色や形、ロゴが変わったりしませんか？', a: '変更しません。商品の形状・色・ロゴ・包装は忠実に保持し、変化を加えるのは背景・光・演出の範囲に限定します。' },
-        { q: '納期はどのくらいですか？', a: '絵コンテ確定後、初稿は7営業日、修正を含めた最終納品は10営業日程度が目安です。本数や構成の複雑さで前後するため、ご希望の納期がある場合は事前にお知らせください。短納期も可能な限り調整します。' },
-        { q: '修正回数と追加料金を教えてください。', a: 'プランごとに修正回数を明記しています（ライト1回、スタンダード2回など）。フィードバックはまとめて1回としてカウントします。所定回数を超える修正は本体価格の15% / 回（最低5,000円）、脚本や方向性の変更は別途お見積りとなります。' },
-        { q: '支払い方法と請求書について教えてください。', a: '発注時に50%、完成確認後に残金50%をお支払いいただきます。JPY・USDはWiseの送金リンク（受取人登録不要・30日間有効）またはSWIFT等の銀行送金に対応。日本の消費税は不課税で、適格請求書（インボイス）は発行できません。' },
+        { q: '納期はどのくらいですか？', a: '絵コンテ確定後、初稿は7営業日、修正を含めた最終納品は10営業日程度が目安です。月額プランは月初に絵コンテをまとめて承認し、Proは週3本ペースで納品します。' },
+        { q: '修正回数と追加料金を教えてください。', a: '試作は修正1回、月額プランは各動画につき軽い修正1回です。フィードバックはまとめて1回としてカウントします。所定回数を超える修正は本体価格の15% / 回（最低5,000円）、脚本や方向性の変更は別途お見積りとなります。' },
+        { q: '月額プランのルールと割引を教えてください。', a: '月額 Light は月8本（マスター3本＋バリエーション5本）¥158,000、月額 Pro は月12本（マスター4本＋バリエーション8本）¥228,000です。試作納品から30日以内に月額へ移行すると初月 ¥10,000 OFF。四半期（3ヶ月）契約は10% OFF（Light ¥142,000／月、Pro ¥205,000／月）で、初月は単月契約も可能です。当月枠の翌月繰越はありません。' },
+        { q: '支払い方法と請求書について教えてください。', a: 'お支払いは Wise による前払いです（Stripe は利用しません）。月額プランも毎月前払いです。海外役務提供のため日本の消費税は不課税で、適格請求書（インボイス）は発行できません。' },
         { q: '日本のSNS運用に詳しくなくても大丈夫ですか？', a: '掲載媒体・ターゲット・商品の強みをヒアリングし、日本のSNS文脈に合う構成・コピー・字幕をご提案します。やり取りは日本語・英語・中国語に対応します。' },
         { q: '商用利用や著作権はどうなりますか？', a: '納品動画は広告出稿・SNS投稿・ECページなどで商用利用いただけます。提供いただく商品素材・ロゴ・ブランドコンテンツの権利は、お客様側でご確認ください。BGMは商用利用可能な素材を使用します。AI生成コンテンツの権利は地域により異なり、第三者権利の完全な非侵害を保証するものではありません。' }
       ],
@@ -189,7 +194,7 @@
       footSample: '掲載されている映像は、すべて自主制作の制作サンプルです。',
       footAi: '生成AIは、背景・演出に加えて人物のカットにも必要に応じて使用します（実在の人物ではなく、生成した人物です）。商品の形状・色・ロゴ・包装は変更しません。',
       privacyNote: '当サイトではアクセス状況を匿名で集計するため Google Analytics を使用しています。個人を特定する情報は保存しません。',
-      mbarPrice: '<b>初回 ¥49,800〜</b>30秒お試し・不課税', mbarCta: '無料相談',
+      mbarPrice: '<b>月額 Pro ¥228,000</b>12本／月・不課税', mbarCta: '無料相談',
       lfTitle: '3項目だけで、そのまま相談できます',
       lfCompany: '会社名・屋号', lfEmail: 'メールアドレス', lfWant: '作りたい動画',
       lfSubmit: 'この内容で相談する', lfSending: '送信中…',
@@ -206,16 +211,16 @@
         body: ['AIVISTA ご担当者様', '', 'SNS広告向け動画の制作について、以下の通り相談します。', '', '・商品・サービス名：', '・希望の尺・本数：', '・掲載媒体：Instagram / TikTok / YouTube Shorts / その他（　）', '・素材の有無：商品写真 / ロゴ / 既存動画 / なし', '・希望納期：', '・予算感：', '', '参考動画や商品写真があれば、添付またはリンクをお送りください。', '', 'よろしくお願いいたします。'],
         planSubject: '【AIVISTA】{plan} のご相談',
         planBody: ['ご希望プラン：{plan}', ''],
-        planName: { LIGHT: 'ライト 15秒プラン（29,800円〜）', FIRST: '初回お試し 30秒（49,800円〜）', STANDARD: 'スタンダード 30秒（59,800円〜）', PREMIUM: 'プレミアム（98,000円〜）', MONTHLY: '月次継続プラン（248,000円〜/月）' }
+        planName: { LIGHT: '15秒試作 LIGHT（29,800円）', FIRST: '30秒初回試作 FIRST（49,800円）', MLIGHT: '月額 Light 8本（158,000円／月）', MPRO: '月額 Pro 12本（228,000円／月）', MONTHLY: '月額 Pro 12本（228,000円／月）' }
       }
     },
 
     en: {
       metaTitle: 'AIVISTA — Product Photos into Ads People Actually Watch',
-      metaDesc: 'Short-form video ads for Instagram, TikTok and YouTube Shorts, built from your product photos and real footage with generative AI. Concept, edit, Japanese subtitles (SRT) and thumbnail included. 15s from JPY 29,800 / $229; first-order 30s trial JPY 49,800 / $379.',
+      metaDesc: 'Short-form video ads for Instagram, TikTok and YouTube Shorts, built from your product photos and real footage with generative AI. Concept, edit, Japanese subtitles (SRT) and thumbnail included. 15s trial JPY 29,800 / $229; first-order 30s trial JPY 49,800 / $379; Monthly Pro JPY 228,000 / month.',
       ogTitle: 'AIVISTA — Product photos in. Ads people watch out.',
       ogDesc: 'Short social ads built from real product footage and generative AI. Watch the self-initiated samples and see transparent pricing.',
-      promoBadge: 'First order', promoText: '30-second trial from $379 (no JP tax)', promoCta: 'See pricing →',
+      promoBadge: 'First order', promoText: '30-second first trial $379 (no JP tax)', promoCta: 'See pricing →',
       navWorks: 'Samples', navServices: 'Services', navWhy: 'Why me', navFlow: 'Process', navPricing: 'Pricing', navFaq: 'FAQ', navContact: 'Contact', navHome: 'Home', ctaTop: 'Get a quote',
       heroBadge: 'SHORT-FORM VIDEO FOR SOCIAL ADS — JAPAN & BEYOND',
       heroTitle: 'Product photos in. <span class="hl">Ads people watch.</span>',
@@ -246,7 +251,7 @@
         { icon: 'shield', t: 'Your product stays unchanged', d: 'Shape, color, logo and packaging are preserved exactly. Creative changes stay in backgrounds, lighting and staging — never on the product itself.' },
         { icon: 'language', t: 'Japan-ready storytelling', d: 'Hooks, scripts and captions tuned to Japanese social culture and buying psychology. We can communicate in Japanese, English or Chinese.' },
         { icon: 'receipt', t: 'Clear price & revisions', d: 'Price, revision count and timeline are agreed in writing before work starts, so the bill never drifts and you always know what is included.' },
-        { icon: 'clock', t: 'Fast, from a single film', d: 'First cut in around seven business days. One-off videos are welcome, as is a steady monthly schedule of roughly eight films.' }
+        { icon: 'clock', t: 'Fast, from a single film', d: 'First cut in around seven business days. One-off trials are welcome, as are monthly plans of 8 or 12 films.' }
       ],
       flowKicker: 'PROCESS', flowTitle: 'How it works', flowSub: 'Everything runs online, from the first email to final delivery.',
       flowSteps: [
@@ -258,23 +263,24 @@
         { t: 'Delivery', d: 'Final film, Japanese SRT subtitles and thumbnail, exported at the size each platform needs.' }
       ],
       priceKicker: 'PRICE', priceTitle: 'Pricing guide (no JP tax)',
-      priceSub: 'The final figure moves with length, volume, structure and source material. These are guide prices; you get a firm quote once I understand the brief.',
+      priceSub: 'Two trial entries and two monthly plans. Monthly Pro (12 films, ¥228,000 / month) is the recommended plan.',
       curLabel: 'Currency',
       plans: [
-        { id: 'LIGHT', name: 'LIGHT', len: '15-second film', desc: 'A low-risk first ad to test how your product performs on social.', feats: ['15s / one aspect ratio', 'Edit built from your materials', 'Japanese subs & BGM included', '1 revision round'], cta: 'Ask about Light' },
-        { id: 'FIRST', name: 'FIRST TRIAL', len: '30-second film', badge: 'First order only', badgeCls: 'badge-first', desc: 'For first-time clients: a full 30-second structure at a trial price.', feats: ['Up to 30s / one ratio', '1 revision round', 'No voice-over', 'Standard price from the 2nd film'], cta: 'Claim the trial' },
-        { id: 'STANDARD', name: 'STANDARD', len: '30-second film', badge: 'Most popular', badgeCls: 'badge-hot', hot: true, desc: 'The balanced main plan for brands running real ad campaigns.', feats: ['30s / one aspect ratio', '5–8 crafted shots', 'Japanese subs & BGM included', 'Up to 2 revision rounds'], cta: 'Ask about Standard' },
-        { id: 'PREMIUM', name: 'PREMIUM', len: '30–60 seconds', desc: 'For a polished hero film with complex scenes and people.', feats: ['30–60 seconds', 'Script-led complex structure', 'Up to 2 revision rounds', 'Quoted per brief'], cta: 'Ask about Premium' }
+        { id: 'LIGHT', name: 'LIGHT 15s trial', len: '15 seconds × 1 film', desc: 'A low-friction entry trial for a first social ad.', feats: ['1 × 15s film', 'Japanese SRT + thumbnail', '1 revision round', 'Wise upfront · no JP tax'], cta: 'Ask about the 15s trial' },
+        { id: 'FIRST', name: 'FIRST 30s trial', len: '30 seconds × 1 film', badge: 'First order only', badgeCls: 'badge-first', desc: 'First-order only: a full 30-second structure at the trial price.', feats: ['1 × 30s film', 'Japanese SRT + thumbnail', '1 revision round', 'First order only'], cta: 'Claim the first trial' },
+        { id: 'MLIGHT', name: 'Monthly Light', len: '8 films / month', desc: '3 masters + 5 variations. ¥19,750 per film.', feats: ['3 masters + 5 variations', 'Japanese SRT + thumbnail each', '1 light revision per film', 'Storyboards approved at month start'], cta: 'Ask about Monthly Light' },
+        { id: 'MPRO', name: 'Monthly Pro', len: '12 films / month', badge: 'Recommended', badgeCls: 'badge-hot', hot: true, desc: 'Recommended plan. 4 masters + 8 variations, 3 films delivered weekly. ¥19,000 per film.', feats: ['4 masters + 8 variations', '3 films delivered weekly', 'Japanese SRT + thumbnail each', '1 light revision per film'], cta: 'Ask about Monthly Pro' }
       ],
-      monthly: { name: 'MONTHLY RETAINER', desc: 'Production matched to your monthly social and ad calendar — eight films in one consistent tone.', feats: ['8 × 15s films / month', 'Unified tone · 1 revision each', 'Volume and length flexible'], cta: 'Ask about retainer' },
+      monthly: { name: 'Monthly Pro (recommended)', desc: '12 films · ¥228,000. Upgrade within 30 days of trial delivery for ¥10,000 off the first month. Quarterly commitment is 10% off (¥205,000 / month).', feats: ['3 films weekly', 'Wise monthly upfront', 'Quota does not roll over', 'No JP tax'], cta: 'Ask about Monthly Pro' },
       faqKicker: 'FAQ', faqTitle: 'Frequently asked questions', faqSub: 'Anything not covered here? Email me — I aim to reply within 24 hours.',
       faqItems: [
         { q: 'What materials do I need to provide?', a: 'High-resolution product photos (white-background plus lifestyle shots are ideal), your logo, brand colors and any reference videos. Existing live-action footage broadens the creative range. There is no need to ship the product or arrange a shoot.' },
         { q: 'Is the whole video made by AI? Are the people real?', a: 'I use generative AI for backgrounds, staging and some people shots, while prioritizing the real texture of your product — a hybrid approach. Every person on screen is AI-generated, not a real individual.' },
         { q: 'Will you change my product’s color, shape or logo?', a: 'No. Shape, color, logo and packaging are preserved exactly. Creative changes stay within backgrounds, lighting and staging.' },
-        { q: 'How long does production take?', a: 'The first cut is usually ready in seven business days after storyboard approval, with final delivery around ten business days including revisions. Volume and complexity can shift the schedule — tell me your deadline and I will do my best to accommodate a rush.' },
-        { q: 'How do revisions and extra charges work?', a: 'Each plan states its revision count (one for Light, two for Standard, and so on). Please consolidate feedback into a single round, which counts as one. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.' },
-        { q: 'How do I pay, and can I get an invoice?', a: '50% is due on order and the remaining 50% after you approve the final cut. For JPY and USD I accept Wise payment links (no payer registration, valid 30 days) and SWIFT/bank wire. Japanese consumption tax is not levied and a qualified Japanese invoice cannot be issued; a regular invoice is provided.' },
+        { q: 'How long does production take?', a: 'The first cut is usually ready in seven business days after storyboard approval, with final delivery around ten business days including the revision round. Monthly plans approve storyboards together at month start; Pro delivers three films each week.' },
+        { q: 'How do revisions and extra charges work?', a: 'Both trial films include one revision round. Monthly plans include one light revision round per video. Please consolidate feedback into a single round, which counts as one. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.' },
+        { q: 'What are the monthly plan rules and discounts?', a: 'Monthly Light is 8 films (3 masters + 5 variations) at ¥158,000. Monthly Pro is 12 films (4 masters + 8 variations) at ¥228,000. Upgrade within 30 days of trial delivery and take ¥10,000 off the first month. A 3-month quarterly commitment is 10% off (Light ¥142,000/mo, Pro ¥205,000/mo); the first month can be a single month. Unused monthly quota does not roll over.' },
+        { q: 'How do I pay, and can I get an invoice?', a: 'Payment is upfront via Wise (no Stripe). Monthly plans are also paid upfront each month. This is an overseas service, so Japanese consumption tax is not levied and a qualified Japanese invoice cannot be issued; a regular invoice is provided.' },
         { q: 'We do not know Japanese social media well. Is that a problem?', a: 'Not at all. We first align on placement, audience and product strengths, then I propose structure, Japanese copy and subtitles tuned to local feeds. We can communicate throughout in Japanese, English or Chinese.' },
         { q: 'Can I use the videos commercially? Who owns the rights?', a: 'Delivered films can be used for paid ads, social posts and e-commerce pages. Please make sure you own the rights to the product materials, logos and brand content you provide. Music comes from commercially usable libraries. AI copyright rules vary by region, and complete non-infringement of third-party rights cannot be guaranteed.' }
       ],
@@ -289,7 +295,7 @@
       footSample: 'All videos on this site are self-initiated production samples.',
       footAi: 'Generative AI is used as needed for backgrounds, staging and people shots; the people shown are AI-generated, not real individuals. Product shape, color, logo and packaging are never altered.',
       privacyNote: 'This site uses Google Analytics to collect anonymous usage statistics. No personally identifiable information is stored.',
-      mbarPrice: '<b>Trial from $379</b>30s · no JP tax', mbarCta: 'Get a quote',
+      mbarPrice: '<b>Monthly Pro $1,740</b>12 films / month · no JP tax', mbarCta: 'Get a quote',
       lfTitle: 'Three fields and you are done',
       lfCompany: 'Company', lfEmail: 'Email', lfWant: 'What you need',
       lfSubmit: 'Send request', lfSending: 'Sending…',
@@ -306,7 +312,7 @@
         body: ['Hello AIVISTA,', '', 'I would like to discuss a short video for social ads. Details below:', '', '· Product or service:', '· Desired length / number of films:', '· Placement: Instagram / TikTok / YouTube Shorts / other (  )', '· What I have: product photos / logo / existing footage / none', '· Desired timeline:', '· Budget range:', '', 'I can attach reference videos or product photos, or send links.', '', 'Best regards,'],
         planSubject: '[AIVISTA] {plan} inquiry',
         planBody: ['Preferred plan: {plan}', ''],
-        planName: { LIGHT: 'Light 15s (from JPY 29,800 / $229)', FIRST: 'First-order trial 30s (JPY 49,800 / $379)', STANDARD: 'Standard 30s (JPY 59,800 / $449)', PREMIUM: 'Premium (from JPY 98,000 / $799)', MONTHLY: 'Monthly retainer (from JPY 248,000 / $1,899 per month)' }
+        planName: { LIGHT: '15s trial LIGHT (JPY 29,800 / $229)', FIRST: '30s first trial FIRST (JPY 49,800 / $379)', MLIGHT: 'Monthly Light 8 films (JPY 158,000 / $1,210 per month)', MPRO: 'Monthly Pro 12 films (JPY 228,000 / $1,740 per month)', MONTHLY: 'Monthly Pro 12 films (JPY 228,000 / $1,740 per month)' }
       }
     }
   };
@@ -501,7 +507,7 @@
   }
 
   function planCard(p) {
-    var d = t(), book = PRICE[CUR], unit = book.unitPlan[LANG];
+    var d = t(), book = PRICE[CUR], unit = (p.id === 'MLIGHT' || p.id === 'MPRO') ? book.unitMonth[LANG] : book.unitPlan[LANG];
     var badge = p.badge ? '<span class="plan-badge ' + p.badgeCls + '">' + esc(p.badge) + '</span>' : '';
     var btn = p.hot ? 'btn-gold' : 'btn-outline-gold';
     return '<article class="plan' + (p.hot ? ' hot' : '') + ' rv">' + badge +
@@ -522,7 +528,7 @@
     if (pm) pm.innerHTML =
       '<div><h3>' + esc(m.name) + '</h3><p>' + esc(m.desc) + '</p><div class="m-feats">' + m.feats.map(function (f) { return '<span>' + icon('check') + esc(f) + '</span>'; }).join('') + '</div></div>' +
       '<div class="monthly-price">' + book.sym + esc(book.amount.MONTHLY) + '<small>' + esc(mu) + '</small></div>' +
-      '<a class="btn btn-outline-gold js-mail" data-plan="MONTHLY">' + esc(m.cta) + '</a>';
+      '<a class="btn btn-outline-gold js-mail" data-plan="MPRO">' + esc(m.cta) + '</a>';
     var pn = $('#priceNotes');
     if (pn) pn.innerHTML = NOTES[LANG][CUR].map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     var mb = $('#mbarPrice'); if (mb) mb.innerHTML = d.mbarPrice;

@@ -162,7 +162,7 @@ header nav a:hover::after,header nav a.on::after{transform:scaleX(1)}
 .pl-pr b{font-size:clamp(26px,2.5vw,34px);font-weight:700;letter-spacing:-.02em}
 .pl-pr span{display:block;font-size:11px;color:var(--tx3);margin-top:4px}
 .pl-desc{margin-top:16px;font-size:13px;color:var(--tx2);line-height:1.7}
-.pr-note{margin-top:20px;font-size:12px;color:var(--tx3);line-height:1.9;max-width:860px}
+.pr-note{margin-top:20px;font-size:12px;color:var(--tx3);line-height:1.9;max-width:980px;white-space:pre-line}
 
 /* Closing Contact Curtain */
 .ct-wrap{width:min(1080px,100%);margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,76px);align-items:center}

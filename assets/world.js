@@ -40,15 +40,15 @@
       v2h:'撮影なしで、\n映画の空気をまとう。', v2p:'商品そのものの形・色・ロゴは変えず、光と空間だけを映像として再構築する。',
       v3h:'15秒から、\n数字に残るクリエイティブを。', v3p:'企画・編集・自然な日本語字幕・サムネイルまで。すべて1人で一貫制作。',
       wPlay:'映像を再生する', wAll:'全6作品を一覧で見る',
-      n1l:'初稿納品まで', n1v:'7', n1u:'営業日', n1d:'絵コンテ確認後から起算。修正2回込みで10営業日。',
-      n2l:'15秒プラン（不課税）', n2v:'29,800', n2u:'円〜', n2d:'初回お試し30秒は49,800円〜。中国国内からの役務提供のため消費税不課税。',
+      n1l:'初稿納品まで', n1v:'7', n1u:'営業日', n1d:'絵コンテ確認後から起算。修正1回込みで10営業日。',
+      n2l:'15秒試作（不課税）', n2v:'29,800', n2u:'円', n2d:'30秒初回試作は49,800円。海外役務提供のため消費税不課税。',
       n3l:'SNS媒体最適化', n3v:'9:16 / 16:9', n3u:'', n3d:'Instagram・TikTok・YouTube Shorts向け。日本語SRT・サムネ同梱。',
       pKicker:'PRICING', pTitle:'明快な料金体系（消費税不課税）',
-      pNote:'※ 中国国内からの役務提供のため日本の消費税は不課税（消費税の加算なし）となり、適格請求書（インボイス）は発行できません。見積有効期限14日・着手50%／納品前50%。',
+      pNote:'※ 海外役務提供のため日本の消費税は不課税（加算なし）となり、適格請求書（インボイス）は発行できません。\n※ 試作納品から30日以内に月額プランへ移行すると、初月 ¥10,000 OFF。\n※ 四半期（3ヶ月）契約で10% OFF（月額 Light ¥142,000／月、月額 Pro ¥205,000／月）。初月は単月契約も可能で、強制ロックインはありません。\n※ 月額プランは月初に絵コンテをまとめて承認。当月枠の翌月繰越はありません。お支払いは Wise による前払い（Stripe は利用しません）。',
       cTitle:'商品写真1枚から、\n始められます。',
       cDesc:'用途・尺・ご予算が決まっていなくても構いません。商品URLか写真をお送りいただければ、24時間以内に方向性と概算をご返信します。',
       fMail:'メールアドレス', fType:'ご相談内容', fNote:'商品URL・メモ（任意）', fBtn:'無料で相談を送る',
-      fOpt1:'初回お試し 30秒（49,800円〜）', fOpt2:'STANDARD 30秒（59,800円〜）', fOpt3:'LIGHT 15秒（29,800円〜）', fOpt4:'代理店・パートナー協業のご相談',
+      fOpt1:'15秒試作 LIGHT（29,800円）', fOpt2:'30秒初回試作 FIRST（49,800円）', fOpt3:'月額 Light 8本（158,000円／月）', fOpt4:'月額 Pro 12本（228,000円／月）', fOpt5:'代理店・パートナー協業のご相談',
       fOk:'送信しました。24時間以内にご返信いたします。', fErr:'送信に失敗しました。直接 jasper@zhangcreates.com までご連絡ください。',
       fErrMail:'メールアドレスをご入力ください。'
     },
@@ -63,15 +63,15 @@
       v2h:'Cinema craft,\nzero location shoot.', v2p:'Your product shape, color and logo stay untouched — only the atmosphere and world come alive.',
       v3h:'Built for social ads\nfrom 15 seconds up.', v3p:'Concept, cut, Japanese subtitles and thumbnail — directed end-to-end by one studio.',
       wPlay:'Play film', wAll:'View full showcase',
-      n1l:'First cut delivery', n1v:'7', n1u:'business days', n1d:'Counted from storyboard approval. 10 business days including 2 revision rounds.',
-      n2l:'15s Light plan (no JP tax)', n2v:'¥29,800', n2u:'+', n2d:'First-order 30s trial ¥49,800+. Overseas service from Shanghai — no JP consumption tax.',
+      n1l:'First cut delivery', n1v:'7', n1u:'business days', n1d:'Counted from storyboard approval. 10 business days including 1 revision round.',
+      n2l:'15s trial (no JP tax)', n2v:'¥29,800', n2u:'', n2d:'First-order 30s trial ¥49,800. Overseas service — no JP consumption tax.',
       n3l:'Every social ratio', n3v:'9:16 / 16:9', n3u:'', n3d:'Tailored for Instagram, TikTok & YouTube Shorts with SRT subtitles & thumbnail.',
       pKicker:'PRICING', pTitle:'Transparent plans (no JP tax)',
-      pNote:'* Service provided from Shanghai, China — exempt from Japanese consumption tax (no qualified invoice). Quote valid 14 days; 50% upfront / 50% before final delivery.',
+      pNote:'* Overseas service — exempt from Japanese consumption tax (no qualified invoice).\n* Upgrade to a monthly plan within 30 days of trial delivery and take ¥10,000 off the first month.\n* A 3-month quarterly commitment is 10% off (Light ¥142,000/mo, Pro ¥205,000/mo). The first month can be a single month; there is no forced lock-in.\n* Monthly storyboards are approved together at month start. Unused monthly quota does not roll over. Payment is upfront via Wise (no Stripe).',
       cTitle:'Start with a single\nproduct photo.',
       cDesc:'No brief required. Send your product link or photo and receive a creative direction and estimate within 24 hours.',
       fMail:'Email address', fType:'Project type', fNote:'Product URL or note (optional)', fBtn:'Send inquiry',
-      fOpt1:'First-order 30s Trial (¥49,800+)', fOpt2:'STANDARD 30s (¥59,800+)', fOpt3:'LIGHT 15s (¥29,800+)', fOpt4:'Agency / Partner Collaboration',
+      fOpt1:'15s Trial LIGHT (¥29,800)', fOpt2:'30s First Trial FIRST (¥49,800)', fOpt3:'Monthly Light · 8 films (¥158,000/mo)', fOpt4:'Monthly Pro · 12 films (¥228,000/mo)', fOpt5:'Agency / Partner Collaboration',
       fOk:'Received. I will reply within 24 hours.', fErr:'Could not send. Please email jasper@zhangcreates.com directly.',
       fErrMail:'Please enter a valid email address.'
     }
@@ -83,9 +83,10 @@
         { q: '必要な素材は何ですか？', a: '高解像度の商品写真（白背景・利用シーンがあると尚可）、ロゴ、ブランドカラー、参考にしたい動画をご用意ください。実写の動画素材があれば表現の幅が広がります。撮影や商品の発送は不要です。' },
         { q: 'すべてAIで作るのですか？人物は実在しますか？', a: '背景・演出・人物カットに生成AIを活用し、商品の質感は実写素材を優先するハイブリッド制作です。画面に登場する人物はすべて生成AIによるもので、実在の人物ではありません。' },
         { q: '商品の色や形、ロゴが変わったりしませんか？', a: '変更しません。商品の形状・色・ロゴ・包装は忠実に保持し、変化を加えるのは背景・光・演出の範囲に限定します。' },
-        { q: '納期はどのくらいですか？', a: '絵コンテ確定後、初稿は7営業日、修正を含めた最終納品は10営業日程度が目安です。本数や構成の複雑さで前後するため、ご希望の納期がある場合は事前にお知らせください。短納期も可能な限り調整します。' },
-        { q: '修正回数と追加料金を教えてください。', a: 'プランごとに修正回数を明記しています（ライト1回、スタンダード2回など）。フィードバックはまとめて1回としてカウントします。所定回数を超える修正は本体価格の15% / 回（最低5,000円）、脚本や方向性の変更は別途お見積りとなります。' },
-        { q: '支払い方法と請求書について教えてください。', a: '発注時に50%、完成確認後に残金50%をお支払いいただきます。JPY・USDはWiseの送金リンク（受取人登録不要・30日間有効）またはSWIFT等の銀行送金に対応。日本の消費税は不課税で、適格請求書（インボイス）は発行できません。' },
+        { q: '納期はどのくらいですか？', a: '絵コンテ確定後、初稿は7営業日、修正を含めた最終納品は10営業日程度が目安です。月額プランは月初に絵コンテをまとめて承認し、Proは週3本ペースで納品します。本数や構成の複雑さで前後するため、ご希望の納期がある場合は事前にお知らせください。' },
+        { q: '修正回数と追加料金を教えてください。', a: '試作（15秒・30秒）は修正1回、月額プランは各動画につき軽い修正1回です。フィードバックはまとめて1回としてカウントします。所定回数を超える修正は本体価格の15% / 回（最低5,000円）、脚本や方向性の変更は別途お見積りとなります。' },
+        { q: '月額プランのルールと割引を教えてください。', a: '月額 Light は月8本（マスター3本＋バリエーション5本）¥158,000、月額 Pro は月12本（マスター4本＋バリエーション8本）¥228,000です。試作納品から30日以内に月額へ移行すると初月 ¥10,000 OFF。四半期（3ヶ月）契約は10% OFF（Light ¥142,000／月、Pro ¥205,000／月）で、初月は単月契約も可能です。当月枠の翌月繰越はありません。' },
+        { q: '支払い方法と請求書について教えてください。', a: 'お支払いは Wise による前払いです（Stripe は利用しません）。月額プランも毎月前払いです。海外役務提供のため日本の消費税は不課税で、適格請求書（インボイス）は発行できません。' },
         { q: '日本のSNS運用に詳しくなくても大丈夫ですか？', a: '掲載媒体・ターゲット・商品の強みをヒアリングし、日本のSNS文脈に合う構成・コピー・字幕をご提案します。やり取りは日本語・英語・中国語に対応します。' },
         { q: '商用利用や著作権はどうなりますか？', a: '納品動画は広告出稿・SNS投稿・ECページなどで商用利用いただけます。提供いただく商品素材・ロゴ・ブランドコンテンツの権利は、お客様側でご確認ください。BGMは商用利用可能な素材を使用します。AI生成コンテンツの権利は地域により異なり、第三者権利の完全な非侵害を保証するものではありません。' }
       ],
@@ -93,9 +94,10 @@
         { q: 'What materials do I need to provide?', a: 'High-resolution product photos (white-background plus lifestyle shots are ideal), your logo, brand colors and any reference videos. Existing live-action footage broadens the creative range. There is no need to ship the product or arrange a shoot.' },
         { q: 'Is the whole video made by AI? Are the people real?', a: 'I use generative AI for backgrounds, staging and some people shots, while prioritizing the real texture of your product — a hybrid approach. Every person on screen is AI-generated, not a real individual.' },
         { q: 'Will you change my product’s color, shape or logo?', a: 'No. Shape, color, logo and packaging are preserved exactly. Creative changes stay within backgrounds, lighting and staging.' },
-        { q: 'How long does production take?', a: 'The first cut is usually ready in seven business days after storyboard approval, with final delivery around ten business days including revisions. Volume and complexity can shift the schedule — tell me your deadline and I will do my best to accommodate a rush.' },
-        { q: 'How do revisions and extra charges work?', a: 'Each plan states its revision count (one for Light, two for Standard, and so on). Please consolidate feedback into a single round, which counts as one. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.' },
-        { q: 'How do I pay, and can I get an invoice?', a: '50% is due on order and the remaining 50% after you approve the final cut. For JPY and USD I accept Wise payment links (no payer registration, valid 30 days) and SWIFT/bank wire. Japanese consumption tax is not levied and a qualified Japanese invoice cannot be issued; a regular invoice is provided.' },
+        { q: 'How long does production take?', a: 'The first cut is usually ready in seven business days after storyboard approval, with final delivery around ten business days including the revision round. Monthly plans approve storyboards together at month start; Pro delivers three films each week. Volume and complexity can shift the schedule — tell me your deadline and I will do my best to accommodate a rush.' },
+        { q: 'How do revisions and extra charges work?', a: 'Both trial films include one revision round. Monthly plans include one light revision round per video. Please consolidate feedback into a single round, which counts as one. Extra rounds cost 15% of the base price each (minimum ¥5,000); script or direction changes are quoted separately.' },
+        { q: 'What are the monthly plan rules and discounts?', a: 'Monthly Light is 8 films (3 masters + 5 variations) at ¥158,000. Monthly Pro is 12 films (4 masters + 8 variations) at ¥228,000. Upgrade within 30 days of trial delivery and take ¥10,000 off the first month. A 3-month quarterly commitment is 10% off (Light ¥142,000/mo, Pro ¥205,000/mo); the first month can be a single month. Unused monthly quota does not roll over.' },
+        { q: 'How do I pay, and can I get an invoice?', a: 'Payment is upfront via Wise (no Stripe). Monthly plans are also paid upfront each month. This is an overseas service, so Japanese consumption tax is not levied and a qualified Japanese invoice cannot be issued; a regular invoice is provided.' },
         { q: 'We do not know Japanese social media well. Is that a problem?', a: 'Not at all. We first align on placement, audience and product strengths, then I propose structure, Japanese copy and subtitles tuned to local feeds. We can communicate throughout in Japanese, English or Chinese.' },
         { q: 'Can I use the videos commercially? Who owns the rights?', a: 'Delivered films can be used for paid ads, social posts and e-commerce pages. Please make sure you own the rights to the product materials, logos and brand content you provide. Music comes from commercially usable libraries. AI copyright rules vary by region, and complete non-infringement of third-party rights cannot be guaranteed.' }
       ]
@@ -103,16 +105,16 @@
 
   var PLANS = {
     jpy: [
-      {id:'LIGHT', len:'15s', price:'¥29,800', unit:'〜（不課税）', tag:'', desc:{ja:'SNS広告テスト配信に', en:'Fast social ad test'}},
-      {id:'FIRST', len:'30s', price:'¥49,800', unit:'〜（不課税）', tag:'初回限定', desc:{ja:'初めての方向け30秒試作', en:'First-order 30s trial'}},
-      {id:'STANDARD', len:'30s', price:'¥59,800', unit:'〜（不課税）', tag:'推奨', hot:true, desc:{ja:'本命広告・訴求構成込み', en:'Flagship ad film'}},
-      {id:'PREMIUM', len:'30–60s', price:'¥98,000', unit:'〜（不課税）', tag:'', desc:{ja:'ブランド演出・高密度編集', en:'Brand showcase film'}}
+      {id:'LIGHT', len:{ja:'15s 試作', en:'15s trial'}, price:'¥29,800', unit:{ja:'（不課税）', en:'(no JP tax)'}, tag:{ja:'入口', en:'ENTRY'}, desc:{ja:'15秒×1本＋日本語SRT＋サムネイル。修正1回。低摩擦で試せる入口プラン。', en:'1×15s film + Japanese SRT + thumbnail. 1 revision. Low-friction entry trial.'}},
+      {id:'FIRST', len:{ja:'30s 初回試作', en:'30s first trial'}, price:'¥49,800', unit:{ja:'（不課税）', en:'(no JP tax)'}, tag:{ja:'初回限定', en:'FIRST'}, desc:{ja:'30秒×1本＋日本語SRT＋サムネイル。修正1回。初回発注のみ。', en:'1×30s film + Japanese SRT + thumbnail. 1 revision. First order only.'}},
+      {id:'M-LIGHT', len:{ja:'月8本', en:'8 films / mo'}, price:'¥158,000', unit:{ja:'／月（不課税）', en:'/ month (no JP tax)'}, tag:{ja:'', en:''}, desc:{ja:'マスター3本＋フック／字幕／CTAバリエーション5本。各本SRT・サムネ・軽い修正1回。¥19,750／本。', en:'3 masters + 5 hook/subtitle/CTA variations. SRT, thumbnail, 1 light revision each. ¥19,750/film.'}},
+      {id:'M-PRO', len:{ja:'月12本', en:'12 films / mo'}, price:'¥228,000', unit:{ja:'／月（不課税）', en:'/ month (no JP tax)'}, tag:{ja:'推奨', en:'RECOMMENDED'}, hot:true, desc:{ja:'マスター4本＋バリエーション8本。週3本納品。各本SRT・サムネ・軽い修正1回。¥19,000／本。', en:'4 masters + 8 variations, 3 films weekly. SRT, thumbnail, 1 light revision each. ¥19,000/film.'}}
     ],
     usd: [
-      {id:'LIGHT', len:'15s', price:'$220', unit:'+ (no JP tax)', tag:'', desc:{ja:'SNS広告テスト配信に', en:'Fast social ad test'}},
-      {id:'FIRST', len:'30s', price:'$360', unit:'+ (no JP tax)', tag:'FIRST', desc:{ja:'初めての方向け30秒試作', en:'First-order 30s trial'}},
-      {id:'STANDARD', len:'30s', price:'$420', unit:'+ (no JP tax)', tag:'POPULAR', hot:true, desc:{ja:'本命広告・訴求構成込み', en:'Flagship ad film'}},
-      {id:'PREMIUM', len:'30–60s', price:'$690', unit:'+ (no JP tax)', tag:'', desc:{ja:'ブランド演出・高密度編集', en:'Brand showcase film'}}
+      {id:'LIGHT', len:{ja:'15s 試作', en:'15s trial'}, price:'$220', unit:{ja:'（不課税）', en:'(no JP tax)'}, tag:{ja:'入口', en:'ENTRY'}, desc:{ja:'15秒×1本＋日本語SRT＋サムネイル。修正1回。低摩擦で試せる入口プラン。', en:'1×15s film + Japanese SRT + thumbnail. 1 revision. Low-friction entry trial.'}},
+      {id:'FIRST', len:{ja:'30s 初回試作', en:'30s first trial'}, price:'$360', unit:{ja:'（不課税）', en:'(no JP tax)'}, tag:{ja:'初回限定', en:'FIRST'}, desc:{ja:'30秒×1本＋日本語SRT＋サムネイル。修正1回。初回発注のみ。', en:'1×30s film + Japanese SRT + thumbnail. 1 revision. First order only.'}},
+      {id:'M-LIGHT', len:{ja:'月8本', en:'8 films / mo'}, price:'$1,170', unit:{ja:'／月（不課税）', en:'/ month (no JP tax)'}, tag:{ja:'', en:''}, desc:{ja:'マスター3本＋フック／字幕／CTAバリエーション5本。各本SRT・サムネ・軽い修正1回。¥19,750／本。', en:'3 masters + 5 hook/subtitle/CTA variations. SRT, thumbnail, 1 light revision each. ¥19,750/film.'}},
+      {id:'M-PRO', len:{ja:'月12本', en:'12 films / mo'}, price:'$1,690', unit:{ja:'／月（不課税）', en:'/ month (no JP tax)'}, tag:{ja:'推奨', en:'RECOMMENDED'}, hot:true, desc:{ja:'マスター4本＋バリエーション8本。週3本納品。各本SRT・サムネ・軽い修正1回。¥19,000／本。', en:'4 masters + 8 variations, 3 films weekly. SRT, thumbnail, 1 light revision each. ¥19,000/film.'}}
     ]
   };
 
@@ -167,10 +169,11 @@
     var host = qs('#planGrid');
     if(!host) return;
     host.innerHTML = PLANS[cur].map(function(p){
+      var tag = (p.tag && p.tag[lang]) || '';
       return '<div class="pl-col' + (p.hot ? ' hot' : '') + '">' +
-        '<div class="pl-top"><span class="pl-id">' + p.id + '</span>' + (p.tag ? '<span class="pl-tag">' + p.tag + '</span>' : '') + '</div>' +
-        '<div class="pl-len">' + p.len + '</div>' +
-        '<div class="pl-pr"><b>' + p.price + '</b><span>' + p.unit + '</span></div>' +
+        '<div class="pl-top"><span class="pl-id">' + p.id + '</span>' + (tag ? '<span class="pl-tag">' + tag + '</span>' : '') + '</div>' +
+        '<div class="pl-len">' + p.len[lang] + '</div>' +
+        '<div class="pl-pr"><b>' + p.price + '</b><span>' + p.unit[lang] + '</span></div>' +
         '<p class="pl-desc">' + p.desc[lang] + '</p>' +
       '</div>';
     }).join('');
