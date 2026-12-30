@@ -466,7 +466,7 @@
         var ei = r * r * (3 - 2 * r);
         op  = Math.min(1, r / 0.38);
         scv = 1.05 - 0.05 * ei;
-        ty  = (1 - ei) * H * 1.02;
+        ty  = (1 - ei) * H * 0.58;
         zi  = 6;
       }else if(!isLast && curP > bOut - TW){
         // 离场：整层向上带出去，越走越快、略微放大，尾段让位
@@ -474,7 +474,7 @@
         var eo = q * q * (3 - 2 * q);
         op  = 1 - Math.max(0, (q - 0.42) / 0.46);
         scv = 1 + 0.14 * eo;
-        ty  = -eo * H * 1.02;
+        ty  = -eo * H * 0.58;
         zi  = 8;
       }else{
         op = 1; scv = 1; ty = 0;
