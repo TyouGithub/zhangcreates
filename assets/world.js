@@ -475,7 +475,10 @@
     lastNow = now;
 
     // 平滑改成「按时间」而不是「按帧」，120Hz/60Hz/掉帧时手感一致
-    var kP = 1 - Math.pow(1 - 0.085, dt * 60);
+    // 跟手程度自适应：小幅滚动保持柔和，大幅滚动/快速拨动时立刻追上，避免"拖着走"的橡皮感
+    var dP0 = Math.abs(targetP - curP);
+    var kBase = 0.085 + Math.min(0.30, dP0 * 9);
+    var kP = 1 - Math.pow(1 - kBase, dt * 60);
     var kM = 1 - Math.pow(1 - 0.06,  dt * 60);
     var kV = 1 - Math.pow(1 - 0.16,  dt * 60);
 
