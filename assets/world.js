@@ -336,17 +336,29 @@
       {sel:'[data-scene="contact"]', s:0.92, e:1.02, ch:'contact'}
     ];
     scenes = defs.map(function(d){ return {el: qs(d.sel), s:d.s, e:d.e, ch:d.ch}; }).filter(function(x){ return !!x.el; });
+    for(var i = 0; i < scenes.length; i++){ scenes[i].el.style.willChange = 'auto'; }
+    navEls = qsa('[data-ch]');
+    pb = qs('#pbar');
+    scHint = qs('#scrollHint');
     // 转场切点：相邻两场景区间的重叠中点。转场只发生在这条线两侧 ±TW 内。
     for(var k = 0; k < scenes.length - 1; k++){
       scenes[k].bx = (scenes[k].e + scenes[k + 1].s) / 2;
     }
   }
 
+  var maxY = 1, vh = 800;
+  function measureScroll(){
+    vh = window.innerHeight || 800;
+    maxY = Math.max(1, document.documentElement.scrollHeight - vh);
+  }
   function updateScroll(){
-    var maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     targetP = Math.max(0, Math.min(1, (window.scrollY || 0) / maxY));
   }
   window.addEventListener('scroll', updateScroll, {passive:true});
+  window.addEventListener('resize', function(){
+    clearTimeout(measureScroll._t);
+    measureScroll._t = setTimeout(function(){ measureScroll(); updateScroll(); }, 120);
+  }, {passive:true});
   window.addEventListener('mousemove', function(e){
     tmx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
     tmy = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
@@ -443,7 +455,7 @@
     uVel  = gl.getUniformLocation(prog, 'uVel');
 
     function resizeGL(){
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.25) * 0.7;
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -454,20 +466,38 @@
   }
 
   var t0 = performance.now();
-  var lastP = 0, vel = 0;
+  var lastP = 0, vel = 0, lastNow = 0, glAcc = 1, lastCh = '', pbVal = -1, hintVal = -1;
+  var navEls = [], pb = null, scHint = null;
+
   function renderLoop(now){
-    curP += (targetP - curP) * 0.085;
-    vel += (Math.min(0.75, Math.abs(curP - lastP) * 90) - vel) * 0.16;
+    if(!lastNow){ lastNow = now; }
+    var dt = Math.min(0.05, (now - lastNow) / 1000) || 0.0167;
+    lastNow = now;
+
+    // 平滑改成「按时间」而不是「按帧」，120Hz/60Hz/掉帧时手感一致
+    var kP = 1 - Math.pow(1 - 0.085, dt * 60);
+    var kM = 1 - Math.pow(1 - 0.06,  dt * 60);
+    var kV = 1 - Math.pow(1 - 0.16,  dt * 60);
+
+    curP += (targetP - curP) * kP;
+    if(Math.abs(targetP - curP) < 0.00006){ curP = targetP; }
+    var dP = Math.abs(curP - lastP) / dt;          // 每秒推进的进度，不受帧率影响
+    vel += (Math.min(0.75, dP * 1.5) - vel) * kV;
     lastP = curP;
-    mx += (tmx - mx) * 0.06;
-    my += (tmy - my) * 0.06;
+    mx += (tmx - mx) * kM;
+    my += (tmy - my) * kM;
 
-    // Progress bar
-    var pb = qs('#pbar');
-    if(pb) pb.style.transform = 'scaleX(' + curP.toFixed(4) + ')';
+    // 进度条：值没变就不写
+    var pv = Math.round(curP * 10000) / 10000;
+    if(pv !== pbVal){
+      pbVal = pv;
+      if(pb) pb.style.transform = 'scaleX(' + pv.toFixed(4) + ')';
+    }
 
-    // Render WebGL2 atmosphere
-    if(gl && !document.hidden){
+    // WebGL 氛围：作图上限约 30fps（这是慢速环境光，肉眼无差），把余量留给滚动
+    glAcc += dt;
+    if(gl && !document.hidden && glAcc >= 0.032){
+      glAcc = 0;
       var tn = toneAt(curP);
       gl.uniform1f(uTime, (now - t0) * 0.001);
       gl.uniform2f(uRes, gl.canvas.width, gl.canvas.height);
@@ -479,10 +509,8 @@
     }
 
     // ── Choreograph scenes: film-roll advance ──
-    // 切点取相邻两场景区间的重叠中点。离场层整层向上带走（略放大），入场层从下方顶上来并从 1.05 收到 1.00。
-    // 因为 .sc 本身没有背景，两屏在画面上是「内容沿同一方向连续前进」，不会互溶、也不会出现黑场。
     var activeCh = 'top';
-    var H = window.innerHeight || 800;
+    var H = vh;
     for(var i = 0; i < scenes.length; i++){
       var sc = scenes[i];
       var isFirst = (i === 0), isLast = (i === scenes.length - 1);
@@ -491,7 +519,6 @@
       var op, scv, ty, zi = 5;
 
       if(!isFirst && curP < bIn + TW){
-        // 入场：从画面下方顶上来，同时从 1.05 收到 1.00 落定
         var r  = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
         var ei = r * r * (3 - 2 * r);
         op  = Math.min(1, r / 0.38);
@@ -499,7 +526,6 @@
         ty  = (1 - ei) * H * 0.58;
         zi  = 6;
       }else if(!isLast && curP > bOut - TW){
-        // 离场：整层向上带出去，越走越快、略微放大，尾段让位
         var q  = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
         var eo = q * q * (3 - 2 * q);
         op  = 1 - Math.max(0, (q - 0.42) / 0.46);
@@ -509,22 +535,45 @@
       }else{
         op = 1; scv = 1; ty = 0;
       }
+      if(op < 0) op = 0;
 
       if(op > 0.45) activeCh = sc.ch;
-      if(sc.el.style.zIndex !== String(zi)) sc.el.style.zIndex = String(zi);
-      sc.el.style.opacity = op.toFixed(3);
-      sc.el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
-      sc.el.style.pointerEvents = op > 0.4 ? 'auto' : 'none';
+
       var px = -mx * 10, py = -my * 8;
-      sc.el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + (ty + py).toFixed(1) + 'px,0) scale(' + scv.toFixed(4) + ')';
+      var tx = Math.round(px * 10) / 10, tt = Math.round((ty + py) * 10) / 10, ts = Math.round(scv * 1000) / 1000;
+      var to = Math.round(op * 1000) / 1000;
+
+      // 只写真正变了的属性，避免每帧 75 次样式失效
+      if(sc._s !== ts || sc._tx !== tx || sc._ty !== tt){
+        sc._s = ts; sc._tx = tx; sc._ty = tt;
+        sc.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + tt.toFixed(1) + 'px,0) scale(' + ts.toFixed(3) + ')';
+      }
+      if(sc._o !== to){
+        sc._o = to;
+        sc.el.style.opacity = to.toFixed(3);
+        var vis = to > 0.01 ? 'visible' : 'hidden';
+        if(sc._v !== vis){
+          sc._v = vis;
+          sc.el.style.visibility = vis;
+          // 只有看得见的场景才常驻合成层，避免 15 个全屏层一起吃掉 GPU 显存
+          sc.el.style.willChange = vis === 'visible' ? 'transform,opacity' : 'auto';
+        }
+        var pe = to > 0.4 ? 'auto' : 'none';
+        if(sc._pe !== pe){ sc._pe = pe; sc.el.style.pointerEvents = pe; }
+      }
+      if(sc._z !== zi){ sc._z = zi; sc.el.style.zIndex = String(zi); }
     }
 
-    // Highlight right rail + header nav
-    qsa('[data-ch]').forEach(function(el){
-      el.classList.toggle('on', el.getAttribute('data-ch') === activeCh);
-    });
-    var scHint = qs('#scrollHint');
-    if(scHint) scHint.style.opacity = curP > 0.03 ? '0' : '1';
+    // 导航高亮：只在高亮项真的变了时才动 DOM
+    if(activeCh !== lastCh){
+      lastCh = activeCh;
+      for(var n = 0; n < navEls.length; n++){
+        navEls[n].classList.toggle('on', navEls[n].getAttribute('data-ch') === activeCh);
+      }
+    }
+
+    var hv = curP > 0.03 ? 0 : 1;
+    if(hv !== hintVal){ hintVal = hv; if(scHint) scHint.style.opacity = String(hv); }
 
     requestAnimationFrame(renderLoop);
   }
@@ -550,12 +599,30 @@
     }
   }
 
+  // 诊断用：地址后面加 ?perf 会在左下角显示实时帧率，不带参数完全不出现
+  if(/[?&]perf(=|&|$)/.test(location.search)){
+    var pf = document.createElement('div');
+    pf.style.cssText = 'position:fixed;z-index:9999;left:12px;bottom:12px;padding:5px 10px;font:600 13px/1.4 ui-monospace,monospace;color:#7CFFB2;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.22);border-radius:4px;pointer-events:none';
+    document.body.appendChild(pf);
+    var fCnt = 0, fT0 = performance.now(), worst = 0, lastT = 0;
+    (function tickFps(t){
+      if(lastT){ var d = t - lastT; if(d > worst) worst = d; }
+      lastT = t; fCnt++;
+      if(t - fT0 > 500){
+        pf.textContent = Math.round(fCnt * 1000 / (t - fT0)) + ' fps · worst ' + Math.round(worst) + 'ms';
+        fCnt = 0; worst = 0; fT0 = t;
+      }
+      requestAnimationFrame(tickFps);
+    })(performance.now());
+  }
+
   applyLang();
   if(plainMode){
     document.documentElement.classList.add('plain');
   }else{
     initGL();
     bindScenes();
+    measureScroll();
     jumpInitialHash();
     updateScroll();
     // Snap initial scene immediately
