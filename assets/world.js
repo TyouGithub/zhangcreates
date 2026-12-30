@@ -315,6 +315,7 @@
   // ── 3D SCROLL CHOREOGRAPHY (NOKTOA-inspired fixed stage + scroll timeline) ──
   var scenes = [];
   var targetP = 0, curP = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
+  var TW = 0.016; // 单个转场的半窗（进度单位）：一个转场总长约 0.036 进度 ≈ 40vh 滚动
 
   function bindScenes(){
     var defs = [
@@ -335,6 +336,10 @@
       {sel:'[data-scene="contact"]', s:0.92, e:1.02, ch:'contact'}
     ];
     scenes = defs.map(function(d){ return {el: qs(d.sel), s:d.s, e:d.e, ch:d.ch}; }).filter(function(x){ return !!x.el; });
+    // 转场切点：相邻两场景区间的重叠中点。转场只发生在这条线两侧 ±TW 内。
+    for(var k = 0; k < scenes.length - 1; k++){
+      scenes[k].bx = (scenes[k].e + scenes[k + 1].s) / 2;
+    }
   }
 
   function updateScroll(){
@@ -443,34 +448,43 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    // Choreograph scenes in 3D depth
+    // ── Choreograph scenes: film-roll advance ──
+    // 切点取相邻两场景区间的重叠中点。离场层整层向上带走（略放大），入场层从下方顶上来并从 1.05 收到 1.00。
+    // 因为 .sc 本身没有背景，两屏在画面上是「内容沿同一方向连续前进」，不会互溶、也不会出现黑场。
     var activeCh = 'top';
+    var H = window.innerHeight || 800;
     for(var i = 0; i < scenes.length; i++){
       var sc = scenes[i];
-      var span = sc.e - sc.s;
-      var local = (curP - sc.s) / span; // 0..1 inside scene
-      var op = 0, ty = 0, tz = 0, scv = 1;
-      if(local > -0.15 && local < 1.15){
-        if(i === 0 && curP < sc.e){
-          op = local < 0.65 ? 1 : Math.max(0, 1 - (local - 0.65) / 0.35);
-          ty = -local * 38;
-          scv = 1 + local * 0.05;
-        }else if(i === scenes.length - 1 && curP > sc.s){
-          op = local < 0.3 ? Math.max(0, local / 0.3) : 1;
-          ty = (1 - Math.min(1, local / 0.3)) * 42;
-        }else{
-          // Smooth bell fade in (0..0.24), hold (0.24..0.76), fade out (0.76..1.0)
-          if(local < 0.24) op = Math.max(0, local / 0.24);
-          else if(local > 0.76) op = Math.max(0, (1 - local) / 0.24);
-          else op = 1;
-          ty = (0.5 - local) * 56;
-          scv = 0.94 + op * 0.06;
-        }
+      var isFirst = (i === 0), isLast = (i === scenes.length - 1);
+      var bIn  = isFirst ? -9 : scenes[i - 1].bx;
+      var bOut = isLast ? 9 : sc.bx;
+      var op, scv, ty, zi = 5;
+
+      if(!isFirst && curP < bIn + TW){
+        // 入场：从画面下方顶上来，同时从 1.05 收到 1.00 落定
+        var r  = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
+        var ei = r * r * (3 - 2 * r);
+        op  = Math.min(1, r / 0.38);
+        scv = 1.05 - 0.05 * ei;
+        ty  = (1 - ei) * H * 1.02;
+        zi  = 6;
+      }else if(!isLast && curP > bOut - TW){
+        // 离场：整层向上带出去，越走越快、略微放大，尾段让位
+        var q  = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
+        var eo = q * q * (3 - 2 * q);
+        op  = 1 - Math.max(0, (q - 0.42) / 0.46);
+        scv = 1 + 0.14 * eo;
+        ty  = -eo * H * 1.02;
+        zi  = 8;
+      }else{
+        op = 1; scv = 1; ty = 0;
       }
+
       if(op > 0.45) activeCh = sc.ch;
+      if(sc.el.style.zIndex !== String(zi)) sc.el.style.zIndex = String(zi);
       sc.el.style.opacity = op.toFixed(3);
       sc.el.style.visibility = op > 0.01 ? 'visible' : 'hidden';
-      sc.el.style.pointerEvents = op > 0.35 ? 'auto' : 'none';
+      sc.el.style.pointerEvents = op > 0.4 ? 'auto' : 'none';
       var px = -mx * 10, py = -my * 8;
       sc.el.style.transform = 'translate3d(' + px.toFixed(1) + 'px,' + (ty + py).toFixed(1) + 'px,0) scale(' + scv.toFixed(4) + ')';
     }
