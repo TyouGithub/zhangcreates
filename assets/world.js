@@ -353,7 +353,26 @@
   }, {passive:true});
 
   // ── WebGL2 Volumetric Cinema Shader (#gl) ──
-  var gl, prog, uTime, uRes, uProg, uMouse;
+  // 章节色：越往下滚，背景的温度跟着章节走（只改色相/明度重心，不加亮度）
+  var TONES = [
+    [0.00, 0.030, 0.052, 0.104],
+    [0.14, 0.026, 0.042, 0.078],
+    [0.34, 0.098, 0.068, 0.046],
+    [0.68, 0.132, 0.048, 0.040],
+    [0.80, 0.048, 0.068, 0.098],
+    [0.90, 0.044, 0.047, 0.064],
+    [1.00, 0.082, 0.028, 0.030]
+  ];
+  function toneAt(p){
+    var i = 0;
+    while(i < TONES.length - 2 && p > TONES[i + 1][0]) i++;
+    var a = TONES[i], b = TONES[i + 1];
+    var k = Math.max(0, Math.min(1, (p - a[0]) / Math.max(1e-4, b[0] - a[0])));
+    k = k * k * (3 - 2 * k);
+    return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k];
+  }
+
+  var gl, prog, uTime, uRes, uProg, uMouse, uTone, uVel;
   function initGL(){
     var canvas = qs('#gl');
     if(!canvas) return false;
@@ -365,6 +384,7 @@
     var fs = [
       'precision highp float;',
       'uniform float uT; uniform vec2 uR; uniform float uP; uniform vec2 uM;',
+      'uniform vec3 uTone; uniform float uVel;',
       'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}',
       'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
       '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
@@ -373,24 +393,26 @@
       '  vec2 uv = (gl_FragCoord.xy - 0.5*uR) / min(uR.x, uR.y);',
       '  vec2 cam = uv - uM * 0.06;',
       '  float z = uP * 5.0;',
-      '  float t = uT * 0.14;',
-      '  float n1 = fbm(cam * 1.9 + vec2(t, -z * 0.6));',
-      '  float n2 = fbm(cam * 3.4 - vec2(t * 0.7, z * 0.9) + n1 * 0.8);',
-      '  // Cinema aperture rings flying past camera on scroll',
-      '  float r = length(cam);',
-      '  float ring = smoothstep(0.018, 0.0, abs(fract(r * 1.8 - uP * 4.5) - 0.5)) * smoothstep(1.3, 0.15, r) * 0.16;',
-      '  // Deep obsidian -> midnight indigo -> subtle crimson cinema flare',
-      '  vec3 cVoid = vec3(0.012, 0.020, 0.036);',
-      '  vec3 cSea  = vec3(0.035, 0.085, 0.145);',
-      '  vec3 cWarm = vec3(0.56, 0.16, 0.12);',
-      '  vec3 col = mix(cVoid, cSea, smoothstep(0.18, 0.88, n1) * (0.65 + 0.35 * sin(uP * 6.283)));',
-      '  float flare = smoothstep(0.68, 0.0, length(cam - vec2(0.35 * cos(uP*4.2), 0.22 * sin(uP*3.1))));',
-      '  col += cWarm * flare * (0.16 + 0.12 * n2);',
-      '  col += vec3(0.85, 0.86, 0.90) * ring;',
-      '  // Fine cinema grain',
-      '  col += (hash(gl_FragCoord.xy + fract(uT)*100.0) - 0.5) * 0.022;',
-      '  // Vignette',
-      '  col *= smoothstep(1.65, 0.25, length(uv));',
+      '  float t = uT * 0.12;',
+      '  float n1 = fbm(cam * 1.9 + vec2(t, -z * 0.55));',
+      '  float n2 = fbm(cam * 3.1 - vec2(t * 0.7, z * 0.85) + n1 * 0.8);',
+      '  // 章节底色：深墨 + 章节色，噪波只调制明度',
+      '  vec3 ink = vec3(0.009, 0.016, 0.030);',
+      '  vec3 col = mix(ink, uTone, 0.48 + 0.40 * n1);',
+      '  col += uTone * pow(max(0.0, n2 - 0.30), 2.0) * 1.05;',
+      '  // 两团缓慢漂移的柔光，替代原来等距的同心圆环',
+      '  vec2 f1 = cam - vec2(0.34 * cos(uP * 2.6 + 0.6), 0.20 * sin(uP * 1.9));',
+      '  vec2 f2 = cam - vec2(-0.32 * cos(uP * 1.9 + 2.2), 0.26 * sin(uP * 3.1 + 1.0));',
+      '  col += uTone * smoothstep(0.95, 0.0, length(f1)) * (0.60 + 0.55 * n2);',
+      '  col += uTone * smoothstep(0.66, 0.0, length(f2)) * 0.44;',
+      '  // 滚动越快，画面里的尘光越亮（与转场同一拍）',
+      '  float d = clamp(pow(max(0.0, n1 * n2 * 2.4 - 0.45), 2.2), 0.0, 1.0);',
+      '  col += vec3(0.82, 0.87, 1.0) * d * clamp(uVel, 0.0, 1.0) * 0.85;',
+      '  // 顶部一点环境光，画面才不是纯渐变',
+      '  col *= 1.0 + 0.10 * smoothstep(-0.2, 0.95, uv.y);',
+      '  // 细颗粒 + 暗角',
+      '  col += (hash(gl_FragCoord.xy + fract(uT)*100.0) - 0.5) * 0.024;',
+      '  col *= smoothstep(1.62, 0.26, length(uv));',
       '  gl_FragColor = vec4(col, 1.0);',
       '}'
     ].join('\n');
@@ -417,9 +439,11 @@
     uRes  = gl.getUniformLocation(prog, 'uR');
     uProg = gl.getUniformLocation(prog, 'uP');
     uMouse= gl.getUniformLocation(prog, 'uM');
+    uTone = gl.getUniformLocation(prog, 'uTone');
+    uVel  = gl.getUniformLocation(prog, 'uVel');
 
     function resizeGL(){
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -430,8 +454,11 @@
   }
 
   var t0 = performance.now();
+  var lastP = 0, vel = 0;
   function renderLoop(now){
     curP += (targetP - curP) * 0.085;
+    vel += (Math.min(0.75, Math.abs(curP - lastP) * 90) - vel) * 0.16;
+    lastP = curP;
     mx += (tmx - mx) * 0.06;
     my += (tmy - my) * 0.06;
 
@@ -440,11 +467,14 @@
     if(pb) pb.style.transform = 'scaleX(' + curP.toFixed(4) + ')';
 
     // Render WebGL2 atmosphere
-    if(gl){
+    if(gl && !document.hidden){
+      var tn = toneAt(curP);
       gl.uniform1f(uTime, (now - t0) * 0.001);
       gl.uniform2f(uRes, gl.canvas.width, gl.canvas.height);
       gl.uniform1f(uProg, curP);
       gl.uniform2f(uMouse, mx, my);
+      gl.uniform3f(uTone, tn[0], tn[1], tn[2]);
+      gl.uniform1f(uVel, vel);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
