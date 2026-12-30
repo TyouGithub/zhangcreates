@@ -147,7 +147,7 @@
       return '<section class="sc sc-work' + alt + '" data-scene="w' + idx + '" data-chapter="works">' +
         '<div class="wk-grid">' +
           '<div class="wk-media" data-vid="' + w.id + '" role="button" tabindex="0" aria-label="' + w.title[lang] + '">' +
-            '<img src="' + w.img + '" alt="' + w.title[lang] + '" loading="' + (idx < 2 ? 'eager' : 'lazy') + '">' +
+            '<img src="' + w.img + '" alt="' + w.title[lang] + '" loading="eager" decoding="async">' +
             '<span class="wk-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
             '<span class="wk-tc">' + w.no + ' / 06 · ' + w.ratio + ' · ' + w.dur + '</span>' +
           '</div>' +
@@ -341,8 +341,18 @@
     pb = qs('#pbar');
     scHint = qs('#scrollHint');
     // 转场切点：相邻两场景区间的重叠中点。转场只发生在这条线两侧 ±TW 内。
+    cuts = [];
     for(var k = 0; k < scenes.length - 1; k++){
       scenes[k].bx = (scenes[k].e + scenes[k + 1].s) / 2;
+      cuts.push(scenes[k].bx);
+    }
+    // 每个场景内部再拆成「内容层」：标题/正文/图片各自错开，翻页时按层级依次离开、依次落位
+    for(var m = 0; m < scenes.length; m++){
+      var el0 = scenes[m].el, wrap = null, ch0 = el0.children;
+      for(var c0 = 0; c0 < ch0.length; c0++){
+        if(ch0[c0].getAttribute('aria-hidden') !== 'true'){ wrap = ch0[c0]; break; }
+      }
+      scenes[m].layers = wrap ? Array.prototype.slice.call(wrap.children) : [];
     }
   }
 
@@ -467,7 +477,7 @@
 
   var t0 = performance.now();
   var lastP = 0, vel = 0, lastNow = 0, glAcc = 1, lastCh = '', pbVal = -1, hintVal = -1;
-  var navEls = [], pb = null, scHint = null;
+  var navEls = [], pb = null, scHint = null, cuts = [], seam = null, seamOp = -1, seamSc = -1;
 
   function renderLoop(now){
     if(!lastNow){ lastNow = now; }
@@ -511,7 +521,8 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    // ── Choreograph scenes: film-roll advance ──
+    // ── Choreograph scenes: editorial page advance ──
+    // 三段合起来才是「设计」：整块前进（roll）+ 内部按层级错开（stagger）+ 切点上一条发丝缝线（seam）
     var activeCh = 'top';
     var H = vh;
     for(var i = 0; i < scenes.length; i++){
@@ -519,22 +530,22 @@
       var isFirst = (i === 0), isLast = (i === scenes.length - 1);
       var bIn  = isFirst ? -9 : scenes[i - 1].bx;
       var bOut = isLast ? 9 : sc.bx;
-      var op, scv, ty, zi = 5;
+      var op, scv, ty, zi = 5, u = -1, dir = 0;
 
       if(!isFirst && curP < bIn + TW){
-        var r  = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
-        var ei = r * r * (3 - 2 * r);
-        op  = Math.min(1, r / 0.38);
+        u   = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
+        var ei = u * u * (3 - 2 * u);
+        op  = Math.min(1, u / 0.38);
         scv = 1.05 - 0.05 * ei;
         ty  = (1 - ei) * H * 0.58;
-        zi  = 6;
+        zi  = 6; dir = 1;
       }else if(!isLast && curP > bOut - TW){
-        var q  = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
-        var eo = q * q * (3 - 2 * q);
-        op  = 1 - Math.max(0, (q - 0.42) / 0.46);
+        u   = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
+        var eo = u * u * (3 - 2 * u);
+        op  = 1 - Math.max(0, (u - 0.30) / 0.55);
         scv = 1 + 0.14 * eo;
         ty  = -eo * H * 0.58;
-        zi  = 8;
+        zi  = 8; dir = -1;
       }else{
         op = 1; scv = 1; ty = 0;
       }
@@ -546,7 +557,6 @@
       var tx = Math.round(px * 10) / 10, tt = Math.round((ty + py) * 10) / 10, ts = Math.round(scv * 1000) / 1000;
       var to = Math.round(op * 1000) / 1000;
 
-      // 只写真正变了的属性，避免每帧 75 次样式失效
       if(sc._s !== ts || sc._tx !== tx || sc._ty !== tt){
         sc._s = ts; sc._tx = tx; sc._ty = tt;
         sc.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + tt.toFixed(1) + 'px,0) scale(' + ts.toFixed(3) + ')';
@@ -558,13 +568,43 @@
         if(sc._v !== vis){
           sc._v = vis;
           sc.el.style.visibility = vis;
-          // 只有看得见的场景才常驻合成层，避免 15 个全屏层一起吃掉 GPU 显存
           sc.el.style.willChange = vis === 'visible' ? 'transform,opacity' : 'auto';
         }
         var pe = to > 0.4 ? 'auto' : 'none';
         if(sc._pe !== pe){ sc._pe = pe; sc.el.style.pointerEvents = pe; }
       }
       if(sc._z !== zi){ sc._z = zi; sc.el.style.zIndex = String(zi); }
+
+      // ── 内容层错开：错位量只在转场中段达到峰值、两端归零 ──
+      // 标题先走、正文跟、图片最后落，形成「扇形分离」而不是整块平移；幅度按层号封顶，不会两屏互撞。
+      var L = sc.layers;
+      if(L && L.length > 1){
+        var amp = u >= 0 ? 4 * u * (1 - u) : 0;
+        for(var k = 0; k < L.length; k++){
+          var lay = L[k];
+          if(!lay._st) lay._st = { ty: null };
+          var lag = dir * k * 18 * amp;           // 远离接缝方向错开：退场层向上多走、入场层向下多留
+          var lagR = Math.round(lag * 10) / 10;
+          if(lay._st.ty !== lagR){
+            lay._st.ty = lagR;
+            lay.style.transform = lagR === 0 ? '' : 'translate3d(0,' + lagR.toFixed(1) + 'px,0)';
+          }
+        }
+      }
+    }
+
+    // ── 发丝缝线：只在切点附近出现，从中间向两侧拉开再收掉，给「翻过去」一个明确的瞬间 ──
+    var act = 0;
+    for(var cI = 0; cI < cuts.length; cI++){
+      var dd = Math.abs(curP - cuts[cI]) / TW;
+      if(dd < 1 && 1 - dd > act) act = 1 - dd;
+    }
+    act = act * act;
+    var sOp = Math.round(act * 0.72 * 1000) / 1000, sSc = Math.round((0.18 + 0.82 * act) * 1000) / 1000;
+    if(seam && (sOp !== seamOp || sSc !== seamSc)){
+      seamOp = sOp; seamSc = sSc;
+      seam.style.opacity = sOp.toFixed(3);
+      seam.style.transform = 'scaleX(' + sSc.toFixed(3) + ')';
     }
 
     // 导航高亮：只在高亮项真的变了时才动 DOM
@@ -625,6 +665,12 @@
   }else{
     initGL();
     bindScenes();
+    seam = document.createElement('i');
+    seam.setAttribute('aria-hidden', 'true');
+    seam.style.cssText = 'position:fixed;left:0;right:0;top:50%;height:1px;z-index:7;pointer-events:none;' +
+      'transform:scaleX(0.18);transform-origin:50% 50%;opacity:0;' +
+      'background:linear-gradient(90deg,rgba(243,245,247,0) 0%,rgba(243,245,247,.55) 34%,rgba(201,56,43,.85) 50%,rgba(243,245,247,.55) 66%,rgba(243,245,247,0) 100%);';
+    document.body.appendChild(seam);
     measureScroll();
     jumpInitialHash();
     updateScroll();
