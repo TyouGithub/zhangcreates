@@ -477,7 +477,7 @@
 
   var t0 = performance.now();
   var lastP = 0, vel = 0, lastNow = 0, glAcc = 1, lastCh = '', pbVal = -1, hintVal = -1;
-  var navEls = [], pb = null, scHint = null, cuts = [], seam = null, seamOp = -1, seamSc = -1;
+  var navEls = [], pb = null, scHint = null, cuts = [];
 
   function renderLoop(now){
     if(!lastNow){ lastNow = now; }
@@ -521,8 +521,9 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    // ── Choreograph scenes: editorial page advance ──
-    // 三段合起来才是「设计」：整块前进（roll）+ 内部按层级错开（stagger）+ 切点上一条发丝缝线（seam）
+    // ── Choreograph scenes: slide advance ──
+    // 一屏先整屏推走（加速离开、尾段淡出），等它走干净，下一屏才从下方整屏上来。
+    // 两屏永不同时处于半透明状态 —— 这是「幻灯片」和「交叉溶解」的根本区别。
     var activeCh = 'top';
     var H = vh;
     for(var i = 0; i < scenes.length; i++){
@@ -530,22 +531,32 @@
       var isFirst = (i === 0), isLast = (i === scenes.length - 1);
       var bIn  = isFirst ? -9 : scenes[i - 1].bx;
       var bOut = isLast ? 9 : sc.bx;
-      var op, scv, ty, zi = 5, u = -1, dir = 0;
+      var op, scv, ty, zi = 5, q = 0, dir = 0, live = false;
 
       if(!isFirst && curP < bIn + TW){
-        u   = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
-        var ei = u * u * (3 - 2 * u);
-        op  = Math.min(1, u / 0.38);
-        scv = 1.05 - 0.05 * ei;
-        ty  = (1 - ei) * H * 0.58;
-        zi  = 6; dir = 1;
+        var u = Math.max(0, Math.min(1, (curP - (bIn - TW)) / (TW * 2)));
+        if(u > 0.36){                      // 上一屏走了大半才轮到它上场
+          q = (u - 0.36) / 0.64;
+          var en = 1 - Math.pow(1 - q, 3); // 上来时减速落位
+          ty  = (1 - en) * H * 0.78;
+          scv = 1 + 0.05 * (1 - en);
+          op  = Math.min(1, q / 0.16);
+          zi  = 6; dir = 1; live = true;
+        }else{
+          ty = H * 0.78; scv = 1.05; op = 0; zi = 6;
+        }
       }else if(!isLast && curP > bOut - TW){
-        u   = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
-        var eo = u * u * (3 - 2 * u);
-        op  = 1 - Math.max(0, (u - 0.30) / 0.55);
-        scv = 1 + 0.14 * eo;
-        ty  = -eo * H * 0.58;
-        zi  = 8; dir = -1;
+        var uo = Math.max(0, Math.min(1, (curP - (bOut - TW)) / (TW * 2)));
+        if(uo <= 0.62){                    // 整屏推走，0.62 处走干净
+          q = uo / 0.62;
+          var ex = q * q;                  // 越走越快，像被推走
+          ty  = -ex * H * 0.78;
+          scv = 1 + 0.05 * ex;
+          op  = 1 - Math.max(0, (q - 0.70) / 0.30);   // 走到接近出画才淡出，前半段是实心的
+          zi  = 8; dir = -1; live = true;
+        }else{
+          ty = -H * 0.78; scv = 1.05; op = 0; zi = 8;
+        }
       }else{
         op = 1; scv = 1; ty = 0;
       }
@@ -575,15 +586,14 @@
       }
       if(sc._z !== zi){ sc._z = zi; sc.el.style.zIndex = String(zi); }
 
-      // ── 内容层错开：错位量只在转场中段达到峰值、两端归零 ──
-      // 标题先走、正文跟、图片最后落，形成「扇形分离」而不是整块平移；幅度按层号封顶，不会两屏互撞。
+      // ── 层内级联：同一屏里的元素沿「行进方向」依次起步，堆叠感来自这里 ──
       var L = sc.layers;
       if(L && L.length > 1){
-        var amp = u >= 0 ? 4 * u * (1 - u) : 0;
+        var amp = live ? 4 * q * (1 - q) : 0;
         for(var k = 0; k < L.length; k++){
           var lay = L[k];
           if(!lay._st) lay._st = { ty: null };
-          var lag = dir * k * 18 * amp;           // 远离接缝方向错开：退场层向上多走、入场层向下多留
+          var lag = dir * k * 26 * amp;    // 每层 26px 的先后差
           var lagR = Math.round(lag * 10) / 10;
           if(lay._st.ty !== lagR){
             lay._st.ty = lagR;
@@ -591,20 +601,6 @@
           }
         }
       }
-    }
-
-    // ── 发丝缝线：只在切点附近出现，从中间向两侧拉开再收掉，给「翻过去」一个明确的瞬间 ──
-    var act = 0;
-    for(var cI = 0; cI < cuts.length; cI++){
-      var dd = Math.abs(curP - cuts[cI]) / TW;
-      if(dd < 1 && 1 - dd > act) act = 1 - dd;
-    }
-    act = act * act;
-    var sOp = Math.round(act * 0.72 * 1000) / 1000, sSc = Math.round((0.18 + 0.82 * act) * 1000) / 1000;
-    if(seam && (sOp !== seamOp || sSc !== seamSc)){
-      seamOp = sOp; seamSc = sSc;
-      seam.style.opacity = sOp.toFixed(3);
-      seam.style.transform = 'scaleX(' + sSc.toFixed(3) + ')';
     }
 
     // 导航高亮：只在高亮项真的变了时才动 DOM
@@ -665,12 +661,6 @@
   }else{
     initGL();
     bindScenes();
-    seam = document.createElement('i');
-    seam.setAttribute('aria-hidden', 'true');
-    seam.style.cssText = 'position:fixed;left:0;right:0;top:50%;height:1px;z-index:7;pointer-events:none;' +
-      'transform:scaleX(0.18);transform-origin:50% 50%;opacity:0;' +
-      'background:linear-gradient(90deg,rgba(243,245,247,0) 0%,rgba(243,245,247,.55) 34%,rgba(201,56,43,.85) 50%,rgba(243,245,247,.55) 66%,rgba(243,245,247,0) 100%);';
-    document.body.appendChild(seam);
     measureScroll();
     jumpInitialHash();
     updateScroll();
